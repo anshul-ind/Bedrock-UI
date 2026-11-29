@@ -44,7 +44,8 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
 
 {
   !flipped && !compact && (
-    <svg class="scene" viewBox="0 0 1280 700" preserveAspectRatio="xMidYMin slice" fill="none" aria-hidden="true">
+    <div class="scene-frame" aria-hidden="true">
+    <svg class="scene scene--main" viewBox="0 0 1280 700" preserveAspectRatio="none" fill="none">
       <SceneDefs />
       <rect width="1280" height="240" fill="#1647d6" />
       <g transform="translate(0 170)">
@@ -71,6 +72,7 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
         </g>
       </g>
     </svg>
+    </div>
   )
 }
 
@@ -102,6 +104,23 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
     width: 100%;
     height: 700px;
     pointer-events: none;
+  }
+  /* The hero's scene grows with the window (see --scene-grow), so the wave is never
+     cut off on a wide screen. On a narrow one it keeps its size and the sides are cropped. */
+  .scene-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: calc(700px + var(--scene-grow));
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scene--main {
+    left: 50%;
+    width: max(100%, 1280px);
+    height: 100%;
+    transform: translateX(-50%);
   }
   /* The hull and mast: dark on a light page, pale on a dark one, so they never vanish. */
   .boat-hull {
