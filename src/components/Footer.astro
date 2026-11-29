@@ -23,7 +23,7 @@ const { home = false } = Astro.props;
       for supporting us.
     </h2>
     <p>
-      You have Pro. Your purchase is what lets us keep making these.
+      You have Pro. Your purchase is what lets us keep making these.{' '}
       <br />
       Your skills and licence key are in your account.
     </p>
@@ -39,7 +39,7 @@ const { home = false } = Astro.props;
       Get Pro access.
     </h2>
     <p>
-      More designs and blocks, an MCP, and agent skills for better design.
+      More designs and blocks, an MCP, and agent skills for better design.{' '}
       <br />
       Pre-purchase for {site.proPrice} before it goes up to {site.proFullPrice}.
     </p>
@@ -266,16 +266,49 @@ const { home = false } = Astro.props;
       text-underline-offset: 3px;
     }
   }
+  /* On a phone the footer is as tall as what is in it: the pitch, then the links,
+     with room at the bottom for the toolbar that floats there. */
   @media (max-width: 720px) {
     .closing {
-      height: 900px;
+      height: auto;
+      padding-bottom: 96px;
+    }
+    .closing-pitch {
+      position: relative;
+      top: 0;
+      padding-top: 300px;
+    }
+    .closing-pitch p br {
+      display: none;
+    }
+    .closing-pitch h2 {
+      font-size: min(40px, 10vw);
+      line-height: 1.1;
+    }
+    .closing-pitch p {
+      max-width: 320px;
+      text-wrap: balance;
     }
     .closing-links {
+      position: relative;
+      left: 0;
+      right: 0;
+      bottom: 0;
       flex-wrap: wrap;
-      gap: 24px 40px;
+      align-items: flex-start;
+      gap: 28px 40px;
+      margin: 48px calc(var(--gutter) + 4px) 0;
     }
     .closing-brand {
       flex-basis: 100%;
+    }
+    .closing-end {
+      flex-basis: 100%;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 0.5px solid rgb(255 255 255 / 0.22);
     }
   }
 </style>
