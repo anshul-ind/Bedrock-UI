@@ -375,6 +375,14 @@ const swatches = [
     const kept = sessionStorage.getItem(sideKey);
     if (kept !== null) sideWas = Number(kept) || 0;
   } catch {}
+  // The list ends at the bottom of the window wherever the page is scrolled to,
+  // so its middle is always a place you can see.
+  const sideBox = sideNav.parentElement!;
+  const fitSide = () => sideBox.style.setProperty('--side-top', Math.max(24, sideBox.getBoundingClientRect().top) + 'px');
+  fitSide();
+  window.addEventListener('scroll', fitSide, { passive: true });
+  window.addEventListener('resize', fitSide);
+
   const sideMiddle = () => sideCurrent.offsetTop + sideCurrent.offsetHeight / 2 - (sideNav.clientHeight - 96) / 2;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (sideWas < 0 || calm) {
@@ -801,7 +809,7 @@ const swatches = [
     display: flex;
     flex-direction: column;
     width: 200px;
-    max-height: calc(100vh - 24px);
+    max-height: calc(100vh - var(--side-top, 140px));
     flex-shrink: 0;
   }
   .detail-side > .btn {
