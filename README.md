@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://designs.here"><img alt="Website" src="https://img.shields.io/badge/designs.here-visit-2563ff?style=flat-square"></a>
   <a href="https://github.com/designs-here/designs.here/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/designs-here/designs.here?style=flat-square&color=2563ff"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/code-MIT-2563ff?style=flat-square"></a>
   <a href="https://astro.build"><img alt="Built with Astro" src="https://img.shields.io/badge/built%20with-Astro-2563ff?style=flat-square"></a>
 </p>
 
@@ -43,7 +44,7 @@ npm run dev
 
 Built with [Astro](https://astro.build).
 
-A merge to `main` ships to [designs.here](https://designs.here).
+A merge to `main` ships to [designs.here](https://designs.here). Nobody pushes to `main` directly: every change is a pull request.
 
 ## Where things are
 
@@ -63,10 +64,16 @@ A merge to `main` ships to [designs.here](https://designs.here).
 
 The Pro designs, the account area, sign-in, checkout and the service behind them are kept private. The site builds and runs without them: a local copy shows the free designs, and those links simply lead nowhere.
 
-## Using the designs
+## Contributing
 
-See the [licence](https://designs.here/licence/). In short: use them in your own work and in client work, including products you sell. Do not resell or give away the designs themselves.
+Changes are welcome. Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first: bigger changes and new designs start with an issue, every change is a pull request a maintainer approves, and first-time contributors sign a short [CLA](.github/CLA.md). Security problems go through [SECURITY.md](.github/SECURITY.md), never a public issue.
 
-Icons in some designs are from [Reicon](https://reicon.dev) (MIT).
+## Licence
+
+- **The website's code** is under the [MIT License](LICENSE).
+- **The designs** are under the [designs.here licence](https://designs.here/licence/): use them in your own work and in client work, including products you sell. Do not resell or give away the designs themselves.
+- **The name and logo** are ours. See [TRADEMARKS.md](.github/TRADEMARKS.md).
+
+[LICENSING.md](.github/LICENSING.md) has the details. Icons in some designs are from [Reicon](https://reicon.dev) (MIT).
 
 designs.here is made by [ServerOS Cloud Ltd](https://serveros.com).

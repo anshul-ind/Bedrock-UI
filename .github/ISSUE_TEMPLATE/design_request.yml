@@ -1,0 +1,26 @@
+name: Design request
+description: Suggest a design the library should have, or a change to the site.
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+      description: The piece, block or email you're missing, or what you'd change. Links and pictures of the kind of thing you mean help, but we won't copy another product's design.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Where would you use it?
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - "No"
+        - "Yes, once a maintainer agrees on the approach"
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/designs-here/designs.here/security/advisories/new
+    about: Please report security problems privately, never in a public issue.
+  - name: Pro account, sign-in or a payment
+    url: mailto:hello@designs.here
+    about: For your account, email us instead.

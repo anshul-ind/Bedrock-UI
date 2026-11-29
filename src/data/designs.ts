@@ -1,3 +1,7 @@
+// Licence: the designs in this file are under the designs.here licence
+// (https://designs.here/licence/), not the MIT License that covers the site's code.
+// See .github/LICENSING.md.
+//
 // The free designs. Each one is real, working code: the `html`, `css` and
 // optional `js` below are exactly what the site renders in its previews and
 // exactly what people copy.
