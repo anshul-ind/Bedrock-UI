@@ -751,7 +751,7 @@ const swatches = [
   if (pro.slug) {
     fetch(`${pro.api}/pro/designs/${pro.slug}`, { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { formats: Record<string, { name: string; code: string }[]> } | null) => {
+      .then((data: { formats: Record<string, { name: string; code: string; html?: string }[]> } | null) => {
         if (!data) return;
         const template = document.querySelector<HTMLTemplateElement>('[data-pro-file]')!;
         for (const pane of panes) {
@@ -764,7 +764,10 @@ const swatches = [
             const copyButton = section.querySelector<HTMLButtonElement>('[data-copy]')!;
             section.querySelector('header span')!.textContent = file.name;
             section.querySelector('header small')!.textContent = file.code.split('\n').length + ' lines';
-            section.querySelector('code')!.textContent = file.code;
+            // The API sends the code already coloured; plain text is the fallback.
+            const code = section.querySelector('code')!;
+            if (file.html) code.innerHTML = file.html;
+            else code.textContent = file.code;
             toggle.setAttribute('aria-expanded', String(index === 0));
             body.hidden = index !== 0;
             toggle.addEventListener('click', () => {
