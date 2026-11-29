@@ -1,0 +1,29 @@
+name: Ship
+
+# A merge to main ships the site: this records the new commit in the private
+# platform repository, and ServerOS builds and deploys from there.
+on:
+  push:
+    branches: [main]
+
+concurrency: ship
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record this commit in the platform repository
+        env:
+          DEPLOY_KEY: ${{ secrets.PLATFORM_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/platform
+          chmod 600 ~/.ssh/platform
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/platform -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone --depth 1 git@github.com:designs-here/platform.git platform
+          cd platform
+          echo "$GITHUB_SHA" > site/PUBLIC_REF
+          git config user.name "designs.here ship"
+          git config user.email "ship@designs.here"
+          git commit -am "Ship site at ${GITHUB_SHA::7}" || { echo "Already at this commit."; exit 0; }
+          git push

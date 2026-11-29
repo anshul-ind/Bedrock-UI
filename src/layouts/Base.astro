@@ -70,6 +70,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="theme-color" content="#2563ff" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="format-detection" content="telephone=no" />
     <slot name="head" />
     <script is:inline>
       try {
