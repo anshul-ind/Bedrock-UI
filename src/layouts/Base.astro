@@ -78,6 +78,24 @@ const analyticsScript = `(function () {
     else if (window.databuddyOptOut) window.databuddyOptOut();
   });
 })();`;
+// Numbers of designs on the page (marked data-count="free", "pro", "all", or
+// "free.Blocks" for one group) are written in when the site is built, then brought
+// up to date from our API, so they are right even between builds.
+const countScript = `(function () {
+  var marks = document.querySelectorAll('[data-count]');
+  if (!marks.length) return;
+  fetch(${JSON.stringify(site.apiUrl)} + '/counts')
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (counts) {
+      if (!counts) return;
+      marks.forEach(function (mark) {
+        var key = mark.dataset.count.split('.');
+        var value = key.length === 1 ? counts[key[0]] : (counts.groups[key[1]] || {})[key[0]];
+        if (typeof value === 'number') mark.textContent = value;
+      });
+    })
+    .catch(function () {});
+})();`;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good designs. Yours to use.`;
 ---
 
@@ -134,6 +152,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
         </>
       )
     }
+    <script is:inline set:html={countScript} />
     {withDesigns && <script is:inline set:html={allDesignJs} />}
     {withDesigns && <script is:inline set:html={fitScript} />}
     <script>

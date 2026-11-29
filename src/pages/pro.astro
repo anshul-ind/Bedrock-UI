@@ -13,9 +13,8 @@ const proOffer = Object.values(offers)[0]?.proOffer;
 const offerPrice = proOffer && '$' + Math.round(Number(site.proPrice.replace(/[^\d.]/g, '')) * (1 - proOffer.percent / 100));
 // Counted from the designs themselves, so the numbers are right after every change.
 const freeIn = (group: string) => designs.filter((design) => !design.pro && design.group === group).length;
+const freeCount = designs.filter((design) => !design.pro).length;
 const free = [
-  `${designs.filter((design) => !design.pro).length} designs`,
-  `${freeIn('Blocks')} blocks and ${freeIn('Backgrounds')} animated backgrounds`,
   'React and HTML code',
   'Personal and client work',
 ];
@@ -33,7 +32,7 @@ const mail = `mailto:${site.contactEmail}`;
 const faq: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
     q: 'What do I get with Pro?',
-    a: `The code for every Pro design (${proCount} today, in React and HTML), the agent skills to download from your account, and a licence key that unlocks the Pro designs in the designs.here MCP.`,
+    a: `The code for every Pro design ({pro} today, in React and HTML), the agent skills to download from your account, and a licence key that unlocks the Pro designs in the designs.here MCP.`,
   },
   {
     q: 'Is it a subscription?',
@@ -78,7 +77,7 @@ const faq: { q: string; a: string; link?: { label: string; href: string } }[] = 
 const faqData = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+  mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a.replace('{pro}', String(proCount)) } })),
 };
 ---
 
@@ -97,6 +96,11 @@ const faqData = {
         <h2>Free</h2>
         <p class="plan-price">$0</p>
         <ul>
+          <li><span data-count="free">{freeCount}</span> designs</li>
+          <li>
+            <span data-count="free.Blocks">{freeIn('Blocks')}</span> blocks and{' '}
+            <span data-count="free.Backgrounds">{freeIn('Backgrounds')}</span> animated backgrounds
+          </li>
           {free.map((item) => <li>{item}</li>)}
         </ul>
         <a class="btn btn--block" href="/designs/">Browse all designs</a>
@@ -154,7 +158,12 @@ const faqData = {
               </summary>
               <div class="faq-answer">
                 <p>
-                  {item.a}
+                  {item.a.split('{pro}').map((part, index) => (
+                    <>
+                      {index > 0 && <span data-count="pro">{proCount}</span>}
+                      {part}
+                    </>
+                  ))}
                   {item.link && (
                     <>
                       {' '}

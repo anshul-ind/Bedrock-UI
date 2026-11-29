@@ -30,11 +30,11 @@ const count = (group: string) => designs.filter((design) => design.group === gro
         <nav class="groups" aria-label="Groups">
           <span class="groups-hover" aria-hidden="true"></span>
           <span class="groups-pill" aria-hidden="true"></span>
-          <button type="button" data-group="" aria-pressed="true">All designs <span>{designs.length}</span></button>
+          <button type="button" data-group="" aria-pressed="true">All designs <span data-count="all">{designs.length}</span></button>
           {
             groups.map((group) => (
               <button type="button" data-group={group} aria-pressed="false">
-                {group} <span>{count(group)}</span>
+                {group} <span data-count={`all.${group}`}>{count(group)}</span>
               </button>
             ))
           }
