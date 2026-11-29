@@ -1,39 +1,70 @@
-# designs.here
+<p align="center">
+  <a href="https://designs.here">
+    <img alt="designs.here" src=".github/assets/logo.svg" width="72">
+  </a>
+</p>
 
-Good designs. Yours to use.
+<h1 align="center">designs.here</h1>
 
-Interface designs for React, HTML and Figma: small pieces, whole page sections
-and email templates. Open one, try it, copy the code.
+<p align="center">Good designs. Yours to use.</p>
 
-This is the website. Every design is real, working code: what the site shows in
-a preview is exactly what you copy.
+<p align="center">
+  <a href="https://designs.here"><img alt="Website" src="https://img.shields.io/badge/designs.here-visit-2563ff?style=flat-square"></a>
+  <a href="https://github.com/designs-here/designs.here/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/designs-here/designs.here?style=flat-square&color=2563ff"></a>
+  <a href="https://astro.build"><img alt="Built with Astro" src="https://img.shields.io/badge/built%20with-Astro-2563ff?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://designs.here"><img alt="The designs.here home page: a dithered blue wave behind the headline Good designs. Yours to use, with the first designs underneath" src=".github/assets/site.jpg" width="900"></a>
+</p>
+
+designs.here is a library of interface designs for React, HTML and Figma: small pieces, whole page sections and email templates. Open one, try it, copy the code. No account needed for the free ones.
+
+This repo is the website. Every design is real, working code: what the site shows in a preview is exactly what you copy.
+
+## What's in it
+
+- **Pieces**: buttons, toggles, fields, sliders, badges and status parts, sized so they scale with your text.
+- **Blocks**: whole sections of a page, such as heroes, pricing, a feature grid, a sign-in page and a footer.
+- **Emails**: templates built the way mail apps need, with a React Email version.
+- **Options on every design**: light and dark, your own colour, and the code in React or HTML.
+- **Copy to agent**: one click copies a design with instructions an AI coding agent can follow.
 
 ## Run it
 
+You need Node 22 or newer.
+
 ```sh
+git clone https://github.com/designs-here/designs.here
+cd designs.here
 npm install
 npm run dev
 ```
 
-Built with [Astro](https://astro.build). Needs Node 22 or newer.
+Built with [Astro](https://astro.build).
 
 ## Where things are
 
-- `src/data/designs.ts`: every design, as HTML, CSS and React.
-- `src/pages/designs/`: the browse page and the page for one design.
-- `src/components/`: the site's own parts (top bar, footer, the dithered wave).
-- `src/styles/global.css`: colours, type and shared controls.
+| Path                     | What's in it                                                  |
+| ------------------------ | ------------------------------------------------------------- |
+| `src/data/designs.ts`    | Every free design, as HTML, CSS and React                     |
+| `src/pages/designs/`     | The browse page and the page for one design                   |
+| `src/components/`        | The site's own parts: top bar, footer, the dithered wave      |
+| `src/styles/global.css`  | Colours, type and shared controls                             |
 
-## What is not here
+## Free and Pro
 
-The Pro designs, the account area, sign-in, checkout and the service behind
-them are kept private. The site builds and runs without them: a local copy
-shows the free designs, and those links simply lead nowhere.
+| What                                        | Where                                    |
+| ------------------------------------------- | ---------------------------------------- |
+| The free designs and this website           | This repo                                |
+| Pro designs, agent skills and a licence key | [designs.here/pro](https://designs.here/pro/), a one-time payment |
+
+The Pro designs, the account area, sign-in, checkout and the service behind them are kept private. The site builds and runs without them: a local copy shows the free designs, and those links simply lead nowhere.
 
 ## Using the designs
 
-See the [licence](https://designs.here/licence/). In short: use them in your own
-work and in client work, including products you sell. Do not resell or give away
-the designs themselves.
+See the [licence](https://designs.here/licence/). In short: use them in your own work and in client work, including products you sell. Do not resell or give away the designs themselves.
 
 Icons in some designs are from [Reicon](https://reicon.dev) (MIT).
+
+designs.here is made by [ServerOS Cloud Ltd](https://serveros.com).
