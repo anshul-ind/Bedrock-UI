@@ -48,10 +48,11 @@ const fitScript = `(function () {
 })();`;
 // Analytics and session replay (Databuddy). They are added only once the visitor
 // has chosen "Allow" in the privacy choice, and never on the sign-in and account pages.
+// A page can also keep them off by setting window.dhNoAnalytics in its head slot.
 const analyticsScript = `(function () {
   var id = ${JSON.stringify(site.analyticsId)};
   var skip = '["/account/**", "/login/**", "/welcome/**", "/og/**"]';
-  var loaded = /^\\/(account|login|welcome|og)(\\/|$)/.test(location.pathname);
+  var loaded = window.dhNoAnalytics || /^\\/(account|login|welcome|og)(\\/|$)/.test(location.pathname);
   function add(file, options) {
     var script = document.createElement('script');
     script.src = 'https://cdn.databuddy.cc/' + file;

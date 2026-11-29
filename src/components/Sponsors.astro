@@ -8,12 +8,12 @@ const { sponsors } = site;
 const openSlots = Math.max(0, 2 - sponsors.length);
 ---
 
-<section class="panel sponsors">
+<section class="panel sponsors" data-sponsors data-api={site.apiUrl}>
   <header>
     <h3>Sponsors</h3>
-    {sponsors.length === 0 && <span class="mono faint">Open</span>}
+    <span class="mono faint" data-sponsors-open hidden={sponsors.length > 0}>Open</span>
   </header>
-  <ul>
+  <ul data-sponsors-list>
     {
       sponsors.map((sponsor) => (
         <li>
@@ -29,8 +29,8 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     }
     {
       Array.from({ length: openSlots }).map(() => (
-        <li>
-          <a href={`mailto:${site.contactEmail}?subject=Sponsoring%20designs.here`} class="sponsors-open">
+        <li data-sponsors-slot>
+          <a href="/sponsor/" class="sponsors-open">
             <i aria-hidden="true">+</i>
             <span>
               <strong>Your product here</strong>
@@ -41,11 +41,49 @@ const openSlots = Math.max(0, 2 - sponsors.length);
       ))
     }
   </ul>
-  <a class="sponsors-more" href={`mailto:${site.contactEmail}?subject=Sponsoring%20designs.here`}>
+  <a class="sponsors-more" href="/sponsor/">
     Become a sponsor
     <Fragment set:html={icon('right', 12)} />
   </a>
 </section>
+
+<script>
+  // The current sponsors, from our own API. Each takes the place of an open slot.
+  const card = document.querySelector<HTMLElement>('[data-sponsors]');
+  if (card) {
+    const api = card.dataset.api!;
+    fetch(api + '/sponsors')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { sponsors: { id: string; name: string; url: string; line: string }[] } | null) => {
+        if (!data?.sponsors.length) return;
+        const list = card.querySelector<HTMLElement>('[data-sponsors-list]')!;
+        const slots = [...list.querySelectorAll<HTMLElement>('[data-sponsors-slot]')];
+        data.sponsors.forEach((sponsor, index) => {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          const logo = document.createElement('img');
+          const words = document.createElement('span');
+          const name = document.createElement('strong');
+          const line = document.createElement('small');
+          link.href = sponsor.url;
+          link.target = '_blank';
+          link.rel = 'noopener sponsored';
+          logo.src = `${api}/sponsors/${encodeURIComponent(sponsor.id)}/logo`;
+          logo.alt = '';
+          logo.width = logo.height = 32;
+          name.textContent = sponsor.name;
+          line.textContent = sponsor.line;
+          words.append(name, line);
+          link.append(logo, words);
+          item.append(link);
+          if (slots[index]) slots[index].replaceWith(item);
+          else list.append(item);
+        });
+        card.querySelector<HTMLElement>('[data-sponsors-open]')!.hidden = true;
+      })
+      .catch(() => {});
+  }
+</script>
 
 <style>
   .sponsors {
@@ -72,7 +110,7 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     padding: 0;
     list-style: none;
   }
-  li a {
+  ul :global(li a) {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -80,14 +118,14 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     border-radius: var(--radius-control);
     transition: background-color 150ms var(--ease);
   }
-  li img,
+  ul :global(li img),
   li i {
     flex: none;
     width: 32px;
     height: 32px;
     border-radius: 8px;
   }
-  li img {
+  ul :global(li img) {
     object-fit: contain;
   }
   li i {
@@ -97,18 +135,18 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     font-style: normal;
     box-shadow: inset 0 0 0 1px var(--color-edge);
   }
-  li span {
+  ul :global(li span) {
     display: grid;
     min-width: 0;
   }
-  strong {
+  ul :global(strong) {
     font-weight: 500;
     letter-spacing: -0.01em;
   }
   .sponsors-open strong {
     color: var(--color-ink-2);
   }
-  small {
+  ul :global(small) {
     color: var(--color-ink-2);
     font-size: var(--text-meta);
     line-height: 16px;
@@ -126,7 +164,7 @@ const openSlots = Math.max(0, 2 - sponsors.length);
     transition: transform 150ms var(--ease);
   }
   @media (hover: hover) {
-    li a:hover {
+    ul :global(li a:hover) {
       background: var(--color-well);
     }
     .sponsors-more:hover :global(svg) {

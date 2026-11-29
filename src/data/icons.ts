@@ -18,6 +18,8 @@ import MagicStar from 'reicon/icons/MagicStar';
 import Menu2 from 'reicon/icons/Menu2';
 import Plug from 'reicon/icons/Plug';
 import Search from 'reicon/icons/Search';
+import Crown from 'reicon/icons/Crown';
+import Users from 'reicon/icons/Users';
 
 const icons = {
   check: Check,
@@ -37,6 +39,8 @@ const icons = {
   menu: Menu2,
   plug: Plug,
   search: Search,
+  crown: Crown,
+  people: Users,
 };
 
 export type IconName = keyof typeof icons;
