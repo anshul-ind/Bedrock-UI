@@ -339,7 +339,8 @@ watched.observe(canvas);`,
     <p>${line}</p>
   </div>
 </section>`,
-    css: layoutCss(recipe, extraCss && '\n' + extraCss),
+    // Extra rules come last, so they win over the shared layout above them.
+    css: layoutCss(recipe, '') + (extraCss ? '\n' + extraCss : ''),
     js: `{
   const FRAGMENT = \`${fragment}\`;
 
