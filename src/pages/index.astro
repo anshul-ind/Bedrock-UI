@@ -8,6 +8,8 @@ import { designs, pieces } from '../data/designs';
 
 // Every block, free and Pro together.
 const blocks = designs.filter((design) => design.group === 'Blocks');
+// A first few of the backgrounds; the rest are on the designs page.
+const backgrounds = designs.filter((design) => design.group === 'Backgrounds').slice(0, 8);
 import { site } from '../data/site';
 ---
 
@@ -63,6 +65,19 @@ import { site } from '../data/site';
       </div>
       <div class="tile-grid">
         {blocks.map((design) => <Tile design={design} />)}
+      </div>
+    </section>
+
+    <section class="blocks">
+      <div class="section-head">
+        <div>
+          <h2>Backgrounds</h2>
+          <p>Animated backgrounds to put behind a headline: fire, folded cloth, grainy light, and quieter dots and lines.</p>
+        </div>
+        <a class="btn" href="/designs/?group=Backgrounds">All backgrounds</a>
+      </div>
+      <div class="tile-grid">
+        {backgrounds.map((design) => <Tile design={design} />)}
       </div>
     </section>
 

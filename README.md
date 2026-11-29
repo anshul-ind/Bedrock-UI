@@ -27,6 +27,7 @@ This repo is the website. Every design is real, working code: what the site show
 
 - **Pieces**: buttons, toggles, fields, sliders, badges and status parts, sized so they scale with your text.
 - **Blocks**: whole sections of a page, such as heroes, pricing, a feature grid, a sign-in page and a footer.
+- **Backgrounds**: animated backgrounds to put behind a headline, most of them painted by a small WebGL shader.
 - **Emails**: templates built the way mail apps need, with a React Email version.
 - **Options on every design**: light and dark, your own colour, and the code in React or HTML.
 - **Copy to agent**: one click copies a design with instructions an AI coding agent can follow.
@@ -51,6 +52,7 @@ A merge to `main` ships to [designs.here](https://designs.here). Nobody pushes t
 | Path                     | What's in it                                                  |
 | ------------------------ | ------------------------------------------------------------- |
 | `src/data/designs.ts`    | Every free design, as HTML, CSS and React                     |
+| `src/data/backgrounds.ts`| The animated backgrounds, built from one shared recipe        |
 | `src/pages/designs/`     | The browse page and the page for one design                   |
 | `src/components/`        | The site's own parts: top bar, footer, the dithered wave      |
 | `src/styles/global.css`  | Colours, type and shared controls                             |

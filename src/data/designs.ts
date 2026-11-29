@@ -18,7 +18,9 @@
 //     --dh-muted / --dh-faint        secondary and placeholder text
 //     --dh-well / --dh-raised / --dh-edge   sunk fill, raised fill, hairline
 
-export type Group = 'Actions' | 'Controls' | 'Forms' | 'Status' | 'Blocks' | 'Emails';
+import { backgrounds } from './backgrounds';
+
+export type Group = 'Actions' | 'Controls' | 'Forms' | 'Status' | 'Blocks' | 'Backgrounds' | 'Emails';
 
 export interface Design {
   slug: string;
@@ -47,7 +49,7 @@ export interface Design {
   react: string;
 }
 
-export const groups: Group[] = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Emails'];
+export const groups: Group[] = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Backgrounds', 'Emails'];
 
 const freeDesigns: Design[] = [
   {
@@ -1571,7 +1573,7 @@ export function KeyChip({ children }) {
   {
     slug: 'dither-wave',
     name: 'Dithered wave',
-    group: 'Blocks',
+    group: 'Backgrounds',
     kind: 'block',
     description: 'The designs.here hero background: solid colour that breaks into a dot grid and dissolves into the page, with a slow tide.',
     hasAccent: true,
@@ -3727,8 +3729,9 @@ export default DitherSignInEmail;`,
 ];
 
 // Pro designs are kept in src/private, which the public repository leaves out.
+// The animated backgrounds have a file of their own (backgrounds.ts).
 const proFiles = import.meta.glob('../private/pro-designs.ts', { eager: true }) as Record<string, { proDesigns: Design[] }>;
-export const designs: Design[] = [...freeDesigns, ...(Object.values(proFiles)[0]?.proDesigns ?? [])];
+export const designs: Design[] = [...freeDesigns, ...backgrounds, ...(Object.values(proFiles)[0]?.proDesigns ?? [])];
 
 
 /** The free designs, split into small pieces and full-width blocks. Pro designs are in neither. */
