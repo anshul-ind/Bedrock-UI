@@ -43,6 +43,8 @@ npm run dev
 
 Built with [Astro](https://astro.build).
 
+A merge to `main` ships to [designs.here](https://designs.here).
+
 ## Where things are
 
 | Path                     | What's in it                                                  |
