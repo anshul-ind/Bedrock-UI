@@ -218,6 +218,7 @@ input {
   border-radius: 6px;
   background: transparent;
   color: var(--color-ink-2);
+  white-space: nowrap;
   cursor: pointer;
 }
 .seg button[aria-pressed='true'],

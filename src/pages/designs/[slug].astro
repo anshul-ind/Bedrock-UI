@@ -1309,9 +1309,23 @@ const swatches = [
   .rail-upsell .btn {
     margin-top: 14px;
   }
+  /* Without room for a third column, the details, Pro card and sponsors go under the code. */
   @media (max-width: 1080px) {
+    .detail {
+      flex-wrap: wrap;
+    }
+    .detail-main {
+      flex-basis: 0;
+    }
     .detail-rail {
-      display: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      align-items: start;
+      width: 100%;
+      padding-top: 0;
+    }
+    .detail-rail > :global(*) {
+      margin-top: 0;
     }
   }
   @media (max-width: 760px) {
@@ -1327,6 +1341,16 @@ const swatches = [
     }
     .detail-main {
       width: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    .detail-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+    .detail-actions > * {
+      flex: 1;
     }
   }
 </style>

@@ -602,6 +602,10 @@ const asks = [
     .reel-lines {
       min-height: 150px;
     }
+    .mcp-plans > div + div {
+      border-top: 0.5px solid var(--color-line);
+      border-left: 0;
+    }
     .mcp-cols,
     .mcp-plans {
       grid-template-columns: minmax(0, 1fr);
@@ -610,6 +614,44 @@ const asks = [
     .mcp-head h1 {
       font-size: 28px;
       line-height: 32px;
+    }
+  }
+  /* On a phone: the tabs fill the row without their logos, and Copy sits under the code. */
+  @media (max-width: 520px) {
+    .mcp-install > header .seg {
+      display: flex;
+      width: 100%;
+    }
+    .mcp-install > header .seg button {
+      flex: 1;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .mcp-install > header .seg :global(img),
+    .mcp-install > header .seg :global(svg) {
+      display: none;
+    }
+    .mcp-code {
+      display: flex;
+      flex-direction: column;
+    }
+    .mcp-code pre {
+      padding-right: 14px;
+      padding-bottom: 8px;
+    }
+    .mcp-code .pill {
+      position: static;
+      align-self: flex-end;
+      margin: 0 9px 9px;
+    }
+    .mcp-tools li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+  @media (pointer: coarse) {
+    .mcp-install > header .seg button {
+      height: 36px;
     }
   }
 </style>

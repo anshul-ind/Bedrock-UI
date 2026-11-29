@@ -38,7 +38,7 @@ const short = (count: number) => (count >= 1000 ? (count / 1000).toFixed(count >
         Yours to use.
       </h1>
       <p>
-        Beautifully crafted interfaces. Ready for your next project.
+        Beautifully crafted interfaces. Ready for your next project.{' '}
         <br />
         Available in React, HTML and Figma.
       </p>
@@ -141,6 +141,15 @@ const short = (count: number) => (count >= 1000 ? (count / 1000).toFixed(count >
   .hero p {
     margin-top: 16px;
     font-size: 13px;
+  }
+  @media (max-width: 520px) {
+    .hero p {
+      max-width: 300px;
+      text-wrap: balance;
+    }
+    .hero p br {
+      display: none;
+    }
   }
   .hero-free {
     margin-top: 18px;
