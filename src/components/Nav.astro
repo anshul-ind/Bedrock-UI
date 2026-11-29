@@ -14,7 +14,7 @@ const inverse = true;
 const path = Astro.url.pathname;
 const links = [
   { href: '/designs/', label: 'Designs' },
-  { href: '/mcp/', label: 'MCP', soon: true },
+  { href: '/mcp/', label: 'MCP', tag: 'New' },
   { href: '/licence/', label: 'Licence' },
   { href: '/login/', label: 'Sign in' },
 ];
@@ -47,7 +47,7 @@ const links = [
       links.map((link) => (
         <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
           {link.label}
-          {'soon' in link && <small>Soon</small>}
+          {'tag' in link && <small>{link.tag}</small>}
         </a>
       ))
     }

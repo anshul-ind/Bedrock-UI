@@ -31,6 +31,7 @@ This repo is the website. Every design is real, working code: what the site show
 - **Emails**: templates built the way mail apps need, with a React Email version.
 - **Options on every design**: light and dark, your own colour, and the code in React or HTML.
 - **Copy to agent**: one click copies a design with instructions an AI coding agent can follow.
+- **MCP**: add `https://api.designs.here/mcp` to your AI coding agent and it can find a design and put it into your project. See [designs.here/mcp](https://designs.here/mcp/).
 
 ## Run it
 
@@ -52,6 +53,8 @@ A merge to `main` ships to [designs.here](https://designs.here). Nobody pushes t
 | Path                     | What's in it                                                  |
 | ------------------------ | ------------------------------------------------------------- |
 | `src/data/designs.ts`    | Every free design, as HTML, CSS and React                     |
+| `src/data/handoff.ts`    | A design's files and the steps an agent follows to add it     |
+| `src/pages/catalogue.json.ts` | The catalogue the MCP reads                              |
 | `src/data/backgrounds.ts`| The animated backgrounds, built from one shared recipe        |
 | `src/pages/designs/`     | The browse page and the page for one design                   |
 | `src/components/`        | The site's own parts: top bar, footer, the dithered wave      |

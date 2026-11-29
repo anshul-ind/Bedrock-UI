@@ -5,6 +5,7 @@ import Stage from '../../components/Stage.astro';
 import Footer from '../../components/Footer.astro';
 import { Code } from 'astro:components';
 import { designs, groups, type Design } from '../../data/designs';
+import { filesFor, stepsFor } from '../../data/handoff';
 import ProCard from '../../components/ProCard.astro';
 import Sponsors from '../../components/Sponsors.astro';
 import { figmaLink } from '../../data/figma';
@@ -21,28 +22,10 @@ interface Props {
 const { design } = Astro.props;
 
 // The files shown under each code tab. What you see is what the preview runs.
-// CSS of any other designs this one is built with (a block that uses the Button, say).
-const usedFiles = (design.uses ?? [])
-  .map((slug) => designs.find((item) => item.slug === slug))
-  .filter((item) => item !== undefined)
-  .map((item) => ({ name: `${item.slug}.css`, lang: 'css', code: item.css }));
 // A Pro design ships no code in this page: its tabs are filled by the script below,
 // from the sign-in API, once a member is signed in.
 const isPro = Boolean(design.pro);
-const cssFiles = design.css ? [{ name: `${design.slug}.css`, lang: 'css', code: design.css }] : [];
-const htmlFiles = isPro ? [] : [
-  design.htmlFile
-    ? { name: `${design.slug}.html`, lang: 'html', code: design.htmlFile }
-    : { name: 'index.html', lang: 'html', code: design.html },
-  ...cssFiles,
-  ...usedFiles,
-  ...(design.js ? [{ name: `${design.slug}.js`, lang: 'js', code: design.js }] : []),
-];
-const reactFiles = isPro ? [] : [
-  { name: `${design.slug}.jsx`, lang: 'jsx', code: design.react },
-  ...cssFiles,
-  ...usedFiles,
-];
+const { react: reactFiles, html: htmlFiles } = filesFor(design);
 const tabs = [
   { id: 'react', label: 'React', logo: '/logos/react.svg', files: reactFiles },
   { id: 'html', label: 'HTML', logo: '/logos/html-5.svg', files: htmlFiles },
@@ -57,27 +40,8 @@ const figma = figmaLink(design.slug);
 // What "Copy to agent" needs to know about this design besides its code: where it
 // lives, and the steps that are particular to it.
 const origin = (Astro.site?.href ?? 'https://designs.here/').replace(/\/$/, '');
-const source = design.html + design.css + design.react;
-const images = [...new Set(source.match(/\/(?:blocks|emails)\/[\w.-]+\.(?:png|jpe?g|svg|webp)/g) ?? [])];
 const isEmail = design.group === 'Emails';
-const agentSteps = [
-  isEmail
-    ? 'This is an email template. Use it as the body of the email this project sends; keep the tables and inline styles exactly as they are, because mail apps need them.'
-    : 'Create each file below with the name shown, beside the project\'s other components and styles, and fix the import paths to match.',
-  isEmail
-    ? 'The React version needs the @react-email/components package. The HTML version needs nothing.'
-    : 'Add no libraries. The code is complete as given.',
-  !isEmail && source.includes('--dh-')
-    ? 'Keep the class names and the CSS as they are. Colours come from CSS variables that each have a fallback (--dh-accent, --dh-on-accent, --dh-fg, --dh-bg, --dh-muted, --dh-faint, --dh-well, --dh-raised, --dh-edge). To match this project, set those variables on a parent element to the project\'s own colours instead of editing the CSS.'
-    : !isEmail && 'Keep the class names and the CSS as they are, so the design looks as it does on designs.here.',
-  !isBlock && 'Sizes are in em, so it scales with the font-size of whatever contains it.',
-  design.js && !isPro && 'The script wires up the behaviour. Load it after the markup is on the page. The React version has the same behaviour built in.',
-  images.length > 0 &&
-    `It uses ${images.length === 1 ? 'an image that is' : 'images that are'} not part of the code. Download ${images.length === 1 ? 'it' : 'each one'} into this project and update the path: ${images.map((path) => origin + path).join(', ')}`,
-  (isBlock || isEmail) && 'The wording, names, figures and the Logoipsum logo are placeholders. Replace them with this project\'s real content; ask me for anything you do not know rather than inventing it.',
-  design.credit && `Credit: ${design.credit.label} (${design.credit.href}).`,
-  'When it is in, show me where you put the files.',
-].filter(Boolean);
+const agentSteps = stepsFor(design, origin);
 const agent = { name: design.name, url: `${origin}/designs/${design.slug}/`, about: design.description, steps: agentSteps };
 
 const swatches = [
