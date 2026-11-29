@@ -1,0 +1,156 @@
+---
+import Logo from './Logo.astro';
+import Scene from './Scene.astro';
+import { site } from '../data/site';
+
+// The top bar is always white on blue. On the home page the blue is the hero;
+// on every other page the bar brings its own short strip of the wave.
+interface Props {
+  /** Set on the home page, where the hero already draws the blue. */
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+const inverse = true;
+const path = Astro.url.pathname;
+const links = [
+  { href: '/designs/', label: 'Designs' },
+  { href: '/mcp/', label: 'MCP', soon: true },
+  { href: '/licence/', label: 'Licence' },
+  { href: '/login/', label: 'Sign in' },
+];
+---
+
+<script define:vars={{ apiUrl: site.apiUrl }}>
+  // Signed-in members see "Account" where everyone else sees "Sign in".
+  fetch(apiUrl + '/auth/me', { credentials: 'include' })
+    .then((response) => {
+      const link = document.querySelector('.nav-links a[href="/login/"]');
+      if (!response.ok) return;
+      // The rest of the page (the footer's pitch, the Go Pro button) reads this.
+      document.documentElement.dataset.member = '';
+      if (!link) return;
+      link.textContent = 'Account';
+      link.href = '/account/';
+      if (location.pathname.startsWith('/account/')) link.setAttribute('aria-current', 'page');
+    })
+    .catch(() => {});
+</script>
+
+<header class:list={['nav', 'nav--inverse', { 'nav--wave': !home }]}>
+  {!home && <div class="nav-wave"><Scene compact /></div>}
+  <a href="/" class="nav-brand" aria-label="designs.here home">
+    <Logo size={18} inverse={inverse} />
+    <span>designs.here<sup>™</sup></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    {
+      links.map((link) => (
+        <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
+          {link.label}
+          {'soon' in link && <small>Soon</small>}
+        </a>
+      ))
+    }
+  </nav>
+  <a class="btn" href={site.proUrl}>Go Pro</a>
+</header>
+
+<style>
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 48px;
+    color: var(--color-ink);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .nav-brand :global(.logo) {
+    margin-top: -3px;
+  }
+  .nav-brand sup {
+    margin-left: 1px;
+    font-size: 9px;
+    opacity: 0.7;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: background-color 150ms var(--ease);
+  }
+  .nav-links small {
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
+    font-size: 10px;
+    line-height: 16px;
+    letter-spacing: 0;
+  }
+  .nav-links a[aria-current='page'] {
+    background: rgb(23 23 23 / 0.06);
+  }
+  @media (hover: hover) {
+    .nav-links a:hover {
+      background: rgb(23 23 23 / 0.06);
+    }
+    .nav--inverse .nav-links a:hover {
+      background: none;
+      color: #fff;
+    }
+  }
+  .nav--inverse {
+    color: var(--color-on-accent);
+  }
+  /* Members already have Pro. */
+  :global(:root[data-member]) .nav > .btn {
+    display: none;
+  }
+  .nav--wave {
+    position: relative;
+    margin-bottom: 36px;
+  }
+  /* The strip runs the full width of the window, behind the bar and the page. */
+  .nav-wave {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    height: 130px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  /* The current page is simply the brightest link: no box around it. */
+  .nav--inverse .nav-links a {
+    color: rgb(255 255 255 / 0.72);
+    transition: color 150ms var(--ease);
+  }
+  .nav--inverse .nav-links a[aria-current='page'] {
+    background: none;
+    color: #fff;
+  }
+  @media (max-width: 520px) {
+    .nav-links a:nth-child(n + 2) {
+      display: none;
+    }
+  }
+</style>

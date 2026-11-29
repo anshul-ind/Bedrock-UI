@@ -1,0 +1,110 @@
+---
+// The Pro card: a small version of the hero. The blue wave breaks into dots and
+// dissolves into the card, with the pitch and one button underneath.
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Want more?' } = Astro.props;
+---
+
+<section class="pro-card">
+  <div class="pro-card-art">
+    <svg viewBox="0 0 260 124" preserveAspectRatio="xMidYMin slice" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pro-sea" x1="0" y1="0" x2="0" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#1647d6"></stop>
+          <stop offset="1" stop-color="#2563ff"></stop>
+        </linearGradient>
+        <pattern id="pro-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <rect width="3.6" height="3.6" fill="#fff"></rect>
+        </pattern>
+        <filter id="pro-dither" x="-20%" y="-40%" width="140%" height="200%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="11" result="b"></feGaussianBlur>
+          <feTurbulence type="fractalNoise" baseFrequency="0.21" numOctaves="1" seed="7" result="t"></feTurbulence>
+          <feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.7 0 0 0 -0.35" result="n"></feColorMatrix>
+          <feComposite in="b" in2="n" operator="arithmetic" k1="0" k2="1" k3="1" k4="-1" result="s"></feComposite>
+          <feComponentTransfer in="s">
+            <feFuncA type="linear" slope="60" intercept="0"></feFuncA>
+          </feComponentTransfer>
+        </filter>
+        <filter id="pro-soft" x="-20%" y="-60%" width="140%" height="240%">
+          <feGaussianBlur stdDeviation="8"></feGaussianBlur>
+        </filter>
+        <mask id="pro-grid" maskUnits="userSpaceOnUse" x="0" y="0" width="260" height="124">
+          <rect width="260" height="124" fill="url(#pro-dots)"></rect>
+        </mask>
+        <mask id="pro-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="260" height="124" style="mask-type:alpha">
+          <g mask="url(#pro-grid)">
+            <path filter="url(#pro-dither)" fill="#fff" d="M-60 -60H320V70C270 58 215 78 160 86C105 94 50 70 -60 82Z"></path>
+          </g>
+        </mask>
+      </defs>
+      <rect width="260" height="124" fill="url(#pro-sea)" mask="url(#pro-mask)"></rect>
+      <path filter="url(#pro-soft)" fill="url(#pro-sea)" d="M-60 -60H320V44C270 32 215 52 160 60C105 68 50 44 -60 56Z"></path>
+    </svg>
+    <div class="pro-card-brand">
+      <Logo size={16} inverse />
+      <span>Pro</span>
+    </div>
+  </div>
+  <div class="pro-card-body">
+    <h3>{title}</h3>
+    <p>More designs and blocks, plus an MCP and agent skills. {site.proPrice} now, {site.proFullPrice} later.</p>
+    <a class="btn btn--accent btn--block" href={site.proUrl}>Pre-purchase Pro</a>
+    <span class="mono">pro.designs.here</span>
+  </div>
+</section>
+
+<style>
+  .pro-card {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .pro-card-art {
+    position: relative;
+    height: 112px;
+  }
+  .pro-card-art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 124px;
+  }
+  .pro-card-brand {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-on-accent);
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  .pro-card-brand :global(.logo) {
+    margin-top: -3px;
+  }
+  .pro-card-body {
+    position: relative;
+    padding: 0 16px 14px;
+  }
+  .pro-card h3 {
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .pro-card p {
+    margin: 4px 0 14px;
+    color: var(--color-ink-2);
+  }
+  .pro-card .mono {
+    display: block;
+    margin-top: 10px;
+    color: var(--color-ink-3);
+    text-align: center;
+  }
+</style>

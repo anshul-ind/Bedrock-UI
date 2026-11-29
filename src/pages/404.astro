@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="Page not found">
+  <div class="wrap">
+    <Nav />
+    <main>
+      <h1 class="page-title">That page is not here.</h1>
+      <p class="muted">The link may be old, or the address mistyped.</p>
+      <a class="btn" href="/designs/">Browse all designs</a>
+    </main>
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  main {
+    padding: 96px 4px 0;
+  }
+  p {
+    margin: 4px 0 20px;
+  }
+</style>

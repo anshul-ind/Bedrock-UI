@@ -1,0 +1,26 @@
+---
+// Shows one design, live. The design's own HTML is rendered as-is.
+//
+// Small pieces sit centred in the stage. Blocks are full-width sections, so they
+// are laid out at a real page width (1200px) and scaled down to fit the stage;
+// the scaling is done by the script in the Base layout (see data-fit).
+import type { Design } from '../data/designs';
+
+interface Props {
+  design: Design;
+  id?: string;
+  /** For blocks: let the stage grow to the block's full height instead of cropping it. */
+  full?: boolean;
+}
+const { design, id, full = false } = Astro.props;
+---
+
+{
+  design.kind === 'block' ? (
+    <div class="stage stage--block" id={id} data-theme="auto" data-fit={design.fit ?? 1200} data-fit-height={full ? '' : undefined}>
+      <div class="stage-fit" set:html={design.html} />
+    </div>
+  ) : (
+    <div class="stage" id={id} data-theme="auto" set:html={design.html} />
+  )
+}

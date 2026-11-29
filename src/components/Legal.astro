@@ -1,0 +1,71 @@
+---
+// The shell for the legal pages (terms, privacy): a title, the date it was last
+// changed, and a readable column of text.
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  updated: string;
+}
+const { title, description, updated } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="wrap">
+    <Nav />
+    <main class="legal">
+      <h1 class="page-title">{title}</h1>
+      <p class="muted">{description}</p>
+      <p class="mono faint">Last updated {updated}</p>
+      <div class="legal-text"><slot /></div>
+    </main>
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .legal {
+    max-width: 620px;
+    padding: 48px 4px 0;
+  }
+  .legal > p {
+    margin-top: 4px;
+  }
+  .legal > .mono {
+    margin-top: 12px;
+  }
+  .legal-text {
+    margin-top: 32px;
+    color: var(--color-ink-2);
+    font-size: 13px;
+    line-height: 22px;
+  }
+  .legal-text :global(h2) {
+    margin: 32px 0 8px;
+    color: var(--color-ink);
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .legal-text :global(p),
+  .legal-text :global(ul) {
+    margin-top: 10px;
+  }
+  .legal-text :global(ul) {
+    display: grid;
+    gap: 4px;
+    padding-left: 18px;
+  }
+  .legal-text :global(a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .legal-text :global(strong) {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+</style>

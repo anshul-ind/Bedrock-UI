@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="Licence" description="What you can and cannot do with designs from designs.here, in plain words.">
+  <div class="wrap">
+    <Nav />
+    <main class="licence">
+      <h1 class="page-title">The licence</h1>
+      <p class="muted">In plain words. It covers the free designs and everything in Pro.</p>
+      <ul class="panel">
+        <li><span class="mono yes">Yes</span>Use it in your own projects and in client work.</li>
+        <li><span class="mono yes">Yes</span>Ship it inside products you sell.</li>
+        <li><span class="mono faint">No</span>Resell or give away the pieces themselves.</li>
+      </ul>
+      <p class="note faint">
+        The licence is part of our <a href="/terms/">terms</a>.
+      </p>
+    </main>
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .licence {
+    max-width: 560px;
+    padding: 48px 4px 0;
+  }
+  .licence > p {
+    margin-top: 4px;
+  }
+  ul {
+    margin-top: 24px;
+    padding: 4px 20px;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 0.5px solid var(--color-line);
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+  li span {
+    width: 28px;
+    flex-shrink: 0;
+    line-height: 20px;
+  }
+  .yes {
+    color: var(--color-green-ink);
+  }
+  .licence .note a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .licence .note {
+    margin-top: 16px;
+  }
+</style>

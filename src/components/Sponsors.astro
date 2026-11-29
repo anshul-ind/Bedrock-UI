@@ -1,0 +1,136 @@
+---
+// The sponsors card, shown under the Pro card on design pages. Sponsors are
+// listed in site.sponsors; while that is empty the card shows open slots.
+import { site } from '../data/site';
+import { icon } from '../data/icons';
+
+const { sponsors } = site;
+const openSlots = Math.max(0, 2 - sponsors.length);
+---
+
+<section class="panel sponsors">
+  <header>
+    <h3>Sponsors</h3>
+    {sponsors.length === 0 && <span class="mono faint">Open</span>}
+  </header>
+  <ul>
+    {
+      sponsors.map((sponsor) => (
+        <li>
+          <a href={sponsor.href} target="_blank" rel="noopener sponsored">
+            <img src={sponsor.logo} alt="" width="32" height="32" />
+            <span>
+              <strong>{sponsor.name}</strong>
+              <small>{sponsor.line}</small>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+    {
+      Array.from({ length: openSlots }).map(() => (
+        <li>
+          <a href={`mailto:${site.contactEmail}?subject=Sponsoring%20designs.here`} class="sponsors-open">
+            <i aria-hidden="true">+</i>
+            <span>
+              <strong>Your product here</strong>
+              <small>Seen on every design page</small>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="sponsors-more" href={`mailto:${site.contactEmail}?subject=Sponsoring%20designs.here`}>
+    Become a sponsor
+    <Fragment set:html={icon('right', 12)} />
+  </a>
+</section>
+
+<style>
+  .sponsors {
+    margin-top: 16px;
+    padding: 14px 16px 6px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h3 {
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  header .mono {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  ul {
+    display: grid;
+    gap: 2px;
+    margin: 8px -8px 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: var(--radius-control);
+    transition: background-color 150ms var(--ease);
+  }
+  li img,
+  li i {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  li img {
+    object-fit: contain;
+  }
+  li i {
+    display: grid;
+    place-items: center;
+    color: var(--color-ink-3);
+    font-style: normal;
+    box-shadow: inset 0 0 0 1px var(--color-edge);
+  }
+  li span {
+    display: grid;
+    min-width: 0;
+  }
+  strong {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .sponsors-open strong {
+    color: var(--color-ink-2);
+  }
+  small {
+    color: var(--color-ink-2);
+    font-size: var(--text-meta);
+    line-height: 16px;
+  }
+  .sponsors-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding: 10px 0;
+    border-top: 0.5px solid var(--color-line);
+  }
+  .sponsors-more :global(svg) {
+    color: var(--color-accent);
+    transition: transform 150ms var(--ease);
+  }
+  @media (hover: hover) {
+    li a:hover {
+      background: var(--color-well);
+    }
+    .sponsors-more:hover :global(svg) {
+      transform: translateX(2px);
+    }
+  }
+</style>

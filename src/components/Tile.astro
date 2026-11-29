@@ -1,0 +1,21 @@
+---
+// One design in a grid: the live piece, its name and its group. Pro designs carry a tag.
+import type { Design } from '../data/designs';
+import Stage from './Stage.astro';
+
+interface Props {
+  design: Design;
+}
+const { design } = Astro.props;
+---
+
+<article class="tile" data-group={design.group} data-name={design.name.toLowerCase()}>
+  <Stage design={design} />
+  <div class="tile-meta">
+    <a href={`/designs/${design.slug}/`}>{design.name}</a>
+    <span>
+      {design.group}
+      {design.pro && <b class="tag-pro">Pro</b>}
+    </span>
+  </div>
+</article>

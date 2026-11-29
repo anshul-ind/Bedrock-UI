@@ -1,0 +1,107 @@
+---
+import Legal from '../components/Legal.astro';
+import { site } from '../data/site';
+
+const { company } = site;
+const mail = `mailto:${site.contactEmail}`;
+---
+
+<Legal title="Privacy" description="What we collect when you use designs.here, why, and what you can ask us to do with it." updated={site.legalUpdated}>
+  <h2>Who we are</h2>
+  <p>
+    designs.here is run by <strong>{company.name}</strong>, a company registered in {company.registeredIn} (company
+    number {company.number}), at {company.address}. We are the controller of the personal data described here. Write to
+    us at <a href={mail}>{site.contactEmail}</a>.
+  </p>
+
+  <h2>If you only browse</h2>
+  <p>
+    You can look at every design and copy the free ones without an account. We do not run analytics or advertising
+    trackers on the site, and the fonts are served by us, not by a third party.
+  </p>
+  <p>
+    Like any website, the servers that deliver the pages receive your IP address and browser details in order to
+    respond, and may keep them briefly in logs for security.
+  </p>
+
+  <h2>If you sign in</h2>
+  <p>We hold:</p>
+  <ul>
+    <li><strong>Your email address</strong>, to know you are a member and to send you sign-in links.</li>
+    <li>
+      <strong>Sign-in requests</strong>: the email entered and the IP address it came from, kept for about 15 minutes to
+      stop the form being abused, then deleted.
+    </li>
+    <li><strong>Your session</strong>: a record that your browser is signed in, for up to 30 days.</li>
+    <li><strong>Your licence key</strong> and the date you became a member.</li>
+  </ul>
+
+  <h2>If you buy Pro</h2>
+  <p>
+    Payment is taken by a payment provider, which receives your payment details directly. We do not see or store your
+    card number. We receive your email address and a record that you paid, and keep the purchase record for as long as
+    tax and accounting law requires.
+  </p>
+
+  <h2>Why we are allowed to</h2>
+  <ul>
+    <li>To give you the account and the Pro access you asked for: performance of our contract with you.</li>
+    <li>To keep the site secure and stop abuse: our legitimate interests.</li>
+    <li>To keep purchase records: a legal obligation.</li>
+  </ul>
+  <p>We do not sell your data and do not use it for advertising.</p>
+
+  <h2>Cookies and storage in your browser</h2>
+  <ul>
+    <li>
+      <strong>dh_session</strong>: a cookie set only when you sign in, so you stay signed in. It lasts up to 30 days and
+      is removed when you sign out.
+    </li>
+    <li><strong>theme</strong>: your light or dark choice, kept in your browser's local storage. It is never sent to us.</li>
+    <li><strong>dh-consent</strong>: your answer to the privacy choice, kept in local storage so we do not ask again.</li>
+  </ul>
+  <p>Those are needed for the site to work as you asked. One more is optional, and only kept if you allow it:</p>
+  <ul>
+    <li>
+      <strong>dh-activity</strong>: a count of which designs you have opened and how often you have copied code, kept in
+      local storage. We use it to offer a discount on Pro to people who explore. It stays on your device and is never
+      sent to us.
+    </li>
+  </ul>
+  <p>
+    You can change your answer at any time with “Privacy choices” at the bottom of any page. Choosing “Only what's
+    needed” deletes the count.
+  </p>
+
+  <h2>Who else handles your data</h2>
+  <ul>
+    <li>An email provider (Resend), to deliver sign-in emails.</li>
+    <li>A payment provider, to take payment for Pro.</li>
+    <li>Hosting providers, to run the site and its database.</li>
+  </ul>
+  <p>
+    Some of these may process data outside the United Kingdom. Where they do, we rely on the safeguards the law
+    provides for such transfers.
+  </p>
+  <p>
+    Links on the site to other services, such as Figma or GitHub, take you to those services, which have their own
+    privacy policies.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <p>
+    We keep your account for as long as you are a member. Ask us to delete it and we will, within 30 days, apart from
+    purchase records we must keep by law.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask us for a copy of your data, to correct it, to delete it, to restrict or object to how we use it, or to
+    move it elsewhere. Email <a href={mail}>{site.contactEmail}</a>. If you are unhappy with our answer you can complain
+    to the Information Commissioner's Office at <a href="https://ico.org.uk">ico.org.uk</a>, or to the data protection
+    authority where you live.
+  </p>
+
+  <h2>Changes</h2>
+  <p>If we change this policy we will update the date at the top and, for significant changes, email members.</p>
+</Legal>

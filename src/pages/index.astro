@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Scene from '../components/Scene.astro';
+import Tile from '../components/Tile.astro';
+import Footer from '../components/Footer.astro';
+import { designs, pieces } from '../data/designs';
+
+// Every block, free and Pro together.
+const blocks = designs.filter((design) => design.group === 'Blocks');
+import { site } from '../data/site';
+---
+
+<Base withDesigns>
+  <Scene />
+  <div class="wrap">
+    <Nav home />
+
+    <section class="hero">
+      <h1>
+        Good designs.
+        <br />
+        Yours to use.
+      </h1>
+      <p>
+        Beautifully crafted interfaces. Ready for your next project.
+        <br />
+        Available in React, HTML and Figma.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--ink btn--lg" href="/designs/">Browse all designs</a>
+        <a class="btn btn--lg" href={site.githubUrl}>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.7 1.600.2 2.800.1 3.200.8.8 1.300 1.900 1.300 3.100 0 4.600-2.800 5.600-5.500 5.900.5.4.9 1.100.9 2.300v3.300c0 .3.200.7.800.6A12 12 0 0 0 12 .3"
+            ></path>
+          </svg>
+          Star on GitHub
+        </a>
+      </div>
+      <a class="hero-free" href="/designs/dither-wave/">This background is a free design too</a>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Designs</h2>
+          <p>Open one, try it, copy the code. No account needed.</p>
+        </div>
+        <a class="btn" href="/designs/">Browse all designs</a>
+      </div>
+      <div class="tile-grid">
+        {pieces.map((design) => <Tile design={design} />)}
+      </div>
+    </section>
+
+    <section class="blocks">
+      <div class="section-head">
+        <div>
+          <h2>Blocks</h2>
+          <p>Whole sections of a page, ready to drop in: a hero with its nav, pricing, a feature grid.</p>
+        </div>
+      </div>
+      <div class="tile-grid">
+        {blocks.map((design) => <Tile design={design} />)}
+      </div>
+    </section>
+
+    <figure class="quote">
+      <blockquote>“Everything started looking like it came out of the same AI prompt. I got sick of it, so I made the pieces I actually wanted to use. Hope they help.”</blockquote>
+      <figcaption>
+        <img src="/founder.jpg" alt="" width="28" height="28" />
+        <span>Dylan Sofley</span>
+        <span class="faint">Founder of <a href="https://serveros.com">ServerOS</a></span>
+      </figcaption>
+    </figure>
+
+    <Footer home />
+  </div>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 104px 4px 212px;
+    color: var(--color-on-accent);
+    text-align: center;
+  }
+  .hero h1 {
+    font: 500 40px/44px var(--font-sans);
+    letter-spacing: -0.04em;
+  }
+  .hero p {
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .hero-free {
+    margin-top: 18px;
+    font-size: 12px;
+    opacity: 0.85;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.4);
+    text-underline-offset: 3px;
+  }
+  .blocks {
+    padding-top: 72px;
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 104px 20px 24px;
+    text-align: center;
+  }
+  .quote blockquote {
+    font: 500 24px/30px var(--font-sans);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .quote figcaption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quote figcaption a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .quote img {
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.5px var(--color-edge);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 28px;
+  }
+</style>

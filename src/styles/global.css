@@ -1,0 +1,897 @@
+/* designs.here: site styles. Small type, white ground, one blue. */
+
+:root {
+  color-scheme: light;
+  --color-ground: #ffffff;
+  --color-surface: #f7f7f6;
+  --color-well: #ededeb;
+  --color-line: #e3e3e0;
+  --color-raised: #ffffff;
+  --color-edge: #d6d6d2;
+  --color-ink: #171717;
+  --color-ink-2: #5c5c5c;
+  --color-ink-3: #8a8a8a;
+  --color-accent: #2563ff;
+  --color-accent-deep: #1647d6;
+  --color-accent-tint: #e6edff;
+  --color-accent-ink: #1d4ed8;
+  --color-on-accent: #ffffff;
+  --color-green-tint: #e2f4e6;
+  --color-green-ink: #1c7a3a;
+
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --text-meta: 11px;
+  --text-body: 12px;
+  --text-title: 14px;
+  --text-section: 16px;
+
+  --radius-control: 7px;
+  --radius-card: 10px;
+
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: 48px;
+}
+
+/* Dark mode: the same roles, darker values. Set by the toggle in the footer. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ground: #131313;
+  --color-surface: #1c1c1c;
+  --color-well: #0c0c0c;
+  --color-line: #2a2a2a;
+  --color-raised: #272727;
+  --color-edge: #3a3a3a;
+  --color-ink: #f4f4f4;
+  --color-ink-2: #a3a3a3;
+  --color-ink-3: #737373;
+  --color-accent-tint: #1a2547;
+  --color-accent-ink: #9db4ff;
+  --color-green-tint: #17301f;
+  --color-green-ink: #74dc90;
+}
+/* On dark, raised things get a solid hairline and a black drop instead of a grey ring. */
+:root[data-theme='dark'] :is(.btn:not(.btn--accent, .btn--ink), .pill, .badge:not(.badge--out)) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5);
+}
+:root[data-theme='dark'] .notch {
+  --notch-fill: #2a2a2a;
+}
+:root[data-theme='dark'] .notch-results {
+  box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 16px -6px rgb(0 0 0 / 0.6);
+}
+/* Code colours: each token carries a light and a dark colour. */
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* No rubber-band bounce at the top and bottom of the page. */
+  overscroll-behavior: none;
+}
+
+body {
+  position: relative;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font: 500 var(--text-body) / 20px var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink-3);
+  outline-offset: 2px;
+}
+
+.wrap {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px var(--gutter) 0;
+}
+
+.mono {
+  font: 400 var(--text-meta) / 16px var(--font-mono);
+}
+.muted {
+  color: var(--color-ink-2);
+}
+.faint {
+  color: var(--color-ink-3);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: 500 var(--text-body) / 18px var(--font-sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px 0 rgb(23 23 23 / 0.12);
+  transition: transform 150ms var(--ease);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn svg,
+.btn img {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-left: -2px;
+}
+.btn--accent {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
+  color: var(--color-on-accent);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--color-accent-deep),
+    0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
+    0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
+}
+.btn--ink {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 86%, #fff) 0%, var(--color-ink) 100%);
+  color: var(--color-ground);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.14), 0 0 0 1px var(--color-ink), 0 1px 2px 0 rgb(23 23 23 / 0.4),
+    0 6px 12px -4px rgb(23 23 23 / 0.45);
+}
+.btn--lg {
+  height: 32px;
+  padding: 0 13px;
+}
+.btn[hidden] {
+  display: none;
+}
+.btn--block {
+  width: 100%;
+  height: 34px;
+}
+
+/* ---- Small parts ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--color-raised);
+  color: var(--color-ink-2);
+  font: 500 var(--text-meta) / 14px var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px 0 rgb(23 23 23 / 0.1);
+}
+.badge--out {
+  background: var(--color-green-tint);
+  color: var(--color-green-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-green-ink) 14%, transparent);
+}
+
+.panel {
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 0.5px var(--color-line);
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--color-well);
+}
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.seg button[aria-pressed='true'],
+.seg button[aria-selected='true'] {
+  background: var(--color-raised);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.seg img {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-raised);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px rgb(23 23 23 / 0.12);
+  transition: transform 150ms var(--ease);
+}
+.pill:active {
+  transform: scale(0.96);
+}
+
+.specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--color-line);
+}
+.specs > div:last-child {
+  border-bottom: 0;
+}
+.specs dt {
+  color: var(--color-ink-2);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 0 4px 24px;
+}
+.section-head h2 {
+  font: 500 var(--text-section) / 24px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.section-head p {
+  margin-top: 4px;
+  color: var(--color-ink-2);
+}
+.section-head > div {
+  flex: 1;
+}
+
+.page-title {
+  font: 500 22px/28px var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+/* ---- Design tiles and stages ---- */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px 24px;
+}
+.tile-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Let a tile be narrower than a wide block inside it. */
+  min-width: 0;
+}
+.tile[hidden] {
+  display: none;
+}
+.tile-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+.tile-meta a {
+  letter-spacing: -0.01em;
+}
+.tile-meta a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.tile {
+  position: relative;
+}
+.tag-pro {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-ink);
+  font: 500 10px/16px var(--font-sans);
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+.tile-meta span {
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+/* A stage is where a design is shown. It sets the variables designs read. */
+.stage {
+  --dh-bg: #f7f7f6;
+  --dh-fg: #171717;
+  --dh-muted: #5c5c5c;
+  --dh-faint: #8a8a8a;
+  --dh-well: #ededeb;
+  --dh-raised: #ffffff;
+  --dh-edge: #d6d6d2;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card);
+  background: var(--dh-bg);
+  color: var(--dh-fg);
+  font: 500 13px/1.4 var(--font-sans);
+  box-shadow: 0 0 0 0.5px var(--color-line);
+  transition: background-color 200ms var(--ease);
+}
+/* A stage follows the site's theme until its own Light / Dark switch is used. */
+.stage[data-theme='dark'],
+:root[data-theme='dark'] .stage[data-theme='auto'] {
+  --dh-bg: #161616;
+  --dh-fg: #f4f4f4;
+  --dh-muted: #a3a3a3;
+  --dh-faint: #737373;
+  --dh-well: #0c0c0c;
+  --dh-raised: #272727;
+  --dh-edge: #3a3a3a;
+}
+/* Blocks: a full-width section, drawn at page width and scaled to fit. */
+.stage--block {
+  display: block;
+  overflow: hidden;
+}
+.stage-fit {
+  transform-origin: 0 0;
+}
+.tile .stage--block > * {
+  pointer-events: none !important;
+}
+/* In a tile, the whole tile is the link; the piece inside still responds. */
+.tile .stage {
+  pointer-events: none;
+}
+.tile .stage > * {
+  pointer-events: auto;
+}
+
+/* ---- Progressive blur along the bottom of the window ----
+   Five stacked layers, each blurring more than the one before and each showing
+   only a lower band, so the blur builds up smoothly towards the edge. */
+.edge-blur {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 8;
+  height: 120px;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease);
+}
+.edge-blur--off {
+  opacity: 0;
+}
+.edge-blur i {
+  position: absolute;
+  inset: 0;
+}
+.edge-blur i:nth-child(1) {
+  -webkit-backdrop-filter: blur(0.5px);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 25%);
+  mask-image: linear-gradient(transparent 0%, #000 25%);
+}
+.edge-blur i:nth-child(2) {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(transparent 20%, #000 45%);
+  mask-image: linear-gradient(transparent 20%, #000 45%);
+}
+.edge-blur i:nth-child(3) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(transparent 40%, #000 65%);
+  mask-image: linear-gradient(transparent 40%, #000 65%);
+}
+.edge-blur i:nth-child(4) {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(transparent 60%, #000 82%);
+  mask-image: linear-gradient(transparent 60%, #000 82%);
+}
+.edge-blur i:nth-child(5) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(transparent 78%, #000 100%);
+  mask-image: linear-gradient(transparent 78%, #000 100%);
+}
+
+/* ---- The notch: a tab attached to the bottom edge of the screen ---- */
+.notch {
+  --notch-fill: #1c1c1c;
+  --notch-flare: 12px;
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: calc(40px + env(safe-area-inset-bottom, 0px));
+  padding: 0 8px env(safe-area-inset-bottom, 0px);
+  border-radius: 14px 14px 0 0;
+  background: var(--notch-fill);
+  color: #fff;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  /* A long, soft settle, like a sheet coming to rest. */
+  transition: width 440ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: width;
+}
+/* The tab's two faces (buttons, search field) blur in and out past each other. */
+@keyframes notch-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.96);
+  }
+}
+@keyframes notch-out {
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.96);
+  }
+}
+.notch[data-moving] .notch-row:not([data-leaving]),
+.notch[data-moving] .notch-field:not([data-leaving]) {
+  animation: notch-in 360ms cubic-bezier(0.32, 0.72, 0, 1) 60ms backwards;
+}
+.notch [data-leaving] {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  height: 40px;
+  pointer-events: none;
+  animation: notch-out 180ms ease-out forwards;
+}
+.notch .notch-field[data-leaving] {
+  right: 8px;
+  width: auto;
+}
+.notch-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.notch-row[hidden],
+.notch-field[hidden] {
+  display: none;
+}
+/* While the tab is changing width, keep its contents inside it. */
+.notch[data-moving] .notch-row {
+  overflow: hidden;
+}
+.notch-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 0 6px;
+  color: rgb(255 255 255 / 0.6);
+}
+.notch-field input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  outline: none;
+}
+.notch-field input::placeholder {
+  color: rgb(255 255 255 / 0.5);
+}
+.notch-close {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.notch .notch-close kbd {
+  width: auto;
+  padding: 0 6px;
+}
+
+/* The search results: a panel floating above the open notch. */
+.notch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgb(0 0 0 / 0.2);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.notch-backdrop[data-open] {
+  opacity: 1;
+  transition-duration: 360ms;
+}
+.notch-results {
+  position: fixed;
+  left: 50%;
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(360px, calc(100dvh - 120px));
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: var(--color-raised);
+  box-shadow:
+    0 0 0 1px rgb(23 23 23 / 0.08),
+    0 1px 2px rgb(23 23 23 / 0.12),
+    0 8px 16px -6px rgb(23 23 23 / 0.2);
+  /* Closed: sunk towards the tab, blurred. It leaves quickly and arrives slowly. */
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateX(-50%) translateY(14px) scale(0.95);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 200ms ease-out,
+    filter 200ms ease-out,
+    transform 200ms ease-out;
+  will-change: transform, opacity, filter;
+}
+.notch-results[data-open] {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(-50%);
+  transition:
+    opacity 320ms ease-out,
+    filter 420ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes notch-row-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+.notch-results[data-entering] a {
+  animation: notch-row-in 420ms cubic-bezier(0.32, 0.72, 0, 1) calc(60ms + var(--i, 0) * 22ms) backwards;
+}
+.notch-results[hidden],
+.notch-backdrop[hidden],
+.notch-results a[hidden],
+.notch-results p[hidden] {
+  display: none;
+}
+.notch-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  letter-spacing: -0.01em;
+}
+.notch-results a[aria-selected='true'] {
+  background: var(--color-well);
+}
+.notch-results-group {
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+.notch-results p {
+  padding: 20px 10px;
+  color: var(--color-ink-2);
+  text-align: center;
+}
+/* The curved feet that join the tab to the screen edge. */
+.notch::before,
+.notch::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: var(--notch-flare);
+  height: var(--notch-flare);
+  pointer-events: none;
+}
+.notch::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--notch-flare) - 0.5px), var(--notch-fill) var(--notch-flare));
+}
+.notch::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--notch-flare) - 0.5px), var(--notch-fill) var(--notch-flare));
+}
+.notch-btn,
+.notch-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+.notch-btn {
+  width: 28px;
+}
+.notch-action {
+  gap: 8px;
+  padding: 0 4px 0 8px;
+}
+.notch-btn:active,
+.notch-action:active {
+  transform: scale(0.94);
+}
+/* Fixed widths so changing label does not make the notch jump. */
+.notch [data-notch-label] {
+  min-width: 78px;
+  text-align: left;
+}
+.notch [data-notch-format-label] {
+  min-width: 34px;
+  text-align: left;
+}
+/* A small menu that opens above one of the notch's buttons. */
+.notch-menu-wrap {
+  position: relative;
+  display: flex;
+}
+.notch-menu {
+  position: absolute;
+  left: -6px;
+  bottom: calc(100% + 14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 132px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px rgb(23 23 23 / 0.08),
+    0 1px 2px rgb(23 23 23 / 0.12),
+    0 4px 8px -4px rgb(23 23 23 / 0.2);
+  opacity: 0;
+  transform: scale(0.97);
+  transform-origin: 20px 100%;
+  transition:
+    opacity 120ms var(--ease),
+    transform 120ms var(--ease);
+}
+.notch-menu[data-open] {
+  opacity: 1;
+  transform: none;
+}
+.notch-menu[hidden] {
+  display: none;
+}
+.notch-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+.notch-menu button[aria-checked='true'] {
+  background: var(--color-well);
+  color: var(--color-ink);
+}
+.notch-menu button:focus-visible {
+  outline-color: var(--color-ink-3);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .notch-menu button:not([aria-checked='true']):hover {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+}
+.notch-menu img,
+.notch-action img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+.notch kbd {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.16);
+  font: 500 11px/1 var(--font-sans);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+.notch-rule {
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: rgb(255 255 255 / 0.18);
+}
+.notch :focus-visible {
+  outline-color: #fff;
+}
+@media (hover: hover) {
+  .notch-btn:hover,
+  .notch-action:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+}
+@media (pointer: coarse) {
+  .notch {
+    height: calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+  .notch-btn,
+  .notch-action {
+    height: 40px;
+  }
+  .notch-btn {
+    width: 40px;
+  }
+  .notch kbd {
+    display: none;
+  }
+  .notch .notch-close kbd {
+    display: grid;
+  }
+  .notch-action {
+    padding: 0 10px;
+  }
+  .notch-menu button {
+    height: 44px;
+    font-size: 15px;
+  }
+  .notch [data-leaving] {
+    height: 48px;
+  }
+  /* 16px stops iOS zooming into the field. */
+  .notch-field input {
+    height: 40px;
+    font-size: 16px;
+  }
+  .notch-results {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+  .notch-results a {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
+/* ---- Moving between pages ----
+   The old page blurs and fades away as the new one rises into place. The top
+   bar and the notch are named, so they stay put instead of fading with the page.
+   The switch that turns this on is in the Base layout's <head>. */
+.nav {
+  view-transition-name: site-nav;
+}
+.notch {
+  view-transition-name: notch;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(10px);
+  }
+}
+::view-transition-old(root) {
+  animation: page-out 160ms ease-out both;
+}
+::view-transition-new(root) {
+  animation: page-in 320ms cubic-bezier(0.32, 0.72, 0, 1) 60ms both;
+}
+::view-transition-group(site-nav),
+::view-transition-group(notch) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 960px) {
+  :root {
+    --gutter: 20px;
+  }
+  .tile-grid,
+  .tile-grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .tile-grid,
+  .tile-grid--3 {
+    grid-template-columns: 1fr;
+  }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch [data-leaving] {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* On narrow screens the notch drops what the page already offers elsewhere. */
+@media (max-width: 520px) {
+  .notch-row > .notch-btn:first-child,
+  .notch-row > .notch-rule:first-of-type,
+  .notch [data-notch-format-label] {
+    display: none;
+  }
+}

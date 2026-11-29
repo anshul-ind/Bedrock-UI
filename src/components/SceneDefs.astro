@@ -1,0 +1,61 @@
+---
+// The shared parts of the dithered blue scene: its gradient, the dot grid, the
+// dither filter and the two wave masks. Rendered once per page, inside an <svg>.
+//
+// The dither: the wave shape is blurred, a noise field is added, and the sum is
+// thresholded, then cut to a 5px dot grid.
+const WAVE = 'M-200 -60H1480V250C1380 215 1150 200 1040 250C960 290 940 330 860 350C700 395 560 400 420 360C280 320 120 300 -200 340Z';
+const FOAM = 'M-200 -60H1480V282C1380 247 1150 232 1040 282C960 322 940 362 860 382C700 427 560 432 420 392C280 352 120 332 -200 372Z';
+// A low, gentle version of the wave, for the strip behind the top bar on inner pages.
+const WAVE_LOW = 'M-200 -60H1480V84C1380 80 1150 80 1040 86C960 90 940 93 860 94C700 97 560 97 420 93C280 89 120 87 -200 91Z';
+---
+
+<defs>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="430" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#1647d6" />
+    <stop offset=".55" stop-color="#2563ff" />
+    <stop offset="1" style="stop-color:color-mix(in srgb, var(--color-accent) 60%, var(--color-ground))" />
+  </linearGradient>
+  <pattern id="dotGrid" width="5" height="5" patternUnits="userSpaceOnUse">
+    <rect width="3.6" height="3.6" fill="#fff" />
+  </pattern>
+  <filter id="dither" x="-10%" y="-20%" width="120%" height="160%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="30" result="b" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.21" numOctaves="1" seed="11" result="t" />
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.7 0 0 0 -0.35" result="n" />
+    <feComposite in="b" in2="n" operator="arithmetic" k1="0" k2="1" k3="1" k4="-1" result="s" />
+    <feComponentTransfer in="s">
+      <feFuncA type="linear" slope="60" intercept="0" />
+    </feComponentTransfer>
+  </filter>
+  <filter id="seaSoft" x="-10%" y="-20%" width="120%" height="160%">
+    <feGaussianBlur stdDeviation="22" />
+  </filter>
+  <mask id="dotsOnly" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="520">
+    <rect width="1280" height="520" fill="url(#dotGrid)" />
+  </mask>
+  <mask id="seaMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="520" style="mask-type:alpha">
+    <g mask="url(#dotsOnly)">
+      <path filter="url(#dither)" fill="#fff" d={WAVE} />
+    </g>
+  </mask>
+  <mask id="foamMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="520" style="mask-type:alpha">
+    <g mask="url(#dotsOnly)">
+      <path filter="url(#dither)" fill="#fff" d={FOAM} />
+    </g>
+  </mask>
+  <filter id="ditherLow" x="-10%" y="-20%" width="120%" height="160%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.21" numOctaves="1" seed="11" result="t" />
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.7 0 0 0 -0.35" result="n" />
+    <feComposite in="b" in2="n" operator="arithmetic" k1="0" k2="1" k3="1" k4="-1" result="s" />
+    <feComponentTransfer in="s">
+      <feFuncA type="linear" slope="60" intercept="0" />
+    </feComponentTransfer>
+  </filter>
+  <mask id="seaMaskLow" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="520" style="mask-type:alpha">
+    <g mask="url(#dotsOnly)">
+      <path filter="url(#ditherLow)" fill="#fff" d={WAVE_LOW} />
+    </g>
+  </mask>
+</defs>

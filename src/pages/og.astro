@@ -1,0 +1,102 @@
+---
+// The picture shown when a link to the site is shared (public/og.png) is a
+// screenshot of this page at 1200 x 630. It is not linked from anywhere.
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Scene from '../components/Scene.astro';
+import Stage from '../components/Stage.astro';
+import { getDesign } from '../data/designs';
+
+// A few real designs, two across, standing on the right.
+const wall = ['invite-modal', 'glow-button', 'hero-etching', 'feature-card', 'notch-toolbar', 'footer-glow'].map(
+  (slug) => getDesign(slug)!,
+).filter(Boolean);
+---
+
+<Base title="Share picture" withDesigns bare>
+  <meta name="robots" content="noindex" slot="head" />
+  <div class="og">
+    <Scene />
+    <div class="og-fade">
+      <div class="og-wall">
+        {wall.map((design) => <div class="og-tile"><Stage design={design} /></div>)}
+      </div>
+    </div>
+    <div class="og-brand"><Logo size={26} inverse /><span>designs.here<sup>™</sup></span></div>
+    <h1>Good designs.<br />Yours to use.</h1>
+    <p>Free and Pro designs in React, HTML and Figma.</p>
+  </div>
+</Base>
+
+<style>
+  .og {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #fff;
+  }
+  /* No boat here: it would peek out from behind the tiles. */
+  .og :global(.bob) {
+    display: none;
+  }
+  .og-fade {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(96deg, transparent 47%, #000 53%);
+    mask-image: linear-gradient(96deg, transparent 47%, #000 53%);
+  }
+  .og-wall {
+    position: absolute;
+    top: -96px;
+    left: 620px;
+    display: grid;
+    grid-template-columns: repeat(2, 380px);
+    gap: 24px;
+    transform: rotateX(46deg) rotateZ(-20deg);
+  }
+  .og-tile {
+    padding: 8px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.07), 0 24px 40px -18px rgb(10 30 110 / 0.4);
+  }
+  .og-tile :global(.stage) {
+    border-radius: 16px;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .og-brand {
+    position: absolute;
+    top: 56px;
+    left: 64px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #fff;
+    font-size: 25px;
+    letter-spacing: -0.02em;
+  }
+  .og-brand sup {
+    margin-left: 2px;
+    font-size: 11px;
+    opacity: 0.6;
+  }
+  h1 {
+    position: absolute;
+    top: 148px;
+    left: 64px;
+    color: #fff;
+    font: 500 64px/1.04 var(--font-sans);
+    letter-spacing: -0.045em;
+  }
+  p {
+    position: absolute;
+    top: 306px;
+    left: 66px;
+    color: rgb(255 255 255 / 0.88);
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+</style>

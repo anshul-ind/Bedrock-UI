@@ -1,0 +1,115 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+// Fonts used by some of the free designs' previews.
+import '@fontsource-variable/inter/opsz.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import Notch from '../components/Notch.astro';
+// Parts kept out of the public repository (src/private). The site builds without them.
+const privateParts = import.meta.glob('../private/*.astro', { eager: true }) as Record<string, { default: any }>;
+const Offer = privateParts['../private/Offer.astro']?.default;
+import Consent from '../components/Consent.astro';
+import { site } from '../data/site';
+import { allDesignCss, allDesignJs } from '../data/designs';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Load the free designs' own CSS and behaviour, for pages that preview them. */
+  withDesigns?: boolean;
+  /** Leave out the site's bottom toolbar and edge blur, for pages that are an app of their own. */
+  bare?: boolean;
+}
+const {
+  title,
+  description = 'Beautifully crafted interfaces. Ready for your next project. Available in React, HTML and Figma.',
+  withDesigns = false,
+  bare = false,
+} = Astro.props;
+// Blocks are drawn at a real page width (data-fit) and scaled to fit their stage.
+const fitScript = `(function () {
+  function fit(stage) {
+    var inner = stage.firstElementChild;
+    var width = Number(stage.dataset.fit);
+    var scale = Math.min(1, stage.clientWidth / width);
+    inner.style.width = width + 'px';
+    inner.style.transform = 'scale(' + scale + ')';
+    inner.style.marginLeft = Math.max(0, (stage.clientWidth - width * scale) / 2) + 'px';
+    if ('fitHeight' in stage.dataset) stage.style.height = inner.offsetHeight * scale + 'px';
+  }
+  var stages = document.querySelectorAll('[data-fit]');
+  var watcher = new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) { fit(entry.target); });
+  });
+  stages.forEach(function (stage) { fit(stage); watcher.observe(stage); });
+  window.dhFit = fit;
+  if (document.fonts) document.fonts.ready.then(function () { stages.forEach(fit); });
+})();`;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good designs. Yours to use.`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:alt" content="designs.here: Good designs. Yours to use." />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta name="theme-color" content="#2563ff" />
+    <slot name="head" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+    <style is:inline>
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
+    {withDesigns && <style is:inline set:html={allDesignCss} />}
+  </head>
+  <body>
+    <slot />
+    {
+      !bare && (
+        <>
+          {Offer && <Offer />}
+          <Consent />
+          <div class="edge-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          {Astro.slots.has('notch') ? (
+        <Notch>
+          <slot name="notch" />
+        </Notch>
+      ) : (
+        <Notch />
+      )}
+        </>
+      )
+    }
+    {withDesigns && <script is:inline set:html={allDesignJs} />}
+    {withDesigns && <script is:inline set:html={fitScript} />}
+    <script>
+      // Smooth wheel scrolling (Lenis). Skipped for anyone who has asked their
+      // device for less motion. Touch scrolling is left to the device.
+      import Lenis from 'lenis';
+      import 'lenis/dist/lenis.css';
+
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        new Lenis({ autoRaf: true, lerp: 0.12 });
+      }
+    </script>
+  </body>
+</html>

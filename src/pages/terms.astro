@@ -1,0 +1,124 @@
+---
+import Legal from '../components/Legal.astro';
+import { site } from '../data/site';
+
+const { company } = site;
+const mail = `mailto:${site.contactEmail}`;
+---
+
+<Legal title="Terms" description="The agreement between you and us when you use designs.here or buy Pro." updated={site.legalUpdated}>
+  <h2>This agreement</h2>
+  <p>
+    These terms are between you and <strong>{company.name}</strong>, a company registered in {company.registeredIn}{' '}
+    (company number {company.number}), whose registered office is at {company.address} (“we”, “us”). designs.here is one
+    of our products. By using the site, signing in or buying Pro you agree to these terms.
+  </p>
+  <p>You must be at least 18 years old to buy Pro.</p>
+  <p>
+    A “consumer” is a person using designs.here wholly or mainly for purposes outside their trade, business, craft or
+    profession. Nothing in these terms affects rights a consumer has under the law that cannot be excluded.
+  </p>
+
+  <h2>What designs.here is</h2>
+  <p>
+    designs.here is a library of interface designs: small pieces, whole page sections and email templates, given as
+    code you copy into your own projects. Some are free. The code for others, marked Pro, is for members.
+  </p>
+
+  <h2>What you may do with the designs</h2>
+  <p>
+    The <a href="/licence/">licence</a> says what you can and cannot do with the designs, free and Pro. It is part of
+    these terms. In short: use them in your own work and in work for clients, including products you sell, but do not
+    resell or give away the designs themselves.
+  </p>
+  <p>
+    Some designs include work by others, such as icons, which is credited on that design's page and stays under its own
+    licence.
+  </p>
+
+  <h2>Pro</h2>
+  <p>
+    Pro is a single payment, not a subscription. During pre-purchase the price is {site.proPrice}; it will later be
+    {site.proFullPrice}. The price shown when you pay is the price you pay.
+  </p>
+  <p>Pro gives you, for as long as designs.here runs:</p>
+  <ul>
+    <li>the code for every Pro design, including ones added later;</li>
+    <li>the agent skills we publish, to download from your account;</li>
+    <li>a licence key for our tools.</li>
+  </ul>
+  <p>
+    Some parts of Pro are still being built, including the designs.here MCP. They are described on the site as coming,
+    with no promised date. Please buy on the strength of what is there today.
+  </p>
+  <p>
+    Pro is for one person. If a team needs it, each person who uses the Pro code or skills needs their own. Do not share
+    your sign-in or your licence key; we may replace a key or close an account that is being shared.
+  </p>
+
+  <h2>Refunds and your right to cancel</h2>
+  <p>
+    If you are a consumer, you can cancel within 14 days of buying Pro, without giving a reason, and we will refund what
+    you paid within 14 days of hearing from you, to the payment method you used. To cancel, email
+    <a href={mail}>{site.contactEmail}</a> from the address you bought with.
+  </p>
+  <p>If you bought for a business and Pro is not what you expected, write to us and we will try to put it right.</p>
+
+  <h2>Your account</h2>
+  <p>
+    You sign in with a link we email you, so whoever controls your email controls your account. Tell us straight away
+    if you think someone else has used it.
+  </p>
+
+  <h2>Acceptable use</h2>
+  <p>You must not:</p>
+  <ul>
+    <li>copy the library, or a large part of it, to republish it or to build a competing library;</li>
+    <li>get around the sign-in to take Pro code you have not paid for;</li>
+    <li>probe, overload or disrupt the site;</li>
+    <li>use the site to break the law or infringe anyone's rights.</li>
+  </ul>
+
+  <h2>Availability and changes</h2>
+  <p>
+    We work to keep the site running but do not promise it will always be available. We may add, change or remove
+    designs. Anything you have already copied into a project stays yours to use under the licence.
+  </p>
+
+  <h2>The designs come as they are</h2>
+  <p>
+    We make the designs with care, but they are a starting point for your own work. You are responsible for checking
+    that they suit your project, including accessibility, browser and mail app support, and the placeholder text and
+    images they contain.
+  </p>
+
+  <h2>Liability</h2>
+  <p>
+    Nothing in these terms limits or excludes liability for death or personal injury caused by negligence, for fraud, or
+    for anything else that cannot be limited or excluded by law. If you are a consumer, nothing here limits your rights
+    under the Consumer Rights Act 2015.
+  </p>
+  <p>
+    If you use designs.here for business, we are not liable for indirect or consequential loss, or for loss of profit,
+    revenue, data or business, and our total liability in any 12 months is limited to the amount you paid us in that
+    period.
+  </p>
+
+  <h2>Ending this agreement</h2>
+  <p>
+    You can stop using designs.here at any time, and ask us to delete your account. We may close an account that breaks
+    these terms. If we ever close designs.here, we will give members at least 30 days' notice by email so they can
+    download what they have access to.
+  </p>
+
+  <h2>Law and contact</h2>
+  <p>
+    These terms are governed by the laws of England and Wales. If you are a consumer, this does not take away
+    protections you have under the law of the country where you live, and you may bring proceedings in the courts of
+    that country. If you use designs.here for business, the courts of England and Wales have exclusive jurisdiction.
+  </p>
+  <p>
+    If we change these terms we will update the date at the top and, for significant changes, email members. Questions:
+    <a href={mail}>{site.contactEmail}</a>.
+  </p>
+</Legal>

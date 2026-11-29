@@ -1,0 +1,43 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+
+# Kept out of the public repository: the account area, sign-in, checkout return
+# and the discount. The site builds without them.
+src/private/
+src/pages/account.astro
+src/pages/login.astro
+src/pages/welcome.astro
+
+# Artwork from a paid kit; not ours to redistribute.
+public/blocks/feature-shield.jpg
+public/blocks/feature-shield-tint.png
+
+# Images used only by Pro designs.
+public/blocks/bento-avatar-1.jpg
+public/blocks/bento-avatar-2.jpg
+public/blocks/bento-avatar-3.jpg
+public/blocks/bento-avatar-4.jpg
+public/blocks/compare-light.jpg
+public/blocks/etching-lighthouse.webp
+public/blocks/feature-hills.jpg
+public/blocks/feature-shield-tint.png
+public/blocks/feature-shield.jpg
+public/blocks/mail-hero-logo-1.svg
+public/blocks/mail-hero-logo-2.svg
+public/blocks/mail-hero-logo-3.svg
+public/blocks/mail-hero-logo-4.svg
+public/blocks/mail-hero-logo-5.svg
+public/blocks/mail-hero-logo-6.svg
+public/blocks/mail-hero-logo-7.svg
+public/blocks/mail-hero-sticker.png
+public/emails/aurora.jpg
+public/emails/dither.png
+public/emails/dusk.jpg
+public/emails/tile1.jpg
+public/emails/tile2.jpg
+public/emails/tile3.jpg
+public/emails/tile4.jpg

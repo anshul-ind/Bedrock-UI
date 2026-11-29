@@ -1,0 +1,310 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Tile from '../../components/Tile.astro';
+import Footer from '../../components/Footer.astro';
+import { designs, groups } from '../../data/designs';
+import { icon } from '../../data/icons';
+
+const count = (group: string) => designs.filter((design) => design.group === group).length;
+---
+
+<Base title="Designs" withDesigns>
+  <div class="wrap">
+    <Nav />
+
+    <header class="browse-head">
+      <div>
+        <h1 class="page-title">Designs</h1>
+        <p class="muted">Open one, try it, copy the code. Most are free, with no account needed.</p>
+      </div>
+      <label class="search">
+        <Fragment set:html={icon('search', 14)} />
+        <input id="search" type="search" placeholder="Search designs" aria-label="Search designs" autocomplete="off" />
+        <kbd>⌘K</kbd>
+      </label>
+    </header>
+
+    <div class="browse">
+      <aside>
+        <nav class="groups" aria-label="Groups">
+          <span class="groups-hover" aria-hidden="true"></span>
+          <span class="groups-pill" aria-hidden="true"></span>
+          <button type="button" data-group="" aria-pressed="true">All designs <span>{designs.length}</span></button>
+          {
+            groups.map((group) => (
+              <button type="button" data-group={group} aria-pressed="false">
+                {group} <span>{count(group)}</span>
+              </button>
+            ))
+          }
+        </nav>
+      </aside>
+
+      <main>
+        <div class="tile-grid tile-grid--3" id="grid">
+          {designs.map((design) => <Tile design={design} />)}
+        </div>
+        <div class="empty" id="empty" hidden>
+          <p>No designs match that search.</p>
+          <p>Try a shorter word, or clear the search.</p>
+        </div>
+      </main>
+    </div>
+
+    <Footer />
+  </div>
+</Base>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('#search')!;
+  const tiles = [...document.querySelectorAll<HTMLElement>('#grid .tile')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.groups button')];
+  const empty = document.querySelector<HTMLElement>('#empty')!;
+  let group = '';
+
+  function apply() {
+    const words = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const tile of tiles) {
+      const inGroup = !group || tile.dataset.group === group;
+      const matches = !words || tile.dataset.name!.includes(words) || tile.dataset.group!.toLowerCase().includes(words);
+      tile.hidden = !(inGroup && matches);
+      if (!tile.hidden) shown += 1;
+    }
+    empty.hidden = shown > 0;
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      group = button.dataset.group ?? '';
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      apply();
+    });
+  }
+  search.addEventListener('input', apply);
+
+  // The sliding pills: one marks the chosen group, a fainter one follows the pointer.
+  const nav = document.querySelector<HTMLElement>('.groups')!;
+  const pill = nav.querySelector<HTMLElement>('.groups-pill')!;
+  const hover = nav.querySelector<HTMLElement>('.groups-hover')!;
+
+  function place(marker: HTMLElement, button: HTMLElement, animate: boolean) {
+    if (!animate) marker.style.transition = 'none';
+    marker.style.width = button.offsetWidth + 'px';
+    marker.style.height = button.offsetHeight + 'px';
+    marker.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`;
+    if (!animate) {
+      void marker.offsetWidth; // apply the jump before transitions come back
+      marker.style.transition = '';
+    }
+  }
+
+  const chosen = () => buttons.find((button) => button.getAttribute('aria-pressed') === 'true')!;
+
+  // A link such as /designs/?group=Emails opens with that group already chosen.
+  const wanted = new URLSearchParams(location.search).get('group');
+  const start = buttons.find((button) => wanted && button.dataset.group === wanted);
+  if (start) {
+    group = wanted!;
+    for (const other of buttons) other.setAttribute('aria-pressed', String(other === start));
+    apply();
+  }
+  place(pill, chosen(), false);
+  nav.dataset.ready = '';
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => place(pill, button, true));
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      // Appear in place on the way in; slide between rows after that.
+      place(hover, button, hover.dataset.on === 'true');
+      hover.dataset.on = 'true';
+    });
+  }
+  nav.addEventListener('pointerleave', () => (hover.dataset.on = 'false'));
+  window.addEventListener('resize', () => place(pill, chosen(), false));
+  document.fonts?.ready.then(() => place(pill, chosen(), false));
+
+  // Command K (or Control K) jumps to the search field.
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      search.focus();
+      search.select();
+    }
+  });
+</script>
+
+<style>
+  .browse-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 48px 4px 32px;
+  }
+  .browse-head > div {
+    flex: 1;
+  }
+  .browse-head p {
+    margin-top: 4px;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 300px;
+    height: 32px;
+    padding: 0 6px 0 11px;
+    border-radius: var(--radius-control);
+    background: var(--color-well);
+    color: var(--color-ink-3);
+  }
+  .search:focus-within {
+    outline: 2px solid var(--color-ink-3);
+    outline-offset: 0;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    outline: none;
+  }
+  .search input::placeholder {
+    color: var(--color-ink-3);
+  }
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--color-raised);
+    color: var(--color-ink-2);
+    font: 400 10px/16px var(--font-mono);
+    box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 1px rgb(23 23 23 / 0.08);
+  }
+  .browse {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+  }
+  .browse aside {
+    width: 220px;
+    flex-shrink: 0;
+  }
+  .browse main {
+    flex: 1;
+    min-width: 0;
+  }
+  .groups {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .groups button {
+    position: relative;
+    z-index: 1;
+    transition: color 150ms var(--ease);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .groups button span {
+    font: 400 var(--text-meta) / 16px var(--font-mono);
+    color: var(--color-ink-3);
+  }
+  .groups button[aria-pressed='true'] {
+    color: var(--color-on-accent);
+  }
+  .groups button span {
+    transition: color 150ms var(--ease);
+  }
+  .groups button[aria-pressed='true'] span {
+    color: rgb(255 255 255 / 0.8);
+  }
+  /* Before the script has placed the pill, the chosen row carries its own fill. */
+  .groups:not([data-ready]) button[aria-pressed='true'] {
+    background: var(--color-accent);
+  }
+  .groups-pill,
+  .groups-hover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: var(--radius-control);
+    pointer-events: none;
+  }
+  /* The chosen group is drawn like the blue button, as on the design pages. */
+  .groups-pill {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.3),
+      0 0 0 1px var(--color-accent-deep),
+      0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
+      0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
+    opacity: 0;
+    /* A soft overshoot, like an iOS segmented control. */
+    transition:
+      transform 380ms cubic-bezier(0.3, 1.25, 0.4, 1),
+      width 380ms cubic-bezier(0.3, 1.25, 0.4, 1),
+      height 380ms cubic-bezier(0.3, 1.25, 0.4, 1);
+  }
+  .groups[data-ready] .groups-pill {
+    opacity: 1;
+  }
+  .groups-hover {
+    background: rgb(23 23 23 / 0.05);
+    opacity: 0;
+    transition:
+      transform 220ms var(--ease),
+      width 220ms var(--ease),
+      height 220ms var(--ease),
+      opacity 150ms var(--ease);
+  }
+  .groups-hover[data-on='true'] {
+    opacity: 1;
+  }
+  .empty {
+    padding: 64px 0;
+    color: var(--color-ink-2);
+    text-align: center;
+  }
+  @media (max-width: 960px) {
+    .browse {
+      flex-direction: column;
+      gap: 24px;
+    }
+    .browse aside {
+      width: 100%;
+    }
+    .groups {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    .groups button {
+      gap: 8px;
+    }
+      .browse-head {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .search {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,336 @@
+---
+// The MCP page. The MCP is not out yet: this page says so, and plays a short reel
+// of what it will do, using the real designs.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Stage from '../components/Stage.astro';
+import { getDesign } from '../data/designs';
+import { site } from '../data/site';
+
+// Each scene: what someone asks their agent, what the agent does, and the design that lands.
+const scenes = [
+  { ask: 'Add a hero to the landing page', tool: 'search_designs("hero")', slug: 'hero-etching', file: 'src/components/Hero.tsx' },
+  { ask: 'I need a dialog to invite teammates', tool: 'get_design("invite-modal")', slug: 'invite-modal', file: 'src/components/InviteModal.tsx' },
+  { ask: 'Show the six main features', tool: 'get_design("feature-grid")', slug: 'feature-grid', file: 'src/components/Features.tsx' },
+  { ask: 'Give the page a proper footer', tool: 'get_design("footer-glow")', slug: 'footer-glow', file: 'src/components/Footer.tsx' },
+]
+  .map((scene) => ({ ...scene, design: getDesign(scene.slug)! }))
+  .filter((scene) => scene.design);
+
+const uses = [
+  ['Find the right design', 'Your agent searches the library by what you ask for, not by name.'],
+  ['Put it in your project', 'It writes the files where your components live, in React or HTML.'],
+  ['Match your brand', 'It sets the colours to your own, using the variables every design reads.'],
+];
+---
+
+<Base title="MCP" description="The designs.here MCP lets your AI agent pull designs straight into a project. Coming soon." withDesigns>
+  <div class="wrap">
+    <Nav />
+
+    <header class="mcp-head">
+      <span class="badge mcp-soon">Coming soon</span>
+      <h1>Your agent, with our designs.</h1>
+      <p class="muted">
+        The designs.here MCP will let your AI agent find a design and put it straight into your project. It is not out
+        yet. It will be included with Pro.
+      </p>
+      <a class="btn btn--accent btn--lg" href={site.proUrl}>Pre-purchase Pro</a>
+    </header>
+
+    <section class="reel" aria-label="A preview of the MCP at work" data-reel>
+      <div class="reel-chat">
+        <header><i></i><i></i><i></i><span class="mono">agent</span></header>
+        <div class="reel-lines mono">
+          <p class="reel-ask"><b>&gt;</b> <span data-reel-ask></span><em></em></p>
+          <p class="reel-step" data-reel-step><span class="faint">designs.here</span> <span data-reel-tool></span></p>
+          <p class="reel-step" data-reel-step><span class="reel-ok">✓</span> wrote <span data-reel-file></span></p>
+          <p class="reel-step" data-reel-step><span class="reel-ok">✓</span> matched your colours</p>
+        </div>
+        <div class="reel-dots" role="tablist" aria-label="Examples">
+          {
+            scenes.map((scene, index) => (
+              <button type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-label={scene.ask} data-reel-dot={index} />
+            ))
+          }
+        </div>
+      </div>
+      <div class="reel-canvas">
+        {
+          scenes.map((scene, index) => (
+            <div class="reel-scene" data-reel-scene={index} data-ask={scene.ask} data-tool={scene.tool} data-file={scene.file}>
+              <Stage design={scene.design} />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mcp-uses">
+      {
+        uses.map(([title, text]) => (
+          <div>
+            <h2>{title}</h2>
+            <p class="muted">{text}</p>
+          </div>
+        ))
+      }
+    </section>
+    <p class="mcp-note faint">This is a preview of what is planned. The details may change before it ships.</p>
+
+    <Footer />
+  </div>
+</Base>
+
+<script>
+  // The reel: type the request, show the agent's steps one by one, then bring the
+  // design in. It loops through the scenes; the dots jump to one. People who have
+  // asked for less motion get each scene shown whole, and no auto-advance.
+  const reel = document.querySelector<HTMLElement>('[data-reel]')!;
+  const scenes = [...reel.querySelectorAll<HTMLElement>('[data-reel-scene]')];
+  const dots = [...reel.querySelectorAll<HTMLButtonElement>('[data-reel-dot]')];
+  const ask = reel.querySelector<HTMLElement>('[data-reel-ask]')!;
+  const steps = [...reel.querySelectorAll<HTMLElement>('[data-reel-step]')];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers: number[] = [];
+  let visible = true;
+  const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+
+  function play(index: number, auto = true) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    const scene = scenes[index];
+    dots.forEach((dot, i) => dot.setAttribute('aria-selected', String(i === index)));
+    reel.querySelector('[data-reel-tool]')!.textContent = scene.dataset.tool!;
+    reel.querySelector('[data-reel-file]')!.textContent = scene.dataset.file!;
+    const text = scene.dataset.ask!;
+
+    if (still) {
+      ask.textContent = text;
+      steps.forEach((step) => (step.dataset.on = ''));
+      scenes.forEach((item) => item.toggleAttribute('data-on', item === scene));
+      return;
+    }
+    scenes.forEach((item) => item.removeAttribute('data-on'));
+    steps.forEach((step) => delete step.dataset.on);
+    ask.textContent = '';
+    reel.dataset.typing = '';
+    [...text].forEach((_, i) => later(() => (ask.textContent = text.slice(0, i + 1)), 250 + i * 34));
+    const typed = 250 + text.length * 34;
+    later(() => delete reel.dataset.typing, typed);
+    steps.forEach((step, i) => later(() => (step.dataset.on = ''), typed + 350 + i * 450));
+    later(() => scene.setAttribute('data-on', ''), typed + 350 + 2 * 450);
+    if (auto) later(() => visible && play((index + 1) % scenes.length), typed + 5200);
+  }
+
+  dots.forEach((dot, index) => dot.addEventListener('click', () => play(index)));
+  // Only run while it is on screen.
+  new IntersectionObserver(([entry]) => {
+    const was = visible;
+    visible = entry.isIntersecting;
+    if (visible && !was) play(dots.findIndex((dot) => dot.getAttribute('aria-selected') === 'true'));
+  }).observe(reel);
+  play(0);
+</script>
+
+<style>
+  .mcp-head {
+    display: grid;
+    justify-items: center;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 56px 4px 40px;
+    text-align: center;
+  }
+  .mcp-soon {
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    box-shadow: none;
+  }
+  .mcp-head h1 {
+    margin-top: 14px;
+    font: 500 36px/40px var(--font-sans);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .mcp-head p {
+    margin: 12px 0 20px;
+    font-size: 13px;
+    text-wrap: pretty;
+  }
+
+  /* The reel: the agent on the left, the design it lands on the right. */
+  .reel {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .reel-chat {
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    background: #101114;
+    color: #c9cdd6;
+  }
+  .reel-chat header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  }
+  .reel-chat header i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.16);
+  }
+  .reel-chat header span {
+    margin-left: 6px;
+    color: #8b909c;
+  }
+  .reel-lines {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    flex: 1;
+    padding: 16px 14px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .reel-ask {
+    min-height: 36px;
+    color: #fff;
+  }
+  .reel-ask b {
+    color: var(--color-accent);
+    font-weight: 400;
+  }
+  /* The caret blinks only while the request is being typed. */
+  .reel-ask em {
+    display: none;
+    width: 6px;
+    height: 13px;
+    margin-left: 1px;
+    background: #fff;
+    vertical-align: -2px;
+  }
+  [data-typing] .reel-ask em {
+    display: inline-block;
+  }
+  .reel-step {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(4px);
+    transition:
+      opacity 260ms var(--ease),
+      transform 260ms var(--ease),
+      filter 260ms var(--ease);
+    overflow-wrap: anywhere;
+  }
+  .reel-step[data-on] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .reel-step .faint {
+    color: #8b909c;
+  }
+  .reel-ok {
+    color: #3fb950;
+  }
+  .reel-dots {
+    display: flex;
+    gap: 6px;
+    padding: 14px;
+  }
+  .reel-dots button {
+    width: 18px;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.18);
+    cursor: pointer;
+    transition: background-color 150ms var(--ease), width 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .reel-dots button[aria-selected='true'] {
+    width: 32px;
+    background: #fff;
+  }
+  .reel-dots button:focus-visible {
+    outline-color: #fff;
+  }
+
+  .reel-canvas {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--color-ground);
+    box-shadow: 0 0 0 0.5px var(--color-line);
+  }
+  .reel-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    filter: blur(8px);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out,
+      filter 200ms ease-out;
+    pointer-events: none;
+  }
+  .reel-scene[data-on] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .reel-scene :global(.stage) {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mcp-uses {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    padding: 48px 4px 0;
+  }
+  .mcp-uses h2 {
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .mcp-uses p {
+    margin-top: 4px;
+  }
+  .mcp-note {
+    padding: 24px 4px 0;
+  }
+  @media (max-width: 820px) {
+    .reel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .reel-lines {
+      min-height: 150px;
+    }
+    .mcp-uses {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .mcp-head h1 {
+      font-size: 28px;
+      line-height: 32px;
+    }
+  }
+</style>

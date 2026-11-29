@@ -1,0 +1,112 @@
+---
+// The privacy choice. The site needs two things kept in the browser (sign-in and
+// theme). One more is optional: the count of designs opened, which earns the
+// discount (see Offer.astro). That count is only kept if the visitor allows it.
+// The choice is saved as 'dh-consent': 'all' or 'needed'.
+---
+
+<aside class="consent" role="dialog" aria-label="Privacy choices" data-consent hidden>
+  <h3>Your privacy</h3>
+  <p>
+    We keep your sign-in and theme in your browser, which the site needs. With your OK we also count the designs you
+    open, to offer you a discount. It stays on your device. <a href="/privacy/">Privacy policy</a>
+  </p>
+  <div class="consent-actions">
+    <button class="btn" type="button" data-consent-choose="needed">Only what's needed</button>
+    <button class="btn btn--accent" type="button" data-consent-choose="all">Allow</button>
+  </div>
+</aside>
+
+<script>
+  const card = document.querySelector<HTMLElement>('[data-consent]')!;
+  const saved = () => {
+    try {
+      return localStorage.getItem('dh-consent');
+    } catch {
+      return 'needed';
+    }
+  };
+  if (!saved()) card.hidden = false;
+
+  card.querySelectorAll<HTMLButtonElement>('[data-consent-choose]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const choice = button.dataset.consentChoose!;
+      try {
+        localStorage.setItem('dh-consent', choice);
+        // Saying no also clears anything already counted.
+        if (choice === 'needed') localStorage.removeItem('dh-activity');
+      } catch {}
+      card.hidden = true;
+      document.dispatchEvent(new CustomEvent('dh-consent', { detail: choice }));
+    }),
+  );
+
+  // "Privacy choices" in the footer opens this again.
+  document.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('[data-consent-open]')) card.hidden = false;
+  });
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 11;
+    width: 300px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--color-raised);
+    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.08), 0 1px 2px rgb(23 23 23 / 0.12), 0 14px 28px -12px rgb(23 23 23 / 0.3);
+    animation: consent-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  @keyframes consent-in {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(10px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consent {
+      animation: none;
+    }
+  }
+  :global(:root[data-theme='dark']) .consent {
+    box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 28px -12px rgb(0 0 0 / 0.7);
+  }
+  .consent h3 {
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .consent p {
+    margin-top: 4px;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .consent a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .consent-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .consent-actions .btn {
+    flex: 1;
+  }
+  @media (max-width: 520px) {
+    .consent {
+      right: 12px;
+      bottom: 64px;
+      left: 12px;
+      width: auto;
+    }
+  }
+</style>

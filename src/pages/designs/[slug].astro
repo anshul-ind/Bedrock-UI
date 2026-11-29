@@ -1,0 +1,1356 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Stage from '../../components/Stage.astro';
+import Footer from '../../components/Footer.astro';
+import { Code } from 'astro:components';
+import { designs, groups, type Design } from '../../data/designs';
+import ProCard from '../../components/ProCard.astro';
+import Sponsors from '../../components/Sponsors.astro';
+import { figmaLink } from '../../data/figma';
+import { site } from '../../data/site';
+import { icon } from '../../data/icons';
+
+export function getStaticPaths() {
+  return designs.map((design) => ({ params: { slug: design.slug }, props: { design } }));
+}
+
+interface Props {
+  design: Design;
+}
+const { design } = Astro.props;
+
+// The files shown under each code tab. What you see is what the preview runs.
+// CSS of any other designs this one is built with (a block that uses the Button, say).
+const usedFiles = (design.uses ?? [])
+  .map((slug) => designs.find((item) => item.slug === slug))
+  .filter((item) => item !== undefined)
+  .map((item) => ({ name: `${item.slug}.css`, lang: 'css', code: item.css }));
+// A Pro design ships no code in this page: its tabs are filled by the script below,
+// from the sign-in API, once a member is signed in.
+const isPro = Boolean(design.pro);
+const cssFiles = design.css ? [{ name: `${design.slug}.css`, lang: 'css', code: design.css }] : [];
+const htmlFiles = isPro ? [] : [
+  design.htmlFile
+    ? { name: `${design.slug}.html`, lang: 'html', code: design.htmlFile }
+    : { name: 'index.html', lang: 'html', code: design.html },
+  ...cssFiles,
+  ...usedFiles,
+  ...(design.js ? [{ name: `${design.slug}.js`, lang: 'js', code: design.js }] : []),
+];
+const reactFiles = isPro ? [] : [
+  { name: `${design.slug}.jsx`, lang: 'jsx', code: design.react },
+  ...cssFiles,
+  ...usedFiles,
+];
+const tabs = [
+  { id: 'react', label: 'React', logo: '/logos/react.svg', files: reactFiles },
+  { id: 'html', label: 'HTML', logo: '/logos/html-5.svg', files: htmlFiles },
+  ...(isPro ? [] : [{ id: 'figma', label: 'Figma', logo: '/logos/figma.svg', files: [] as typeof reactFiles }]),
+];
+// Neighbours for the notch's previous / next buttons (wraps round at the ends).
+const position = designs.findIndex((item) => item.slug === design.slug);
+const previous = designs[(position - 1 + designs.length) % designs.length];
+const next = designs[(position + 1) % designs.length];
+const isBlock = design.kind === 'block';
+const figma = figmaLink(design.slug);
+// What "Copy to agent" needs to know about this design besides its code: where it
+// lives, and the steps that are particular to it.
+const origin = (Astro.site?.href ?? 'https://designs.here/').replace(/\/$/, '');
+const source = design.html + design.css + design.react;
+const images = [...new Set(source.match(/\/(?:blocks|emails)\/[\w.-]+\.(?:png|jpe?g|svg|webp)/g) ?? [])];
+const isEmail = design.group === 'Emails';
+const agentSteps = [
+  isEmail
+    ? 'This is an email template. Use it as the body of the email this project sends; keep the tables and inline styles exactly as they are, because mail apps need them.'
+    : 'Create each file below with the name shown, beside the project\'s other components and styles, and fix the import paths to match.',
+  isEmail
+    ? 'The React version needs the @react-email/components package. The HTML version needs nothing.'
+    : 'Add no libraries. The code is complete as given.',
+  !isEmail && source.includes('--dh-')
+    ? 'Keep the class names and the CSS as they are. Colours come from CSS variables that each have a fallback (--dh-accent, --dh-on-accent, --dh-fg, --dh-bg, --dh-muted, --dh-faint, --dh-well, --dh-raised, --dh-edge). To match this project, set those variables on a parent element to the project\'s own colours instead of editing the CSS.'
+    : !isEmail && 'Keep the class names and the CSS as they are, so the design looks as it does on designs.here.',
+  !isBlock && 'Sizes are in em, so it scales with the font-size of whatever contains it.',
+  design.js && !isPro && 'The script wires up the behaviour. Load it after the markup is on the page. The React version has the same behaviour built in.',
+  images.length > 0 &&
+    `It uses ${images.length === 1 ? 'an image that is' : 'images that are'} not part of the code. Download ${images.length === 1 ? 'it' : 'each one'} into this project and update the path: ${images.map((path) => origin + path).join(', ')}`,
+  (isBlock || isEmail) && 'The wording, names, figures and the Logoipsum logo are placeholders. Replace them with this project\'s real content; ask me for anything you do not know rather than inventing it.',
+  design.credit && `Credit: ${design.credit.label} (${design.credit.href}).`,
+  'When it is in, show me where you put the files.',
+].filter(Boolean);
+const agent = { name: design.name, url: `${origin}/designs/${design.slug}/`, about: design.description, steps: agentSteps };
+
+const swatches = [
+  { name: 'Default', value: '' },
+  { name: 'Blue', value: '#2563ff' },
+  { name: 'Black', value: '#171717' },
+  { name: 'Green', value: '#1c7a3a' },
+];
+---
+
+<Base title={design.name} description={design.description} withDesigns>
+  <div class="wrap">
+    <Nav />
+
+    <div class="detail">
+      <aside class="detail-side">
+        <a class="btn btn--block" href="/designs/">All designs</a>
+        <nav aria-label="Designs" data-side-nav>
+          <span class="side-hover" aria-hidden="true"></span>
+          <span class="side-pill" aria-hidden="true"></span>
+          {
+            groups.map((group) => (
+              <>
+                <h3 class="mono faint">{group}</h3>
+                {designs
+                  .filter((item) => item.group === group)
+                  .map((item) => (
+                    <a href={`/designs/${item.slug}/`} aria-current={item.slug === design.slug ? 'page' : undefined}>
+                      <span>{item.name}</span>
+                      {item.pro && <b class="tag-pro">Pro</b>}
+                    </a>
+                  ))}
+              </>
+            ))
+          }
+        </nav>
+      </aside>
+
+      <main class="detail-main">
+        <nav class="crumbs mono faint" aria-label="Breadcrumb">
+          <a href="/designs/">Designs</a> / <a href={`/designs/?group=${design.group}`}>{design.group}</a>
+        </nav>
+        <div class="detail-head">
+          <div>
+            <h1 class="page-title">{design.name}</h1>
+            <p class="muted">{design.description}</p>
+          </div>
+          <div class="detail-actions">
+            <button class="btn" type="button" data-agent-copy data-agent={JSON.stringify(agent)} hidden={isPro} title="Copies the code with instructions for an AI coding agent">
+              Copy to agent
+            </button>
+            <button class="btn btn--accent" type="button" data-copy-target="first" hidden={isPro}>Copy code</button>
+            {isPro && <a class="btn btn--accent" href={site.proUrl} data-pro-cta>Get Pro</a>}
+          </div>
+        </div>
+
+        <section class:list={['preview', { 'preview--block': isBlock }]}>
+          <Stage design={design} id="stage" full />
+          <div class="preview-controls">
+            <button class="pill" type="button" data-full-open>
+              <Fragment set:html={icon('expand', 12)} />
+              Full screen
+            </button>
+            <div class="seg preview-theme" role="group" aria-label="Preview background">
+              <button type="button" data-theme="light" aria-pressed="true">Light</button>
+              <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+            </div>
+          </div>
+        </section>
+
+        {design.credit && (
+          <p class="preview-credit faint">
+            <a href={design.credit.href} target="_blank" rel="noopener">{design.credit.label}</a>, used under the MIT licence.
+          </p>
+        )}
+
+        <h2 class="detail-h2">Options</h2>
+        <section class="panel options">
+          {
+            isBlock ? (
+              <div class="option">
+                <span>Screen</span>
+                <div class="seg" role="group" aria-label="Screen">
+                  <button type="button" data-width={design.fit ?? 1200} aria-pressed="true">Desktop</button>
+                  <button type="button" data-width="390" aria-pressed="false">Phone</button>
+                </div>
+              </div>
+            ) : (
+              <div class="option">
+                <span>Size</span>
+                <div class="seg" role="group" aria-label="Size">
+                  <button type="button" data-size="13" aria-pressed="false">Small</button>
+                  <button type="button" data-size="16" aria-pressed="true">Medium</button>
+                  <button type="button" data-size="20" aria-pressed="false">Large</button>
+                </div>
+              </div>
+            )
+          }
+          {
+            design.hasAccent && (
+              <div class="option">
+                <span>Colour</span>
+                <div class="swatches" role="group" aria-label="Colour">
+                  {swatches.map((swatch, index) => (
+                    <button
+                      type="button"
+                      class:list={['swatch', { 'swatch--default': !swatch.value }]}
+                      style={swatch.value ? `--swatch:${swatch.value}` : undefined}
+                      data-accent={swatch.value}
+                      aria-pressed={index === 0 ? 'true' : 'false'}
+                      aria-label={swatch.name}
+                      title={swatch.name}
+                    />
+                  ))}
+                  <label class="swatch swatch--custom" title="Custom colour">
+                    <input type="color" value="#7c3aed" aria-label="Custom colour" data-accent-custom />
+                  </label>
+                </div>
+              </div>
+            )
+          }
+        </section>
+
+        <div class="code-head">
+          <h2 class="detail-h2">Code</h2>
+          <div class="seg" role="tablist" aria-label="Format">
+            {
+              tabs.map((tab, index) => (
+                <button type="button" role="tab" data-tab={tab.id} aria-selected={index === 0 ? 'true' : 'false'}>
+                  <img src={tab.logo} alt="" />
+                  {tab.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        {
+          tabs.map((tab, index) => (
+            <div class="code-pane" data-pane={tab.id} data-copy-text={tab.id === 'figma' ? figma : undefined} hidden={index !== 0}>
+              {isPro && (
+                <section class="panel pro-lock" data-pro-lock>
+                  <Fragment set:html={icon('lock', 18)} />
+                  <h3>The {tab.label} code is part of Pro</h3>
+                  <p class="muted">Preview {design.name} as much as you like. Pro members can copy the code.</p>
+                  <div class="pro-lock-actions">
+                    <a class="btn btn--accent" href={site.proUrl}>Pre-purchase Pro for {site.proPrice}</a>
+                    <a class="btn" href="/login/">Sign in</a>
+                  </div>
+                </section>
+              )}
+              {tab.files.map((file, fileIndex) => (
+                <section class="panel code-file">
+                  <header>
+                    <button class="code-toggle" type="button" aria-expanded={fileIndex === 0 ? 'true' : 'false'} data-code-toggle>
+                      <Fragment set:html={icon('right', 12)} />
+                      <span class="mono">{file.name}</span>
+                      <small class="mono">{file.code.split('\n').length} lines</small>
+                    </button>
+                    <button class="pill" type="button" data-copy>
+                      <Fragment set:html={icon('copy', 12, 'icon-copy')} />
+                      <Fragment set:html={icon('check', 12, 'icon-done')} />
+                      <span>Copy</span>
+                    </button>
+                  </header>
+                  <div class="code-body" hidden={fileIndex !== 0}>
+                    <Code code={file.code} lang={file.lang as 'css'} themes={{ light: 'github-light', dark: 'github-dark' }} />
+                  </div>
+                </section>
+              ))}
+              {tab.id === 'figma' && (
+                <section class="panel figma-pane">
+                  {figma ? (
+                    <>
+                      <img src="/logos/figma.svg" alt="" />
+                      <h3>{design.name} is a Figma component</h3>
+                      <ol class="muted">
+                        <li>Open it in Figma.</li>
+                        <li>Copy the component (Cmd or Ctrl + C).</li>
+                        <li>Paste it into your own file.</li>
+                      </ol>
+                      <a class="btn btn--accent" href={figma} target="_blank" rel="noopener">
+                        Open in Figma
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <p>{design.name} is not in the Figma file yet.</p>
+                      <p class="muted">Use the React or HTML code for now.</p>
+                    </>
+                  )}
+                </section>
+              )}
+            </div>
+          ))
+        }
+      </main>
+
+      <aside class="detail-rail">
+        <section class="panel rail-specs">
+          <dl class="specs">
+            <div><dt>Group</dt><dd>{design.group}</dd></div>
+            <div><dt>Made for</dt><dd>{figma ? 'React, HTML and Figma' : 'React and HTML'}</dd></div>
+            <div><dt>Price</dt><dd>{isPro ? 'Pro' : 'Free'}</dd></div>
+            <div><dt>Licence</dt><dd><a href="/licence/">Personal and client work</a></dd></div>
+            {design.credit && (
+              <div><dt>Credit</dt><dd><a href={design.credit.href} target="_blank" rel="noopener">{design.credit.label}</a></dd></div>
+            )}
+          </dl>
+        </section>
+        <ProCard title="Want more like this?" />
+        <Sponsors />
+      </aside>
+    </div>
+
+    <Footer />
+  </div>
+
+  <dialog class="full" aria-label={`${design.name}, full screen`} data-full data-lenis-prevent>
+    <div class:list={['stage', 'full-stage', { 'full-stage--block': isBlock }]} data-theme="auto" data-full-stage set:html={design.html} />
+    <form method="dialog" class="full-bar">
+      {
+        design.hasAccent && (
+          <>
+            <div class="full-swatches" role="group" aria-label="Colour">
+              {swatches.map((swatch, index) => (
+                <button
+                  type="button"
+                  class:list={['swatch', { 'swatch--default': !swatch.value }]}
+                  style={swatch.value ? `--swatch:${swatch.value}` : undefined}
+                  data-full-accent={swatch.value}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  aria-label={swatch.name}
+                  title={swatch.name}
+                />
+              ))}
+              <label class="swatch swatch--custom" title="Custom colour">
+                <input type="color" value="#7c3aed" aria-label="Custom colour" data-full-accent-custom />
+              </label>
+            </div>
+            <span class="full-rule" aria-hidden="true" />
+          </>
+        )
+      }
+      <button type="submit" autofocus>Close <kbd aria-hidden="true">esc</kbd></button>
+    </form>
+  </dialog>
+
+  <Fragment slot="notch">
+    <a class="notch-btn" href={`/designs/${previous.slug}/`} data-notch-prev aria-label={`Previous: ${previous.name}`} title={`Previous: ${previous.name}`}>
+      <Fragment set:html={icon('left', 16)} />
+    </a>
+    <a class="notch-btn" href={`/designs/${next.slug}/`} data-notch-next aria-label={`Next: ${next.name}`} title={`Next: ${next.name}`}>
+      <Fragment set:html={icon('right', 16)} />
+    </a>
+    <span class="notch-rule" aria-hidden="true"></span>
+    <span class="notch-menu-wrap">
+      <button class="notch-action" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="notch-format-menu" data-notch-format>
+        <img src={tabs[0].logo} alt="" data-notch-format-logo />
+        <span data-notch-format-label>{tabs[0].label}</span>
+        <kbd aria-hidden="true">F</kbd>
+      </button>
+      <div class="notch-menu" id="notch-format-menu" role="menu" aria-label="Format" data-notch-menu hidden>
+        {
+          tabs.map((tab, index) => (
+            <button type="button" role="menuitemradio" aria-checked={index === 0 ? 'true' : 'false'} data-format={tab.id}>
+              <img src={tab.logo} alt="" />
+              {tab.label}
+            </button>
+          ))
+        }
+      </div>
+    </span>
+    <button class="notch-action" type="button" data-notch-copy>
+      <span data-notch-label>Copy {tabs[0].label}</span>
+      <kbd aria-hidden="true">C</kbd>
+    </button>
+  </Fragment>
+</Base>
+
+<template data-pro-file>
+  <section class="panel code-file">
+    <header>
+      <button class="code-toggle" type="button" aria-expanded="true" data-code-toggle>
+        <Fragment set:html={icon('right', 12)} />
+        <span class="mono"></span>
+        <small class="mono"></small>
+      </button>
+      <button class="pill" type="button" data-copy>
+        <Fragment set:html={icon('copy', 12, 'icon-copy')} />
+        <Fragment set:html={icon('check', 12, 'icon-done')} />
+        <span>Copy</span>
+      </button>
+    </header>
+    <div class="code-body"><pre class="astro-code"><code></code></pre></div>
+  </section>
+</template>
+
+<script define:vars={{ proSlug: isPro ? design.slug : '', apiUrl: site.apiUrl }}>
+  window.dhPro = { slug: proSlug, api: apiUrl };
+</script>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('#stage')!;
+
+  // The design list's sliding pills. Each row is a link to another page, so the
+  // chosen pill starts where it was on the page you came from and slides to its
+  // new row as this page arrives. A fainter pill follows the pointer.
+  const sideNav = document.querySelector<HTMLElement>('[data-side-nav]')!;
+  const sidePill = sideNav.querySelector<HTMLElement>('.side-pill')!;
+  const sideHover = sideNav.querySelector<HTMLElement>('.side-hover')!;
+  const sideLinks = [...sideNav.querySelectorAll<HTMLAnchorElement>('a')];
+  const sideCurrent = sideLinks.find((link) => link.hasAttribute('aria-current'))!;
+
+  function placeSide(marker: HTMLElement, link: HTMLElement, animate: boolean) {
+    if (!animate) marker.style.transition = 'none';
+    marker.style.width = link.offsetWidth + 'px';
+    marker.style.height = link.offsetHeight + 'px';
+    marker.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+    if (!animate) {
+      void marker.offsetWidth;
+      marker.style.transition = '';
+    }
+  }
+
+  const cameFrom = document.referrer ? new URL(document.referrer).pathname : '';
+  const previousLink = sideLinks.find((link) => link.getAttribute('href') === cameFrom);
+  if (previousLink && previousLink !== sideCurrent) {
+    placeSide(sidePill, previousLink, false);
+    requestAnimationFrame(() => placeSide(sidePill, sideCurrent, true));
+  } else {
+    placeSide(sidePill, sideCurrent, false);
+  }
+  sideNav.dataset.ready = '';
+
+  for (const link of sideLinks) {
+    link.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      placeSide(sideHover, link, sideHover.dataset.on === 'true');
+      sideHover.dataset.on = 'true';
+    });
+  }
+  sideNav.addEventListener('pointerleave', () => (sideHover.dataset.on = 'false'));
+  window.addEventListener('resize', () => placeSide(sidePill, sideCurrent, false));
+
+  // One helper for every "pick one of these" row.
+  function choose(buttons: NodeListOf<HTMLButtonElement>, picked: HTMLButtonElement, attribute = 'aria-pressed') {
+    buttons.forEach((button) => button.setAttribute(attribute, String(button === picked)));
+  }
+
+  // Light / dark preview background.
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>('.preview-theme button');
+  // Until one is clicked, the preview follows the site's own light or dark setting.
+  function showSiteTheme() {
+    if (stage.dataset.theme !== 'auto') return;
+    const site = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    themeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.theme === site)));
+  }
+  showSiteTheme();
+  document.addEventListener('themechange', showSiteTheme);
+
+  themeButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      stage.dataset.theme = button.dataset.theme;
+      choose(themeButtons, button);
+    }),
+  );
+
+  // Size: designs are sized in em, so the stage's font-size scales them.
+  const sizeButtons = document.querySelectorAll<HTMLButtonElement>('[data-size]');
+  sizeButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      stage.style.fontSize = button.dataset.size + 'px';
+      choose(sizeButtons, button);
+    }),
+  );
+
+  // Screen (blocks only): redraw the block at desktop or phone width.
+  const widthButtons = document.querySelectorAll<HTMLButtonElement>('[data-width]');
+  widthButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      stage.dataset.fit = button.dataset.width;
+      (window as unknown as { dhFit: (stage: HTMLElement) => void }).dhFit(stage);
+      choose(widthButtons, button);
+    }),
+  );
+
+  // Links inside a preview go nowhere; keep them from jumping the page.
+  const full = document.querySelector<HTMLDialogElement>('[data-full]')!;
+  const fullStage = full.querySelector<HTMLElement>('[data-full-stage]')!;
+  for (const area of [stage, fullStage]) {
+    area.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a[href="#"]')) event.preventDefault();
+    });
+  }
+
+  // Full screen: show the design alone, carrying over the background and colour
+  // chosen in the preview. A block lays itself out for the real window width.
+  document.querySelector('[data-full-open]')!.addEventListener('click', () => {
+    fullStage.dataset.theme = stage.dataset.theme;
+    for (const name of ['--dh-accent', '--dh-on-accent']) {
+      const value = stage.style.getPropertyValue(name);
+      if (value) fullStage.style.setProperty(name, value);
+      else fullStage.style.removeProperty(name);
+    }
+    fullStage.style.fontSize = stage.style.fontSize;
+    document.documentElement.style.overflow = 'hidden';
+    syncFullSwatches();
+    full.showModal();
+  });
+  full.addEventListener('close', () => (document.documentElement.style.overflow = ''));
+
+  // Colour: sets the accent the design reads, or clears it back to the default.
+  const accentButtons = document.querySelectorAll<HTMLButtonElement>('[data-accent]');
+  const customInput = document.querySelector<HTMLInputElement>('[data-accent-custom]');
+  const customSwatch = customInput?.closest<HTMLElement>('.swatch');
+
+  // Text on the accent is white, or near-black when the colour is too light for white.
+  function textOn(colour: string) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255);
+    const linear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    return luminance > 0.45 ? '#171717' : '#fff';
+  }
+
+  // The colour applies to the preview and to full screen, which has its own swatches.
+  function setAccent(value: string) {
+    for (const area of [stage, fullStage]) {
+      if (value) {
+        area.style.setProperty('--dh-accent', value);
+        area.style.setProperty('--dh-on-accent', textOn(value));
+      } else {
+        area.style.removeProperty('--dh-accent');
+        area.style.removeProperty('--dh-on-accent');
+      }
+    }
+  }
+
+  accentButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      setAccent(button.dataset.accent ?? '');
+      choose(accentButtons, button);
+      customSwatch?.removeAttribute('data-picked');
+    }),
+  );
+
+  // The custom swatch opens the system colour picker and applies the colour as you drag.
+  function useCustom() {
+    if (!customInput || !customSwatch) return;
+    setAccent(customInput.value);
+    customSwatch.style.setProperty('--swatch', customInput.value);
+    customSwatch.dataset.picked = '';
+    accentButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
+  }
+  customInput?.addEventListener('input', useCustom);
+  customInput?.addEventListener('click', useCustom);
+
+  // Full screen's swatches drive the page's own, then copy their state back.
+  const fullAccents = document.querySelectorAll<HTMLButtonElement>('[data-full-accent]');
+  const fullCustom = document.querySelector<HTMLInputElement>('[data-full-accent-custom]');
+  function syncFullSwatches() {
+    const picked = customSwatch?.hasAttribute('data-picked') ?? false;
+    const chosen = [...accentButtons].find((button) => button.getAttribute('aria-pressed') === 'true');
+    fullAccents.forEach((button) =>
+      button.setAttribute('aria-pressed', String(!picked && button.dataset.fullAccent === chosen?.dataset.accent)),
+    );
+    const swatch = fullCustom?.closest<HTMLElement>('.swatch');
+    if (!swatch || !fullCustom || !customInput) return;
+    swatch.toggleAttribute('data-picked', picked);
+    if (picked) {
+      swatch.style.setProperty('--swatch', customInput.value);
+      fullCustom.value = customInput.value;
+    }
+  }
+  fullAccents.forEach((button) =>
+    button.addEventListener('click', () => {
+      [...accentButtons].find((item) => item.dataset.accent === button.dataset.fullAccent)?.click();
+      syncFullSwatches();
+    }),
+  );
+  function useFullCustom() {
+    if (!fullCustom || !customInput) return;
+    customInput.value = fullCustom.value;
+    useCustom();
+    syncFullSwatches();
+  }
+  fullCustom?.addEventListener('input', useFullCustom);
+  fullCustom?.addEventListener('click', useFullCustom);
+
+  // Code tabs.
+  const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
+  const panes = document.querySelectorAll<HTMLElement>('[data-pane]');
+  tabButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      choose(tabButtons, button, 'aria-selected');
+      panes.forEach((pane) => (pane.hidden = pane.dataset.pane !== button.dataset.tab));
+      syncFormat();
+    }),
+  );
+
+  // Each file can be folded away or opened from its header.
+  document.querySelectorAll<HTMLButtonElement>('[data-code-toggle]').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.closest('.code-file')!.querySelector<HTMLElement>('.code-body')!.hidden = !open;
+    });
+  });
+
+  // Copy. The tick shows on the click; it only changes if the clipboard refuses.
+  async function copy(button: HTMLElement, text: string, label: HTMLElement | null, idle: string) {
+    button.dataset.state = 'done';
+    if (label) label.textContent = 'Copied';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      button.dataset.state = '';
+      if (label) label.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      button.dataset.state = '';
+      if (label) label.textContent = idle;
+    }, 1600);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const code = button.closest('.code-file')?.querySelector('code')?.textContent ?? '';
+      copy(button, code, button.querySelector('span'), 'Copy');
+    });
+  });
+
+  // The big "Copy code" button copies every file in the visible tab, one after another.
+  const copyAll = document.querySelector<HTMLButtonElement>('[data-copy-target]');
+  copyAll?.addEventListener('click', () => {
+    const pane = [...panes].find((item) => !item.hidden);
+    const files = [...(pane?.querySelectorAll('.code-file') ?? [])];
+    const text =
+      pane?.dataset.copyText ??
+      files
+        .map((file) => `/* ${file.querySelector('header span')?.textContent} */\n${file.querySelector('code')?.textContent}`)
+        .join('\n\n');
+    if (text) copy(copyAll, text, copyAll, 'Copy code');
+  });
+
+  // "Copy to agent": the code of the chosen format, wrapped in instructions an AI
+  // coding agent can follow. (With the Figma tab chosen it uses the first code format.)
+  const agentCopy = document.querySelector<HTMLButtonElement>('[data-agent-copy]')!;
+  agentCopy.addEventListener('click', () => {
+    const about: { name: string; url: string; about: string; steps: string[] } = JSON.parse(agentCopy.dataset.agent!);
+    const chosen = [...panes].find((item) => !item.hidden);
+    const pane = chosen?.querySelector('.code-file') ? chosen : [...panes].find((item) => item.querySelector('.code-file'));
+    if (!pane) return;
+    const format = document.querySelector(`[data-tab="${pane.dataset.pane}"]`)!.textContent!.trim();
+    const fence = '`'.repeat(3);
+    const files = [...pane.querySelectorAll('.code-file')].map((file) => {
+      const name = file.querySelector('header span')!.textContent!;
+      return `### ${name}\n${fence}${name.split('.').pop()}\n${file.querySelector('code')!.textContent!.trimEnd()}\n${fence}`;
+    });
+    const text = [
+      `Add the "${about.name}" design from designs.here to this project.`,
+      `What it is: ${about.about}\nSource: ${about.url}\nFormat: ${format}. If this project does not use ${format}, tell me and I will copy the other version.`,
+      'How to use it:\n' + about.steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
+      'The files:',
+      ...files,
+    ].join('\n\n');
+    copy(agentCopy, text, agentCopy, 'Copy to agent');
+  });
+
+  // The notch. It can switch format (React, HTML, Figma) and copy that format.
+  // The format button and the Code tabs are the same choice, kept in step.
+  // Shortcuts: F opens the format menu, C copies, left and right arrows change design.
+  const notchCopy = document.querySelector<HTMLButtonElement>('[data-notch-copy]')!;
+  const notchLabel = notchCopy.querySelector<HTMLElement>('[data-notch-label]')!;
+  const notchFormat = document.querySelector<HTMLButtonElement>('[data-notch-format]')!;
+  const formatLabel = notchFormat.querySelector<HTMLElement>('[data-notch-format-label]')!;
+  const formatLogo = notchFormat.querySelector<HTMLImageElement>('[data-notch-format-logo]')!;
+
+  const currentTab = () => [...tabButtons].find((button) => button.getAttribute('aria-selected') === 'true')!;
+  const currentFormat = () => currentTab().textContent!.trim();
+
+  function syncFormat() {
+    formatLabel.textContent = currentFormat();
+    formatLogo.src = currentTab().querySelector('img')!.src;
+    notchCopy.dataset.state = '';
+    notchLabel.textContent = 'Copy ' + currentFormat();
+    const id = currentTab().dataset.tab;
+    document
+      .querySelectorAll<HTMLElement>('[data-notch-menu] [data-format]')
+      .forEach((item) => item.setAttribute('aria-checked', String(item.dataset.format === id)));
+  }
+
+  // The format menu: opens above the button; pick one to switch.
+  const menu = document.querySelector<HTMLElement>('[data-notch-menu]')!;
+  const menuItems = [...menu.querySelectorAll<HTMLButtonElement>('[data-format]')];
+  let menuTimer = 0;
+
+  function openMenu() {
+    window.clearTimeout(menuTimer);
+    menu.hidden = false;
+    notchFormat.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => (menu.dataset.open = ''));
+    (menuItems.find((item) => item.getAttribute('aria-checked') === 'true') ?? menuItems[0]).focus();
+  }
+
+  function closeMenu(returnFocus = true) {
+    if (menu.hidden) return;
+    delete menu.dataset.open;
+    notchFormat.setAttribute('aria-expanded', 'false');
+    menuTimer = window.setTimeout(() => (menu.hidden = true), 120);
+    if (returnFocus) notchFormat.focus();
+  }
+
+  const toggleMenu = () => (menu.hidden || !('open' in menu.dataset) ? openMenu() : closeMenu());
+  notchFormat.addEventListener('click', toggleMenu);
+
+  menuItems.forEach((item, index) => {
+    item.addEventListener('click', () => {
+      document.querySelector<HTMLButtonElement>(`[data-tab="${item.dataset.format}"]`)!.click();
+      closeMenu();
+    });
+    item.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        menuItems[(index + step + menuItems.length) % menuItems.length].focus();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu();
+      } else if (event.key === 'Tab') {
+        closeMenu(false);
+      }
+    });
+  });
+
+  // A click anywhere else closes the menu.
+  document.addEventListener('pointerdown', (event) => {
+    if (!(event.target as HTMLElement).closest('.notch-menu-wrap')) closeMenu(false);
+  });
+
+  function copyFromNotch() {
+    const pane = [...panes].find((item) => !item.hidden);
+    const files = [...(pane?.querySelectorAll('.code-file') ?? [])];
+    const text =
+      pane?.dataset.copyText ??
+      files
+        .map((file) => `/* ${file.querySelector('header span')?.textContent} */\n${file.querySelector('code')?.textContent}`)
+        .join('\n\n');
+    if (text) {
+      copy(notchCopy, text, notchLabel, 'Copy ' + currentFormat());
+    } else {
+      // Nothing to copy for this format (or the code is locked to Pro).
+      notchLabel.textContent = document.querySelector('[data-pro-lock]:not([hidden])') ? 'Pro only' : 'Not ready yet';
+      window.setTimeout(syncFormat, 1600);
+    }
+  }
+  notchCopy.addEventListener('click', copyFromNotch);
+
+  // A Pro design: ask the sign-in API for its code. A member gets the files and the
+  // locks come off; anyone else keeps the locked panels.
+  const pro = (window as unknown as { dhPro: { slug: string; api: string } }).dhPro;
+  if (pro.slug) {
+    fetch(`${pro.api}/pro/designs/${pro.slug}`, { credentials: 'include' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { formats: Record<string, { name: string; code: string }[]> } | null) => {
+        if (!data) return;
+        const template = document.querySelector<HTMLTemplateElement>('[data-pro-file]')!;
+        for (const pane of panes) {
+          const files = data.formats[pane.dataset.pane!];
+          if (!files) continue;
+          files.forEach((file, index) => {
+            const section = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+            const toggle = section.querySelector<HTMLButtonElement>('[data-code-toggle]')!;
+            const body = section.querySelector<HTMLElement>('.code-body')!;
+            const copyButton = section.querySelector<HTMLButtonElement>('[data-copy]')!;
+            section.querySelector('header span')!.textContent = file.name;
+            section.querySelector('header small')!.textContent = file.code.split('\n').length + ' lines';
+            section.querySelector('code')!.textContent = file.code;
+            toggle.setAttribute('aria-expanded', String(index === 0));
+            body.hidden = index !== 0;
+            toggle.addEventListener('click', () => {
+              const open = toggle.getAttribute('aria-expanded') !== 'true';
+              toggle.setAttribute('aria-expanded', String(open));
+              body.hidden = !open;
+            });
+            copyButton.addEventListener('click', () => copy(copyButton, file.code, copyButton.querySelector('span'), 'Copy'));
+            pane.append(section);
+          });
+          pane.querySelector<HTMLElement>('[data-pro-lock]')!.hidden = true;
+        }
+        document.querySelector<HTMLElement>('[data-copy-target]')!.hidden = false;
+        agentCopy.hidden = false;
+        document.querySelector<HTMLElement>('[data-pro-cta]')!.hidden = true;
+      })
+      .catch(() => {});
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (full.open) return; // full screen has the keyboard to itself
+    // Leave keys alone while someone is typing or using a control in the preview.
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select, [contenteditable], #stage, [data-notch-menu]')) return;
+    if (event.key.toLowerCase() === 'c') copyFromNotch();
+    if (event.key.toLowerCase() === 'f') toggleMenu();
+    if (event.key === 'ArrowLeft') document.querySelector<HTMLAnchorElement>('[data-notch-prev]')?.click();
+    if (event.key === 'ArrowRight') document.querySelector<HTMLAnchorElement>('[data-notch-next]')?.click();
+  });
+</script>
+
+<style>
+  .detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .detail-side {
+    width: 200px;
+    flex-shrink: 0;
+  }
+  .detail-side nav {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .detail-side h3 {
+    margin: 20px 0 4px;
+    padding: 0 10px;
+  }
+  .detail-side nav a {
+    position: relative;
+    z-index: 1;
+    transition: color 150ms var(--ease);
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    color: var(--color-ink-2);
+  }
+  .detail-side nav a[aria-current='page'] {
+    color: var(--color-on-accent);
+  }
+  .detail-side nav a span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .detail-side nav a .tag-pro {
+    flex: none;
+    margin-left: auto;
+  }
+  .detail-side nav a[aria-current='page'] .tag-pro {
+    background: rgb(255 255 255 / 0.2);
+    color: #fff;
+  }
+  /* Until the script has placed the pill, the current row carries its own fill. */
+  .detail-side nav:not([data-ready]) a[aria-current='page'] {
+    background: var(--color-accent);
+  }
+  .side-pill,
+  .side-hover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: var(--radius-control);
+    pointer-events: none;
+  }
+  /* The chosen row is drawn like the blue button: a soft top-to-bottom shade,
+     a darker edge, a pale line along the top and a tinted drop beneath. */
+  .side-pill {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 84%, #fff) 0%, var(--color-accent) 100%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.3),
+      0 0 0 1px var(--color-accent-deep),
+      0 1px 2px 0 color-mix(in srgb, var(--color-accent-deep) 45%, transparent),
+      0 4px 8px -3px color-mix(in srgb, var(--color-accent-deep) 40%, transparent);
+    opacity: 0;
+    /* A soft overshoot, like an iOS segmented control. */
+    transition:
+      transform 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
+      width 420ms cubic-bezier(0.3, 1.25, 0.4, 1),
+      height 420ms cubic-bezier(0.3, 1.25, 0.4, 1);
+  }
+  .detail-side nav[data-ready] .side-pill {
+    opacity: 1;
+  }
+  .side-hover {
+    background: rgb(23 23 23 / 0.05);
+    opacity: 0;
+    transition:
+      transform 220ms var(--ease),
+      width 220ms var(--ease),
+      height 220ms var(--ease),
+      opacity 150ms var(--ease);
+  }
+  .side-hover[data-on='true'] {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .detail-side nav a:not([aria-current]):hover {
+      color: var(--color-ink);
+    }
+  }
+  .detail-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .detail-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    margin-top: 8px;
+  }
+  .detail-head > div:first-child {
+    flex: 1;
+  }
+  .preview-credit {
+    margin: 10px 4px 0;
+  }
+  .preview-credit a,
+  .rail-specs dd a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .detail-actions {
+    display: flex;
+    gap: 8px;
+  }
+  /* Wide enough for "Copied" and "Copy to agent" alike, so the row does not jump. */
+  [data-agent-copy] {
+    min-width: 104px;
+  }
+  .detail-head p {
+    max-width: 440px;
+    margin-top: 4px;
+    text-wrap: balance;
+  }
+  .preview {
+    position: relative;
+    margin-top: 24px;
+  }
+  .preview :global(.stage) {
+    aspect-ratio: auto;
+    height: 320px;
+    font-size: 16px;
+  }
+  /* A block fills its preview, so the Light / Dark switch sits above it instead of on it. */
+  .preview--block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .preview--block .preview-controls {
+    position: static;
+    order: -1;
+  }
+  .preview--block :global(.stage) {
+    width: 100%;
+    height: auto;
+    font-size: 13px;
+    transition: none;
+  }
+  .preview-controls {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .full {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    background: var(--color-ground);
+  }
+  .full[open] {
+    animation: full-in 240ms var(--ease);
+  }
+  @keyframes full-in {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+      transform: scale(0.985);
+    }
+  }
+  .full-stage {
+    aspect-ratio: auto;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 16px;
+  }
+  /* A block fills the window from the top; it is not centred like a small piece. */
+  .full-stage--block {
+    display: block;
+    font-size: 13px;
+  }
+  /* The close control is a tab on the bottom edge, shaped like the site's notch. */
+  .full-bar {
+    --fill: #1c1c1c;
+    --flare: 12px;
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 2; /* above the stage, which sits at 1 */
+    display: flex;
+    align-items: center;
+    height: calc(40px + env(safe-area-inset-bottom, 0px));
+    padding: 0 8px env(safe-area-inset-bottom, 0px);
+    border-radius: 14px 14px 0 0;
+    background: var(--fill);
+    color: #fff;
+    transform: translateX(-50%);
+  }
+  /* A lighter fill keeps it visible over a dark preview. */
+  :global(:root[data-theme='dark']) .full-bar,
+  .full:has(.full-stage[data-theme='dark']) .full-bar {
+    --fill: #2a2a2a;
+  }
+  .full-bar::before,
+  .full-bar::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: var(--flare);
+    height: var(--flare);
+    pointer-events: none;
+  }
+  .full-bar::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
+  }
+  .full-bar::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
+  }
+  .full-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .full-swatches .swatch {
+    width: 16px;
+    height: 16px;
+  }
+  .full-swatches .swatch[aria-pressed='true'],
+  .full-swatches .swatch--custom[data-picked] {
+    box-shadow: 0 0 0 2px var(--fill), 0 0 0 3.5px #fff;
+  }
+  .full-swatches .swatch:focus-visible,
+  .full-swatches .swatch--custom:focus-within {
+    outline-color: #fff;
+  }
+  .full-rule {
+    width: 1px;
+    height: 16px;
+    margin: 0 6px 0 8px;
+    background: rgb(255 255 255 / 0.18);
+  }
+  .full-bar > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 4px 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease),
+      transform 150ms var(--ease);
+  }
+  .full-bar > button:active {
+    transform: scale(0.94);
+  }
+  .full-bar > button:focus-visible {
+    outline-color: #fff;
+  }
+  @media (hover: hover) {
+    .full-bar > button:hover {
+      background: rgb(255 255 255 / 0.1);
+    }
+  }
+  .full-bar kbd {
+    display: grid;
+    place-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.16);
+    font: 500 11px/1 var(--font-sans);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  }
+  @media (pointer: coarse) {
+    .full-bar {
+      height: calc(52px + env(safe-area-inset-bottom, 0px));
+    }
+    .full-bar > button {
+      height: 44px;
+      padding: 0 14px;
+    }
+    .full-bar kbd {
+      display: none;
+    }
+  }
+  .detail-h2 {
+    margin: 40px 4px 12px;
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 16px;
+    border-bottom: 0.5px solid var(--color-line);
+  }
+  .option:last-child {
+    border-bottom: 0;
+  }
+  .swatches {
+    display: flex;
+    gap: 10px;
+  }
+  .swatch {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+    /* A hairline so a dark swatch still shows on a dark page. */
+    box-shadow: inset 0 0 0 0.5px rgb(128 128 128 / 0.6);
+  }
+  .swatch--default {
+    background: conic-gradient(#2563ff 0 50%, #171717 0 100%);
+  }
+  /* The custom swatch: a rainbow ring until a colour is picked, then that colour. */
+  .swatch--custom {
+    position: relative;
+    display: block;
+    background: conic-gradient(#ff4d4d, #ffb84d, #f0f04d, #4dff88, #4dc3ff, #7a4dff, #ff4dd2, #ff4d4d);
+    overflow: hidden;
+  }
+  .swatch--custom[data-picked] {
+    background: var(--swatch);
+    overflow: visible;
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-ink-3);
+  }
+  .swatch--custom input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .swatch--custom:focus-within {
+    outline: 2px solid var(--color-ink-3);
+    outline-offset: 2px;
+  }
+  .swatch[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px var(--color-ink-3);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 40px 4px 12px;
+  }
+  .code-head .detail-h2 {
+    margin: 0;
+  }
+  .code-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .code-pane[hidden] {
+    display: none;
+  }
+  .code-file {
+    overflow: hidden;
+  }
+  .code-file header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 42px;
+    padding: 0 8px 0 6px;
+  }
+  .code-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .code-toggle :global(svg) {
+    transition: transform 150ms var(--ease);
+  }
+  .code-toggle[aria-expanded='true'] :global(svg) {
+    transform: rotate(90deg);
+  }
+  .code-toggle[aria-expanded='true'] span {
+    color: var(--color-ink);
+  }
+  .code-toggle small {
+    color: var(--color-ink-3);
+  }
+  .code-body {
+    border-top: 0.5px solid var(--color-line);
+  }
+  .code-body[hidden] {
+    display: none;
+  }
+  .code-file :global(pre) {
+    margin: 0;
+    padding: 14px 16px 16px;
+    overflow-x: auto;
+    background: transparent !important;
+    font: 400 12px/20px var(--font-mono);
+  }
+  .pill :global(.icon-done),
+  .pill[data-state='done'] :global(.icon-copy) {
+    display: none;
+  }
+  .pill[data-state='done'] :global(.icon-done) {
+    display: block;
+  }
+  .crumbs a {
+    transition: color 150ms var(--ease);
+  }
+  .crumbs a:focus-visible {
+    color: var(--color-ink);
+  }
+  @media (hover: hover) {
+    .crumbs a:hover {
+      color: var(--color-ink);
+    }
+  }
+  .pro-lock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 36px;
+    text-align: center;
+  }
+  .pro-lock[hidden] {
+    display: none;
+  }
+  .pro-lock :global(svg) {
+    color: var(--color-ink-3);
+  }
+  .pro-lock h3 {
+    margin-top: 12px;
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .pro-lock p {
+    max-width: 300px;
+    margin-top: 4px;
+    text-wrap: balance;
+  }
+  .pro-lock-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .figma-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 16px 32px;
+    text-align: center;
+  }
+  .figma-pane img {
+    width: 22px;
+    height: 32px;
+    object-fit: contain;
+  }
+  .figma-pane h3 {
+    margin-top: 14px;
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .figma-pane ol {
+    display: grid;
+    gap: 2px;
+    margin: 8px 0 18px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .figma-pane li {
+    counter-increment: step;
+  }
+  .figma-pane li::before {
+    content: counter(step) '. ';
+    color: var(--color-ink-3);
+  }
+  .detail-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 260px;
+    flex-shrink: 0;
+    padding-top: 24px;
+  }
+  .rail-specs {
+    padding: 6px 16px;
+  }
+  .rail-upsell {
+    padding: 16px;
+  }
+  .rail-title {
+    margin-top: 6px;
+    font: 500 var(--text-title) / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .rail-upsell p {
+    margin-top: 4px;
+  }
+  .rail-upsell .btn {
+    margin-top: 14px;
+  }
+  @media (max-width: 1080px) {
+    .detail-rail {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .detail {
+      flex-direction: column;
+      gap: 24px;
+    }
+    .detail-side {
+      width: 100%;
+    }
+    .detail-side nav {
+      display: none;
+    }
+    .detail-main {
+      width: 100%;
+    }
+  }
+</style>
