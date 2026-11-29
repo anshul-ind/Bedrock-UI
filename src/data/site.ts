@@ -32,6 +32,8 @@ export const site = {
   // Sponsors shown on every design page. Add real ones here, for example:
   // { name: 'Acme', line: 'What they do in a few words', href: 'https://acme.com', logo: '/sponsors/acme.svg' }
   sponsors: [] as { name: string; line: string; href: string; logo: string }[],
+  // Databuddy analytics (databuddy.cc). Only loaded for visitors who allow it. Empty turns it off.
+  analyticsId: 'd4711a65-d525-436e-afad-f2bea9096b2a',
   // The date shown as "Last updated" on the terms and privacy pages.
   legalUpdated: '29 November 2026',
 };

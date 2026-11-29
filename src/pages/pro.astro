@@ -102,6 +102,10 @@ const pro = [
     const buy = document.querySelector<HTMLAnchorElement>('[data-pro-buy]');
     if (buy) buy.href += '?code=' + encodeURIComponent(buy.dataset.code!);
   }
+  // Counted in analytics, for visitors who allowed it.
+  document.querySelector('[data-pro-buy]')?.addEventListener('click', () => {
+    (window as any).databuddy?.track('checkout_started', { discount: earned });
+  });
   // Back from a checkout that could not be opened.
   const state = new URLSearchParams(location.search).get('checkout');
   if (state) {

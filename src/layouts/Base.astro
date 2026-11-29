@@ -46,6 +46,37 @@ const fitScript = `(function () {
   window.dhFit = fit;
   if (document.fonts) document.fonts.ready.then(function () { stages.forEach(fit); });
 })();`;
+// Analytics and session replay (Databuddy). They are added only once the visitor
+// has chosen "Allow" in the privacy choice, and never on the sign-in and account pages.
+const analyticsScript = `(function () {
+  var id = ${JSON.stringify(site.analyticsId)};
+  var skip = '["/account/**", "/login/**", "/welcome/**", "/og/**"]';
+  var loaded = /^\\/(account|login|welcome|og)(\\/|$)/.test(location.pathname);
+  function add(file, options) {
+    var script = document.createElement('script');
+    script.src = 'https://cdn.databuddy.cc/' + file;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.dataset.clientId = id;
+    script.dataset.skipPatterns = skip;
+    for (var name in options) script.dataset[name] = options[name];
+    document.head.appendChild(script);
+  }
+  function load() {
+    if (loaded || !id) return;
+    loaded = true;
+    if (window.databuddyOptIn) window.databuddyOptIn();
+    add('databuddy.js', { trackWebVitals: 'true', trackErrors: 'true', trackOutgoingLinks: 'true' });
+    add('replay.js', {});
+  }
+  var choice = null;
+  try { choice = localStorage.getItem('dh-consent'); } catch (error) {}
+  if (choice === 'all') load();
+  document.addEventListener('dh-consent', function (event) {
+    if (event.detail === 'all') load();
+    else if (window.databuddyOptOut) window.databuddyOptOut();
+  });
+})();`;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good designs. Yours to use.`;
 ---
 
@@ -72,6 +103,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
     <meta name="generator" content={Astro.generator} />
     <meta name="format-detection" content="telephone=no" />
     <slot name="head" />
+    {site.analyticsId && <script is:inline set:html={analyticsScript} />}
     <script is:inline>
       try {
         if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';

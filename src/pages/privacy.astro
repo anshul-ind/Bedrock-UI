@@ -16,8 +16,9 @@ const mail = `mailto:${site.contactEmail}`;
 
   <h2>If you only browse</h2>
   <p>
-    You can look at every design and copy the free ones without an account. We do not run analytics or advertising
-    trackers on the site, and the fonts are served by us, not by a third party.
+    You can look at every design and copy the free ones without an account. We do not run advertising
+    trackers on the site, and the fonts are served by us, not by a third party. Analytics run only if you allow them
+    (see below).
   </p>
   <p>
     Like any website, the servers that deliver the pages receive your IP address and browser details in order to
@@ -60,22 +61,30 @@ const mail = `mailto:${site.contactEmail}`;
     <li><strong>theme</strong>: your light or dark choice, kept in your browser's local storage. It is never sent to us.</li>
     <li><strong>dh-consent</strong>: your answer to the privacy choice, kept in local storage so we do not ask again.</li>
   </ul>
-  <p>Those are needed for the site to work as you asked. One more is optional, and only kept if you allow it:</p>
+  <p>Those are needed for the site to work as you asked. The rest are optional, and only happen if you allow them:</p>
   <ul>
     <li>
       <strong>dh-activity</strong>: a count of which designs you have opened and how often you have copied code, kept in
       local storage. We use it to offer a discount on Pro to people who explore. It stays on your device and is never
       sent to us.
     </li>
+    <li>
+      <strong>Analytics and session replay</strong>: we use Databuddy to see which pages are visited, how fast they
+      load, errors, and recordings of how the site is used (where you scroll and click). It sets no cookies. It keeps
+      an anonymous visitor ID in local storage (<strong>did</strong>) and a session ID in session storage
+      (<strong>did_session</strong>). Text on the page and anything you type are hidden in recordings, and the sign-in
+      and account pages are never measured or recorded.
+    </li>
   </ul>
   <p>
     You can change your answer at any time with “Privacy choices” at the bottom of any page. Choosing “Only what's
-    needed” deletes the count.
+    needed” deletes the count and stops the analytics.
   </p>
 
   <h2>Who else handles your data</h2>
   <ul>
     <li>An email provider (Resend), to deliver sign-in emails.</li>
+    <li>An analytics provider (Databuddy), if you allow analytics.</li>
     <li>A payment provider, to take payment for Pro.</li>
     <li>Hosting providers, to run the site and its database.</li>
   </ul>

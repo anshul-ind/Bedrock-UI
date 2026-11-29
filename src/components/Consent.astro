@@ -1,15 +1,16 @@
 ---
 // The privacy choice. The site needs two things kept in the browser (sign-in and
-// theme). One more is optional: the count of designs opened, which earns the
-// discount (see Offer.astro). That count is only kept if the visitor allows it.
+// theme). Two more are optional and only happen if the visitor allows them: the
+// count of designs opened, which earns the discount (see Offer.astro), and
+// analytics with session replay (loaded in Base.astro).
 // The choice is saved as 'dh-consent': 'all' or 'needed'.
 ---
 
 <aside class="consent" role="dialog" aria-label="Privacy choices" data-consent hidden>
   <h3>Your privacy</h3>
   <p>
-    We keep your sign-in and theme in your browser, which the site needs. With your OK we also count the designs you
-    open, to offer you a discount. It stays on your device. <a href="/privacy/">Privacy policy</a>
+    We keep your sign-in and theme in your browser, which the site needs. With your OK we also measure how the site is
+    used, and count the designs you open to offer you a discount. <a href="/privacy/">Privacy policy</a>
   </p>
   <div class="consent-actions">
     <button class="btn" type="button" data-consent-choose="needed">Only what's needed</button>

@@ -587,6 +587,10 @@ const swatches = [
     });
   });
 
+  // Counted in analytics, for visitors who allowed it (see Base.astro).
+  const design = location.pathname.split('/').filter(Boolean).pop();
+  const copied = (kind: 'file' | 'all' | 'agent') => (window as any).databuddy?.track('code_copied', { design, kind });
+
   // Copy. The tick shows on the click; it only changes if the clipboard refuses.
   async function copy(button: HTMLElement, text: string, label: HTMLElement | null, idle: string) {
     button.dataset.state = 'done';
@@ -607,6 +611,7 @@ const swatches = [
     button.addEventListener('click', () => {
       const code = button.closest('.code-file')?.querySelector('code')?.textContent ?? '';
       copy(button, code, button.querySelector('span'), 'Copy');
+      copied('file');
     });
   });
 
@@ -620,7 +625,10 @@ const swatches = [
       files
         .map((file) => `/* ${file.querySelector('header span')?.textContent} */\n${file.querySelector('code')?.textContent}`)
         .join('\n\n');
-    if (text) copy(copyAll, text, copyAll, 'Copy code');
+    if (text) {
+      copy(copyAll, text, copyAll, 'Copy code');
+      copied('all');
+    }
   });
 
   // "Copy to agent": the code of the chosen format, wrapped in instructions an AI
@@ -645,6 +653,7 @@ const swatches = [
       ...files,
     ].join('\n\n');
     copy(agentCopy, text, agentCopy, 'Copy to agent');
+    copied('agent');
   });
 
   // The notch. It can switch format (React, HTML, Figma) and copy that format.
