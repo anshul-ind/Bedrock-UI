@@ -19,6 +19,7 @@ const clients = [
   {
     id: 'claude',
     label: 'Claude Code',
+    logo: '/logos/claude.svg',
     where: 'Run this in your terminal.',
     free: `claude mcp add --transport http designs-here ${url}`,
     pro: `claude mcp add --transport http designs-here ${url} \\\n  --header "Authorization: Bearer KEY"`,
@@ -26,6 +27,8 @@ const clients = [
   {
     id: 'cursor',
     label: 'Cursor',
+    logo: '/logos/cursor.svg',
+    logoDark: '/logos/cursor-dark.svg',
     where: 'Add this to ~/.cursor/mcp.json.',
     free: `{\n  "mcpServers": {\n    "designs-here": {\n      "url": "${url}"\n    }\n  }\n}`,
     pro: `{\n  "mcpServers": {\n    "designs-here": {\n      "url": "${url}",\n      "headers": { ${header} }\n    }\n  }\n}`,
@@ -33,6 +36,7 @@ const clients = [
   {
     id: 'vscode',
     label: 'VS Code',
+    logo: '/logos/vscode.svg',
     where: 'Add this to .vscode/mcp.json in your project.',
     free: `{\n  "servers": {\n    "designs-here": {\n      "type": "http",\n      "url": "${url}"\n    }\n  }\n}`,
     pro: `{\n  "servers": {\n    "designs-here": {\n      "type": "http",\n      "url": "${url}",\n      "headers": { ${header} }\n    }\n  }\n}`,
@@ -88,6 +92,14 @@ const asks = [
           {
             clients.map((client, index) => (
               <button type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} data-install-client={client.id}>
+                {client.logo ? (
+                  <>
+                    <img src={client.logo} alt="" width="13" height="13" class:list={{ 'mcp-logo-light': client.logoDark }} />
+                    {client.logoDark && <img src={client.logoDark} alt="" width="13" height="13" class="mcp-logo-dark" />}
+                  </>
+                ) : (
+                  <Fragment set:html={icon('plug', 13)} />
+                )}
                 {client.label}
               </button>
             ))
@@ -476,6 +488,14 @@ const asks = [
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
+  }
+  /* A logo drawn in black has a white twin for the dark theme. */
+  .mcp-logo-dark,
+  :global(:root[data-theme='dark']) .mcp-logo-light {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .mcp-logo-dark {
+    display: block;
   }
   .mcp-install [hidden] {
     display: none;
