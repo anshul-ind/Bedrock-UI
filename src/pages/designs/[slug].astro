@@ -367,16 +367,21 @@ const swatches = [
     }
   }
 
-  // Carry the list's scroll over from the last design page, then make sure the
-  // current row is in view.
+  // The list opens where it was on the last design page, then glides until the
+  // current row sits in the middle with its neighbours around it.
   const sideKey = 'dh-side-scroll';
+  let sideWas = -1;
   try {
-    sideNav.scrollTop = Number(sessionStorage.getItem(sideKey)) || 0;
+    const kept = sessionStorage.getItem(sideKey);
+    if (kept !== null) sideWas = Number(kept) || 0;
   } catch {}
-  const sideTop = sideCurrent.offsetTop;
-  const sideBottom = sideTop + sideCurrent.offsetHeight;
-  if (sideTop < sideNav.scrollTop + 40 || sideBottom > sideNav.scrollTop + sideNav.clientHeight - 120) {
-    sideNav.scrollTop = sideTop - (sideNav.clientHeight - 96) / 2;
+  const sideMiddle = () => sideCurrent.offsetTop + sideCurrent.offsetHeight / 2 - (sideNav.clientHeight - 96) / 2;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (sideWas < 0 || calm) {
+    sideNav.scrollTop = sideMiddle();
+  } else {
+    sideNav.scrollTop = sideWas;
+    requestAnimationFrame(() => sideNav.scrollTo({ top: sideMiddle(), behavior: 'smooth' }));
   }
   sideNav.addEventListener('scroll', () => {
     try {
