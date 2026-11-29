@@ -1386,6 +1386,198 @@ export function Skeleton({ lines = [45, 90, 70] }) {
 }`,
   },
   {
+    slug: 'side-nav',
+    name: 'Side nav',
+    group: 'Controls',
+    kind: 'block',
+    fit: 640,
+    description: 'A grouped list of links for the side of a page. One coloured pill slides to the row you pick, like an iOS tab switch.',
+    hasAccent: true,
+    html: `<section class="dh-sidenav-frame">
+  <nav class="dh-sidenav" aria-label="Library">
+    <p>Actions</p>
+    <a href="#">Button</a>
+    <a href="#">Toolbar</a>
+    <a href="#">Glow button <b>Pro</b></a>
+    <p>Controls</p>
+    <a href="#">Toggle</a>
+    <a href="#" aria-current="page">Segmented control</a>
+    <a href="#">Slider</a>
+  </nav>
+</section>`,
+    css: `.dh-sidenav-frame {
+  display: grid;
+  justify-content: center;
+  padding: 40px 20px;
+  background: var(--dh-bg, #fff);
+}
+.dh-sidenav {
+  --dh-sidenav-colour: var(--dh-accent, #2563ff);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  color: var(--dh-muted, #5c5c5c);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+.dh-sidenav p {
+  margin: 0;
+  padding: 18px 12px 6px;
+  color: var(--dh-faint, #8a8a8a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 16px;
+}
+.dh-sidenav p:first-child {
+  padding-top: 0;
+}
+.dh-sidenav a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-sidenav a[aria-current] {
+  color: var(--dh-on-accent, #fff);
+}
+.dh-sidenav b {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dh-sidenav-colour) 14%, transparent);
+  color: color-mix(in srgb, var(--dh-sidenav-colour) 80%, var(--dh-fg, #171717));
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+  transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dh-sidenav a[aria-current] b {
+  background: rgb(255 255 255 / 0.22);
+  color: inherit;
+}
+/* The chosen row is drawn like a pressed-in button: a soft top-to-bottom shade,
+   a darker edge, a pale line along the top and a tinted drop beneath. */
+.dh-sidenav::before,
+.dh-sidenav:not([data-ready]) a[aria-current] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dh-sidenav-colour) 84%, #fff), var(--dh-sidenav-colour));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 0 1px color-mix(in srgb, var(--dh-sidenav-colour) 78%, #000),
+    0 1px 2px color-mix(in srgb, var(--dh-sidenav-colour) 40%, transparent),
+    0 4px 8px -3px color-mix(in srgb, var(--dh-sidenav-colour) 45%, transparent);
+}
+/* One pill that slides to the chosen row, with a soft overshoot. */
+.dh-sidenav[data-ready]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 32px;
+  border-radius: 8px;
+  transform: translateY(var(--dh-sidenav-top));
+  transition: transform 420ms cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.dh-sidenav[data-still]::before {
+  transition: none;
+}
+.dh-sidenav a:focus-visible {
+  outline: 2px solid var(--dh-faint, #8a8a8a);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .dh-sidenav a:not([aria-current]):hover {
+    color: var(--dh-fg, #171717);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-sidenav::before { transition: none; }
+}
+@media (pointer: coarse) {
+  .dh-sidenav a,
+  .dh-sidenav[data-ready]::before { height: 44px; }
+  .dh-sidenav { font-size: 15px; }
+}`,
+    js: `document.querySelectorAll(".dh-sidenav").forEach((nav) => {
+  if (nav.dataset.wired) return;
+  nav.dataset.wired = "true";
+  const links = [...nav.querySelectorAll("a")];
+
+  const place = (animate) => {
+    const chosen = nav.querySelector("a[aria-current]");
+    if (!chosen) return;
+    nav.toggleAttribute("data-still", !animate);
+    nav.style.setProperty("--dh-sidenav-top", chosen.offsetTop + "px");
+    nav.setAttribute("data-ready", "");
+  };
+
+  links.forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (link.getAttribute("href") === "#") event.preventDefault();
+      links.forEach((other) => other.removeAttribute("aria-current"));
+      link.setAttribute("aria-current", "page");
+      place(true);
+    }),
+  );
+
+  place(false);
+  new ResizeObserver(() => place(false)).observe(nav);
+});`,
+    react: `import { useLayoutEffect, useRef } from "react";
+import "./side-nav.css";
+
+export function SideNav({ groups, current, onNavigate, label = "Sections" }) {
+  const nav = useRef(null);
+  const first = useRef(true);
+
+  useLayoutEffect(() => {
+    const element = nav.current;
+    const place = (animate) => {
+      const chosen = element.querySelector("a[aria-current]");
+      if (!chosen) return;
+      element.toggleAttribute("data-still", !animate);
+      element.style.setProperty("--dh-sidenav-top", chosen.offsetTop + "px");
+      element.setAttribute("data-ready", "");
+    };
+    place(!first.current);
+    first.current = false;
+    const watcher = new ResizeObserver(() => place(false));
+    watcher.observe(element);
+    return () => watcher.disconnect();
+  }, [current]);
+
+  return (
+    <nav className="dh-sidenav" aria-label={label} ref={nav}>
+      {groups.map((group) => (
+        <div key={group.title} style={{ display: "contents" }}>
+          <p>{group.title}</p>
+          {group.items.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              aria-current={item.href === current ? "page" : undefined}
+              onClick={(event) => onNavigate?.(item.href, event)}
+            >
+              {item.label}
+              {item.tag && <b>{item.tag}</b>}
+            </a>
+          ))}
+        </div>
+      ))}
+    </nav>
+  );
+}`,
+  },
+  {
     slug: 'slider',
     name: 'Slider',
     group: 'Controls',
