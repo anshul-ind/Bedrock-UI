@@ -367,6 +367,23 @@ const swatches = [
     }
   }
 
+  // Carry the list's scroll over from the last design page, then make sure the
+  // current row is in view.
+  const sideKey = 'dh-side-scroll';
+  try {
+    sideNav.scrollTop = Number(sessionStorage.getItem(sideKey)) || 0;
+  } catch {}
+  const sideTop = sideCurrent.offsetTop;
+  const sideBottom = sideTop + sideCurrent.offsetHeight;
+  if (sideTop < sideNav.scrollTop + 40 || sideBottom > sideNav.scrollTop + sideNav.clientHeight - 120) {
+    sideNav.scrollTop = sideTop - (sideNav.clientHeight - 96) / 2;
+  }
+  sideNav.addEventListener('scroll', () => {
+    try {
+      sessionStorage.setItem(sideKey, String(sideNav.scrollTop));
+    } catch {}
+  }, { passive: true });
+
   const cameFrom = document.referrer ? new URL(document.referrer).pathname : '';
   const previousLink = sideLinks.find((link) => link.getAttribute('href') === cameFrom);
   if (previousLink && previousLink !== sideCurrent) {
@@ -771,16 +788,38 @@ const swatches = [
     gap: 40px;
     padding-top: 40px;
   }
+  /* The list stays beside the design and scrolls on its own, so a short page is
+     never stretched to the length of the whole catalogue. */
   .detail-side {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
     width: 200px;
+    max-height: calc(100vh - 24px);
     flex-shrink: 0;
+  }
+  .detail-side > .btn {
+    flex: none;
   }
   .detail-side nav {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin-top: 4px;
+    min-height: 0;
+    margin: 4px -6px 0;
+    padding: 0 6px 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 96px), transparent 100%);
+  }
+  .detail-side nav::-webkit-scrollbar {
+    display: none;
+  }
+  .detail-side nav > * {
+    flex: none;
   }
   .detail-side h3 {
     margin: 20px 0 4px;
@@ -1334,7 +1373,9 @@ const swatches = [
       gap: 24px;
     }
     .detail-side {
+      position: static;
       width: 100%;
+      max-height: none;
     }
     .detail-side nav {
       display: none;
