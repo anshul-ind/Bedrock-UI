@@ -2919,8 +2919,9 @@ export function LogoSheet({ logo = "/blocks/logosheet-mark.svg", size = 256, tit
   width: 320px;
   height: 420px;
   outline: none;
+  /* No preserve-3d here: the cards never overlap in depth, and keeping every slice of the
+     bent edges as its own plane in space is very slow to draw in Firefox. */
   perspective: 1600px;
-  transform-style: preserve-3d;
   touch-action: pan-y;
 }
 .dh-ring-card {

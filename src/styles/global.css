@@ -394,6 +394,14 @@ input {
 .tile .stage--block > * {
   pointer-events: none !important;
 }
+/* In a tile the Card ring is shown without its bent edges. They are built from some 150
+   blurred slices, which Firefox is slow to draw, and at this size they barely show. */
+.tile .dh-ring-wing {
+  display: none;
+}
+.tile .dh-ring-card[data-bend] .dh-ring-face {
+  clip-path: none;
+}
 /* In a tile, the whole tile is the link; the piece inside still responds. */
 .tile .stage {
   pointer-events: none;
