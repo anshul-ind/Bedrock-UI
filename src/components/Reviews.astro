@@ -1,0 +1,132 @@
+---
+// Replies to the launch post on X. Each card opens the reply it quotes.
+import { reviews, reviewsPost } from '../data/reviews';
+---
+
+<section class="reviews">
+  <div class="section-head">
+    <div>
+      <h2>Kind words</h2>
+      <p>What people said when designs.here went up. Each one opens the reply on X.</p>
+    </div>
+    <a class="btn" href={reviewsPost} target="_blank" rel="noopener">Read the post</a>
+  </div>
+  <ul class="reviews-list">
+    {
+      reviews.map((review) => (
+        <li>
+          <a class="review" href={review.href} target="_blank" rel="noopener">
+            <span class="review-who">
+              <img src={review.avatar} alt="" width="32" height="32" loading="lazy" decoding="async" />
+              <span>
+                <strong>{review.name}</strong>
+                <small>@{review.handle}</small>
+              </span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" />
+              </svg>
+            </span>
+            <span class="review-text">{review.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .reviews {
+    padding-top: 72px;
+  }
+  .reviews-list {
+    columns: 3;
+    column-gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reviews-list li {
+    break-inside: avoid;
+    padding-bottom: 12px;
+  }
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px 16px;
+    border-radius: var(--radius-card);
+    background: var(--color-raised);
+    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.07), 0 1px 2px 0 rgb(23 23 23 / 0.1);
+    transition: transform 150ms var(--ease);
+  }
+  :global(:root[data-theme='dark']) .review {
+    box-shadow: 0 0 0 0.5px var(--color-edge), 0 1px 2px rgb(0 0 0 / 0.5);
+  }
+  .review:active {
+    transform: scale(0.99);
+  }
+  .review-who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .review-who img {
+    flex: none;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.5px var(--color-edge);
+  }
+  .review-who > span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .review-who strong {
+    overflow: hidden;
+    font-weight: 500;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .review-who small {
+    color: var(--color-ink-3);
+    font-size: var(--text-meta);
+    line-height: 14px;
+  }
+  .review-who svg {
+    flex: none;
+    align-self: flex-start;
+    color: var(--color-ink-3);
+    transition: color 150ms var(--ease);
+  }
+  .review-text {
+    color: var(--color-ink-2);
+    font-size: 13px;
+    line-height: 19px;
+    text-wrap: pretty;
+  }
+  @media (hover: hover) {
+    .review:hover .review-who svg {
+      color: var(--color-ink);
+    }
+  }
+  @media (max-width: 860px) {
+    .reviews-list {
+      columns: 2;
+    }
+  }
+  @media (max-width: 520px) {
+    .reviews-list {
+      columns: 1;
+    }
+    /* A phone shows the first eight; the rest are a tap away on the post. */
+    .reviews-list li:nth-child(n + 9) {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .review {
+      transition: none;
+    }
+  }
+</style>
