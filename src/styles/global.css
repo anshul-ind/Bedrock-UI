@@ -4,6 +4,7 @@
   color-scheme: light;
   /* How much taller the home page's blue scene is than its 700px, on windows wider than 1280px. */
   --scene-grow: calc(clamp(700px, 54.6875vw, 900px) - 700px);
+  --closing-grow: calc(clamp(520px, 40.625vw, 780px) - 520px);
   --color-ground: #ffffff;
   --color-surface: #f7f7f6;
   --color-well: #ededeb;

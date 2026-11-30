@@ -166,21 +166,21 @@ const { home = false } = Astro.props;
     position: relative;
     /* Full width of the window, however wide the page column is. */
     width: 100vw;
-    height: 830px;
+    height: calc(830px + var(--closing-grow));
     margin: 16px 0 0 calc(50% - 50vw);
     overflow: hidden;
     color: var(--color-on-accent);
   }
   .closing-fill {
     position: absolute;
-    inset: 500px 0 0;
+    inset: calc(500px + var(--closing-grow)) 0 0;
     background: var(--color-accent-deep);
   }
   .closing-pitch {
     position: absolute;
     left: 0;
     right: 0;
-    top: 340px;
+    top: calc(340px + var(--closing-grow));
     display: flex;
     flex-direction: column;
     align-items: center;

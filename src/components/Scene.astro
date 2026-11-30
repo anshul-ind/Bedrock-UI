@@ -78,7 +78,7 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
 
 {
   flipped && (
-    <svg class="scene scene--flipped" viewBox="0 0 1280 520" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+    <svg class="scene scene--flipped" viewBox="0 0 1280 520" preserveAspectRatio="none" fill="none" aria-hidden="true">
       {standalone && <SceneDefs />}
       <g transform="translate(1280 520) scale(-1 -1)">
         <rect class="tide tide--slow" width="1280" height="520" mask="url(#foamMask)" style="fill:color-mix(in srgb, var(--color-accent) 28%, var(--color-ground))" />
@@ -129,8 +129,13 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
   :global(:root[data-theme='dark']) .boat-hull {
     fill: #cfdcff;
   }
+  /* The closing scene grows with the window too (see --closing-grow), so its wave is
+     never cut off in a straight line along the top. */
   .scene--flipped {
-    height: 520px;
+    left: 50%;
+    width: max(100%, 1280px);
+    height: calc(520px + var(--closing-grow));
+    transform: translateX(-50%);
   }
   .scene--compact {
     height: 130px;
