@@ -26,6 +26,42 @@ const SOLID_LOW = 'M-200 -60H1480V68C1380 64 1150 64 1040 70C960 74 940 77 860 7
 const SOLID = 'M-200 -60H1480V140C1380 105 1150 90 1040 140C960 180 940 220 860 240C700 285 560 290 420 250C280 210 120 190 -200 230Z';
 // The boat follows the wave's edge, a little above the dissolve.
 const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940 452 960 412 1040 372C1150 322 1380 337 1480 372';
+// The boat's route as CSS keyframes: where it is, and which way it points, at evenly spaced
+// distances along the path. Moving it with transforms lets the browser's compositor do the
+// work; moving it inside the picture would redraw the whole dithered sea on every frame.
+const route = (() => {
+  const numbers = BOAT_PATH.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  const points: [number, number][] = [];
+  for (let i = 2; i < numbers.length; i += 6) {
+    const [x0, y0] = numbers.slice(i - 2, i);
+    const [x1, y1, x2, y2, x3, y3] = numbers.slice(i, i + 6);
+    for (let step = i === 2 ? 0 : 1; step <= 60; step++) {
+      const t = step / 60;
+      const u = 1 - t;
+      points.push([
+        u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
+        u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3,
+      ]);
+    }
+  }
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  const total = lengths[lengths.length - 1];
+  const stops = 48;
+  let run = '';
+  let turn = '';
+  for (let stop = 0; stop <= stops; stop++) {
+    const found = lengths.findIndex((length) => length >= (total * stop) / stops);
+    const at = found < 0 ? points.length - 1 : found;
+    const [x, y] = points[at];
+    const [ax, ay] = points[Math.max(0, at - 1)];
+    const [bx, by] = points[Math.min(points.length - 1, at + 1)];
+    const percent = ((stop / stops) * 100).toFixed(3);
+    run += `${percent}%{transform:translate(${((x / 1280) * 100).toFixed(3)}%,${((y / 700) * 100).toFixed(3)}%)}`;
+    turn += `${percent}%{transform:rotate(${((Math.atan2(by - ay, bx - ax) * 180) / Math.PI).toFixed(2)}deg)}`;
+  }
+  return `@keyframes scene-boat-run{${run}}@keyframes scene-boat-turn{${turn}}`;
+})();
 ---
 
 {
@@ -54,24 +90,22 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
         <path class="tide" filter="url(#seaSoft)" fill="url(#sea)" d={SOLID} />
         <rect y="-170" width="1280" height="470" fill="url(#dotGrid)" opacity=".05" />
       </g>
-      <g>
-        <animateMotion dur="32s" begin="-19s" repeatCount="indefinite" rotate="auto" path={BOAT_PATH} />
-        <g class="bob">
-          <g transform="translate(-24 -39) scale(3)" shape-rendering="crispEdges">
-            <g fill="#fff">
-              <rect x="8" y="2" width="1" height="1" /><rect x="8" y="3" width="2" height="1" /><rect x="8" y="4" width="3" height="1" /><rect x="8" y="5" width="4" height="1" /><rect x="8" y="6" width="5" height="1" /><rect x="8" y="7" width="5" height="1" /><rect x="8" y="8" width="6" height="1" />
-            </g>
-            <g fill="#cfdcff">
-              <rect x="6" y="4" width="1" height="1" /><rect x="5" y="5" width="2" height="1" /><rect x="4" y="6" width="3" height="1" /><rect x="3" y="7" width="4" height="1" /><rect x="2" y="8" width="5" height="1" />
-            </g>
-            <g class="boat-hull">
-              <rect x="8" y="0" width="2" height="1" /><rect x="7" y="0" width="1" height="10" />
-              <rect x="1" y="10" width="14" height="1" /><rect x="2" y="11" width="12" height="1" /><rect x="3" y="12" width="10" height="1" />
-            </g>
-          </g>
-        </g>
-      </g>
     </svg>
+    <div class="boat-run">
+      <svg class="boat" viewBox="0 0 16 13" width="48" height="39" shape-rendering="crispEdges">
+        <g fill="#fff">
+          <rect x="8" y="2" width="1" height="1" /><rect x="8" y="3" width="2" height="1" /><rect x="8" y="4" width="3" height="1" /><rect x="8" y="5" width="4" height="1" /><rect x="8" y="6" width="5" height="1" /><rect x="8" y="7" width="5" height="1" /><rect x="8" y="8" width="6" height="1" />
+        </g>
+        <g fill="#cfdcff">
+          <rect x="6" y="4" width="1" height="1" /><rect x="5" y="5" width="2" height="1" /><rect x="4" y="6" width="3" height="1" /><rect x="3" y="7" width="4" height="1" /><rect x="2" y="8" width="5" height="1" />
+        </g>
+        <g class="boat-hull">
+          <rect x="8" y="0" width="2" height="1" /><rect x="7" y="0" width="1" height="10" />
+          <rect x="1" y="10" width="14" height="1" /><rect x="2" y="11" width="12" height="1" /><rect x="3" y="12" width="10" height="1" />
+        </g>
+      </svg>
+    </div>
+    <style is:inline set:html={route} />
     </div>
   )
 }
@@ -131,6 +165,30 @@ const BOAT_PATH = 'M-200 462C120 422 280 442 420 482C560 522 700 517 860 472C940
   }
   /* The closing scene grows with the window too (see --closing-grow), so its wave is
      never cut off in a straight line along the top. */
+  /* The boat's carrier is the size of the picture, so moving it by a percentage of itself
+     moves the boat by that share of the picture. */
+  .boat-run {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: max(100%, 1280px);
+    height: 100%;
+    margin-left: calc(max(100%, 1280px) / -2);
+    animation: scene-boat-run 32s linear -19s infinite;
+  }
+  .boat {
+    position: absolute;
+    top: -39px;
+    left: -24px;
+    transform-origin: 24px 39px;
+    animation: scene-boat-turn 32s linear -19s infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .boat-run,
+    .boat {
+      animation-play-state: paused;
+    }
+  }
   .scene--flipped {
     left: 50%;
     width: max(100%, 1280px);

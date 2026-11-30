@@ -10,7 +10,7 @@ const { design } = Astro.props;
 ---
 
 <article class="tile" data-group={design.group} data-name={design.name.toLowerCase()}>
-  <Stage design={design} />
+  <Stage design={design} lazy />
   <div class="tile-meta">
     <a href={`/designs/${design.slug}/`}>{design.name}</a>
     <span>

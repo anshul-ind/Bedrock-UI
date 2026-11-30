@@ -375,6 +375,14 @@ input {
   --dh-raised: #272727;
   --dh-edge: #3a3a3a;
 }
+/* A preview that is off the screen is asleep: its animations hold still until it is
+   scrolled back into view (see the layout's script). */
+.stage[data-asleep],
+.stage[data-asleep] *,
+.stage[data-asleep] *::before,
+.stage[data-asleep] *::after {
+  animation-play-state: paused !important;
+}
 /* Blocks: a full-width section, drawn at page width and scaled to fit. */
 .stage--block {
   display: block;

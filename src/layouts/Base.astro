@@ -11,13 +11,15 @@ const privateParts = import.meta.glob('../private/*.astro', { eager: true }) as 
 const Offer = privateParts['../private/Offer.astro']?.default;
 import Consent from '../components/Consent.astro';
 import { site } from '../data/site';
-import { allDesignCss, allDesignJs } from '../data/designs';
+import { allDesignCss, allDesignJs, codeFor } from '../data/designs';
 
 interface Props {
   title?: string;
   description?: string;
   /** Load the free designs' own CSS and behaviour, for pages that preview them. */
   withDesigns?: boolean;
+  /** With withDesigns: the only designs this page previews, by slug. Leave out for all of them. */
+  only?: string[];
   /** Leave out the site's bottom toolbar and edge blur, for pages that are an app of their own. */
   bare?: boolean;
 }
@@ -25,8 +27,27 @@ const {
   title,
   description = 'Beautifully crafted interfaces. Ready for your next project. Available in React, HTML and Figma.',
   withDesigns = false,
+  only,
   bare = false,
 } = Astro.props;
+// A page that previews a few designs carries only their code; the rest carry every design's.
+const designCode = only ? codeFor(only) : { css: allDesignCss, js: allDesignJs };
+// Previews that are off the screen are put to sleep: their animations pause until they
+// are scrolled back into view. A page of sixty live previews is otherwise never at rest.
+const sleepScript = `(function () {
+  if (!('IntersectionObserver' in window)) return;
+  function set(stage, asleep) {
+    stage.toggleAttribute('data-asleep', asleep);
+    stage.querySelectorAll('svg').forEach(function (svg) {
+      if (!svg.pauseAnimations || !svg.querySelector('animate, animateMotion, animateTransform')) return;
+      if (asleep) svg.pauseAnimations(); else svg.unpauseAnimations();
+    });
+  }
+  var watcher = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { set(entry.target, !entry.isIntersecting); });
+  }, { rootMargin: '160px 0px' });
+  document.querySelectorAll('.stage').forEach(function (stage) { watcher.observe(stage); });
+})();`;
 // Blocks are drawn at a real page width (data-fit) and scaled to fit their stage.
 const fitScript = `(function () {
   function fit(stage) {
@@ -132,7 +153,7 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
       @view-transition { navigation: auto; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
     </style>
-    {withDesigns && <style is:inline set:html={allDesignCss} />}
+    {withDesigns && <style is:inline set:html={designCode.css} />}
   </head>
   <body>
     <slot />
@@ -153,8 +174,9 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
       )
     }
     <script is:inline set:html={countScript} />
-    {withDesigns && <script is:inline set:html={allDesignJs} />}
+    {withDesigns && <script is:inline set:html={designCode.js} />}
     {withDesigns && <script is:inline set:html={fitScript} />}
+    {withDesigns && <script is:inline set:html={sleepScript} />}
     <script>
       // Smooth wheel scrolling (Lenis). Skipped for anyone who has asked their
       // device for less motion. Touch scrolling is left to the device.

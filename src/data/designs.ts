@@ -6644,6 +6644,27 @@ export const getDesign = (slug: string) => designs.find((design) => design.slug 
 /** All design CSS in one string, for pages that preview several designs. */
 export const allDesignCss = designs.map((design) => design.css).join('\n');
 
+/** The CSS and behaviour of just the designs named, and of the designs they are built with.
+ *  For pages that preview only a few, so they do not carry every design's code. */
+export function codeFor(slugs: string[]) {
+  const wanted = new Set<string>();
+  const add = (slug: string) => {
+    const design = getDesign(slug);
+    if (!design || wanted.has(slug)) return;
+    wanted.add(slug);
+    design.uses?.forEach(add);
+  };
+  slugs.forEach(add);
+  const chosen = designs.filter((design) => wanted.has(design.slug));
+  return {
+    css: chosen.map((design) => design.css).join('\n'),
+    js: chosen
+      .filter((design) => design.js)
+      .map((design) => design.js)
+      .join('\n'),
+  };
+}
+
 /** All design behaviour in one string. Each snippet is safe to run when its design is absent. */
 export const allDesignJs = designs
   .filter((design) => design.js)

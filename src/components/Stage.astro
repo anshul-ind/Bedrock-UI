@@ -11,16 +11,19 @@ interface Props {
   id?: string;
   /** For blocks: let the stage grow to the block's full height instead of cropping it. */
   full?: boolean;
+  /** In a grid of many: let the browser put off the design's pictures until they are near. */
+  lazy?: boolean;
 }
-const { design, id, full = false } = Astro.props;
+const { design, id, full = false, lazy = false } = Astro.props;
+const html = lazy ? design.html.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"') : design.html;
 ---
 
 {
   design.kind === 'block' ? (
     <div class="stage stage--block" id={id} data-theme="auto" data-fit={design.fit ?? 1200} data-fit-height={full ? '' : undefined}>
-      <div class="stage-fit" set:html={design.html} />
+      <div class="stage-fit" set:html={html} />
     </div>
   ) : (
-    <div class="stage" id={id} data-theme="auto" set:html={design.html} />
+    <div class="stage" id={id} data-theme="auto" set:html={html} />
   )
 }
