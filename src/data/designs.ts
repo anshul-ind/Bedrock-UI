@@ -1432,7 +1432,8 @@ export function SavingButton({ children = "Saving…" }) {
   <span class="dh-matrix" data-kind="spark" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
 </div>`,
     css: `/* Twenty-five dots. Each one knows its column (--x), its row (--y) and its place along
-   a spiral (--s); a pattern is nothing more than a rule for when each dot lights up. */
+   a spiral (--s); a pattern is nothing more than a rule for when each dot lights up.
+   Only opacity and size change, which a browser can animate without redrawing anything. */
 .dh-matrix {
   --dh-matrix-colour: var(--dh-accent, #2563ff);
   --dh-matrix-time: 1.6s;
@@ -1457,12 +1458,10 @@ export function SavingButton({ children = "Saving…" }) {
   100% {
     opacity: 0.16;
     transform: scale(0.72);
-    box-shadow: none;
   }
   22% {
     opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 0.4em color-mix(in srgb, var(--dh-matrix-colour) 60%, transparent);
+    transform: scale(1.08);
   }
 }
 /* Think: rings spreading out from the middle. */
@@ -2164,13 +2163,17 @@ export function BoatLoader({ label = "Loading" }) {
 .dh-sail-hull {
   animation-name: dh-sail-hull;
 }
+/* The mast grows from the deck, and each sail opens out from the mast. */
 .dh-sail-mast {
+  transform-origin: 50% calc(var(--u) * 10);
   animation-name: dh-sail-mast;
 }
 .dh-sail-jib {
+  transform-origin: calc(var(--u) * 7) 50%;
   animation-name: dh-sail-jib;
 }
 .dh-sail-main {
+  transform-origin: calc(var(--u) * 8) 50%;
   animation-name: dh-sail-main;
 }
 @keyframes dh-sail-hull {
@@ -2187,31 +2190,31 @@ export function BoatLoader({ label = "Loading" }) {
 @keyframes dh-sail-mast {
   0%,
   12% {
-    clip-path: inset(100% 0 0 0);
+    transform: scaleY(0);
   }
   30%,
   100% {
-    clip-path: inset(0);
+    transform: none;
   }
 }
 @keyframes dh-sail-jib {
   0%,
   28% {
-    clip-path: inset(0 0 0 50%);
+    transform: scaleX(0);
   }
   46%,
   100% {
-    clip-path: inset(0);
+    transform: none;
   }
 }
 @keyframes dh-sail-main {
   0%,
   40% {
-    clip-path: inset(0 50% 0 0);
+    transform: scaleX(0);
   }
   60%,
   100% {
-    clip-path: inset(0);
+    transform: none;
   }
 }
 @keyframes dh-sail-leave {
