@@ -1418,6 +1418,125 @@ export function SavingButton({ children = "Saving…" }) {
 }`,
   },
   {
+    slug: 'dot-matrix',
+    name: 'Dot matrix loader',
+    group: 'Status',
+    description: 'A five by five grid of dots that lights up in patterns while an AI thinks: rings, a spiral, a scan, a wave, writing and sparks. CSS only.',
+    hasAccent: true,
+    html: `<div class="dh-matrix-set">
+  <span class="dh-matrix" data-kind="think" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
+  <span class="dh-matrix" data-kind="spiral" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
+  <span class="dh-matrix" data-kind="scan" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
+  <span class="dh-matrix" data-kind="wave" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
+  <span class="dh-matrix" data-kind="write" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
+  <span class="dh-matrix" data-kind="spark" role="status" aria-label="Loading"><i style="--x:0;--y:0;--s:0"></i><i style="--x:1;--y:0;--s:1"></i><i style="--x:2;--y:0;--s:2"></i><i style="--x:3;--y:0;--s:3"></i><i style="--x:4;--y:0;--s:4"></i><i style="--x:0;--y:1;--s:15"></i><i style="--x:1;--y:1;--s:16"></i><i style="--x:2;--y:1;--s:17"></i><i style="--x:3;--y:1;--s:18"></i><i style="--x:4;--y:1;--s:5"></i><i style="--x:0;--y:2;--s:14"></i><i style="--x:1;--y:2;--s:23"></i><i style="--x:2;--y:2;--s:24"></i><i style="--x:3;--y:2;--s:19"></i><i style="--x:4;--y:2;--s:6"></i><i style="--x:0;--y:3;--s:13"></i><i style="--x:1;--y:3;--s:22"></i><i style="--x:2;--y:3;--s:21"></i><i style="--x:3;--y:3;--s:20"></i><i style="--x:4;--y:3;--s:7"></i><i style="--x:0;--y:4;--s:12"></i><i style="--x:1;--y:4;--s:11"></i><i style="--x:2;--y:4;--s:10"></i><i style="--x:3;--y:4;--s:9"></i><i style="--x:4;--y:4;--s:8"></i></span>
+</div>`,
+    css: `/* Twenty-five dots. Each one knows its column (--x), its row (--y) and its place along
+   a spiral (--s); a pattern is nothing more than a rule for when each dot lights up. */
+.dh-matrix {
+  --dh-matrix-colour: var(--dh-accent, #2563ff);
+  --dh-matrix-time: 1.6s;
+  display: inline-grid;
+  grid-template-columns: repeat(5, 0.3em);
+  gap: 0.2em;
+}
+.dh-matrix i {
+  width: 0.3em;
+  height: 0.3em;
+  border-radius: 50%;
+  background: var(--dh-matrix-colour);
+  opacity: 0.16;
+  transform: scale(0.72);
+  animation: dh-matrix-on var(--dh-matrix-time) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  /* Counted back from the start, so the pattern is already running when it appears. */
+  animation-delay: calc(var(--dh-matrix-wait, 0s) - var(--dh-matrix-time) * 2);
+}
+@keyframes dh-matrix-on {
+  0%,
+  55%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.72);
+    box-shadow: none;
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0.4em color-mix(in srgb, var(--dh-matrix-colour) 60%, transparent);
+  }
+}
+/* Think: rings spreading out from the middle. */
+.dh-matrix[data-kind="think"] i {
+  --dh-matrix-wait: calc(hypot(var(--x) - 2, var(--y) - 2) * 0.16s);
+}
+/* Spiral: one light winding its way in, with a tail. */
+.dh-matrix[data-kind="spiral"] i {
+  --dh-matrix-wait: calc(var(--s) * 0.064s);
+}
+/* Scan: a column of light passing left to right. */
+.dh-matrix[data-kind="scan"] i {
+  --dh-matrix-wait: calc(var(--x) * 0.13s);
+}
+/* Wave: a diagonal sweep from one corner to the other. */
+.dh-matrix[data-kind="wave"] i {
+  --dh-matrix-wait: calc((var(--x) + var(--y)) * 0.1s);
+}
+/* Write: dot after dot, row after row, like text arriving. */
+.dh-matrix[data-kind="write"] i {
+  --dh-matrix-wait: calc((var(--y) * 5 + var(--x)) * 0.064s);
+}
+/* Spark: dots twinkling in no obvious order. */
+.dh-matrix[data-kind="spark"] {
+  --dh-matrix-time: 1.3s;
+}
+.dh-matrix[data-kind="spark"] i {
+  --dh-matrix-wait: calc(mod(var(--x) * 7 + var(--y) * 13 + var(--s) * 3, 11) * 0.118s);
+}
+/* With motion turned down, the whole grid only breathes. */
+@media (prefers-reduced-motion: reduce) {
+  .dh-matrix i {
+    opacity: 0.5;
+    transform: none;
+    animation: none;
+  }
+  .dh-matrix {
+    animation: dh-matrix-breathe 2s ease-in-out infinite alternate;
+  }
+}
+@keyframes dh-matrix-breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* The preview's layout. */
+.dh-matrix-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6em 1.8em;
+  max-width: 11.5em;
+  font-size: 1.4em;
+}`,
+    react: `import "./dot-matrix.css";
+
+/* Where a spiral from the top left corner reaches each dot of a 5 by 5 grid. */
+const spiral = [0, 1, 2, 3, 4, 15, 16, 17, 18, 5, 14, 23, 24, 19, 6, 13, 22, 21, 20, 7, 12, 11, 10, 9, 8];
+
+/* kind is "think", "spiral", "scan", "wave", "write" or "spark". Its size follows the
+   font size around it, and its colour can be set with the --dh-matrix-colour variable. */
+export function DotMatrix({ kind = "think", label = "Loading" }) {
+  return (
+    <span className="dh-matrix" data-kind={kind} role="status" aria-label={label}>
+      {spiral.map((place, i) => (
+        <i key={i} style={{ "--x": i % 5, "--y": Math.floor(i / 5), "--s": place }} />
+      ))}
+    </span>
+  );
+}`,
+  },
+  {
     slug: 'boat-loader',
     name: 'Boat loader',
     group: 'Status',
