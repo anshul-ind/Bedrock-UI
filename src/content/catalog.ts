@@ -3,6 +3,7 @@ import { components } from './components.manifest';
 import { glowcapPrompt } from './story';
 import { pricing } from './pricing';
 
+export type CatalogTier = 'free' | 'pro';
 export type CatalogKind = 'component' | 'background' | 'email';
 export type CatalogItem = {
   id: string;
@@ -12,14 +13,41 @@ export type CatalogItem = {
   category: string;
   kind: CatalogKind;
   source: 'template' | 'sutrix';
-  tier: 'free' | 'premium';
+  tier: CatalogTier;
   madeFor: string[];
+  tags: string[];
   license: string;
   poster?: string;
   video?: string;
   design?: Design;
   keywords: string[];
 };
+
+/** Editable in one place: slugs marked Pro. Everything else defaults to 'free'. */
+export const proSlugs = new Set<string>([
+  'notch-toolbar',
+  'after-dark',
+  'dock',
+  'ember-tide',
+  'glass-tabs',
+  'cedro',
+  'midwater',
+  'logo-sheet',
+  'card-ring',
+  'hero-grid',
+  'footer-glow',
+  'dither-wave',
+  'glowcap',
+  'taffy',
+  'tear-ticket',
+  'volta',
+  'swish',
+  'selvedge',
+]);
+
+export function tierForSlug(slug: string, explicitPro?: boolean): CatalogTier {
+  return explicitPro || proSlugs.has(slug) ? 'pro' : 'free';
+}
 
 export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Cards & Tickets', 'Emails', 'Backgrounds'];
 
@@ -58,6 +86,8 @@ function hrefFor(item: Pick<CatalogItem, 'kind' | 'slug'>) {
 
 const templateItems: CatalogItem[] = designs.map((design) => {
   const kind = kindFor(design.group);
+  const madeFor = design.group === 'Emails' ? ['React', 'HTML'] : ['React', 'HTML', 'Figma'];
+  const tier = tierForSlug(design.slug, design.pro);
   return {
     id: `template:${design.slug}`,
     slug: design.slug,
@@ -66,17 +96,20 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     category: design.group,
     kind,
     source: 'template',
-    tier: design.pro ? 'premium' : 'free',
-    madeFor: design.group === 'Emails' ? ['React', 'HTML'] : ['React', 'HTML', 'Figma'],
-    license: 'Personal and client work',
+    tier,
+    madeFor,
+    tags: [design.group, kind, ...madeFor, 'CSS'].map((t) => t.toUpperCase()),
+    license: 'Personal & client use',
     design,
-    keywords: [design.name, design.group, design.slug].map((word) => word.toLowerCase()),
+    keywords: [design.name, design.group, design.slug, tier].map((word) => word.toLowerCase()),
   };
 });
 
 const sutrixItems: CatalogItem[] = components.map((item) => {
   const slug = taken.has(item.slug) ? `sutrix-${item.slug}` : item.slug;
   const category = sutrixCategory[item.slug] ?? 'Blocks';
+  const tier = tierForSlug(slug);
+  const madeFor = ['React', 'HTML'];
   return {
     id: `sutrix:${slug}`,
     slug,
@@ -85,12 +118,13 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
     category,
     kind: 'component',
     source: 'sutrix',
-    tier: 'free', // CONFIRM
-    madeFor: ['React', 'HTML'],
-    license: 'Personal and client work',
+    tier,
+    madeFor,
+    tags: [category, item.category, ...madeFor, 'DARK'].map((t) => t.toUpperCase()),
+    license: 'Personal & client use',
     poster: item.poster,
     video: item.video,
-    keywords: [item.title, category, item.slug].map((word) => word.toLowerCase()),
+    keywords: [item.title, category, item.slug, tier].map((word) => word.toLowerCase()),
   };
 });
 

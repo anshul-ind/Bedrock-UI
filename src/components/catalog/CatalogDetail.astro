@@ -3,6 +3,7 @@ import Stage from '../Stage.astro';
 import { itemHref, planLine, type CatalogItem } from '../../content/catalog';
 import { filesFor } from '../../data/handoff';
 import { site } from '../../content/site';
+import { getEntitlement } from '../../lib/entitlement';
 
 interface Props {
   item: CatalogItem;
@@ -12,16 +13,22 @@ const { item, list } = Astro.props;
 const index = list.findIndex((entry) => entry.slug === item.slug);
 const previous = list[(index - 1 + list.length) % list.length];
 const next = list[(index + 1) % list.length];
-const files = item.design && !item.design.pro ? filesFor(item.design) : { react: [], html: [] };
+const isProItem = item.tier === 'pro';
+const pro = getEntitlement();
+const canViewCode = !isProItem || pro;
+const rawFiles = item.design ? filesFor({ ...item.design, pro: false }) : { react: [], html: [] };
+const metaOf = (group: typeof rawFiles.react) => group.map((f) => ({ name: f.name, lines: f.code.split('\n').length }));
+const reactMeta = metaOf(rawFiles.react);
+const htmlMeta = metaOf(rawFiles.html);
+const visibleFiles = canViewCode ? rawFiles : { react: [], html: [] };
 const tabs = [
-  files.react.length ? { id: 'react', label: 'React', files: files.react } : null,
-  files.html.length ? { id: 'html', label: 'HTML', files: files.html } : null,
-  item.design && !item.design.pro && item.kind !== 'email' ? { id: 'figma', label: 'Figma', files: [] } : null,
+  reactMeta.length ? { id: 'react', label: 'React', files: visibleFiles.react, meta: reactMeta } : null,
+  htmlMeta.length ? { id: 'html', label: 'HTML', files: visibleFiles.html, meta: htmlMeta } : null,
+  item.design && item.kind !== 'email' ? { id: 'figma', label: 'Figma', files: [], meta: [] } : null,
 ].filter((tab) => tab !== null);
-const pro = import.meta.env.PUBLIC_PRO_STUB === '1';
 const home = item.kind === 'background' ? '/backgrounds' : '/components';
 const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
-const codeText = files.react.map((file) => file.code).join('\n\n');
+const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join('\n\n') : '';
 ---
 
 <main class="detail">
@@ -32,19 +39,6 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
         {item.kind === 'background' ? ' / ' : ` / ${item.category} / `}
         <span>{item.name}</span>
       </p>
-      <header class="title">
-        <div>
-          <h1>{item.name}</h1>
-          <p>{item.description}</p>
-        </div>
-        <div class="actions">
-          <button type="button" id="copy-prompt" data-label="Copy prompt" title="Copies the rebuild prompt for an AI coding agent">
-            Copy prompt {pro ? null : <em class="badge">Pro</em>}
-          </button>
-          {codeText && <button type="button" class="primary" data-copy={codeText} data-label="Copy code">Copy code</button>}
-        </div>
-      </header>
-
       <div class="stage-card" id="preview">
         <div class="stage-bar">
           <button type="button" id="full">Full screen</button>
@@ -63,6 +57,68 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
           </div>
         )}
       </div>
+
+      <section class="intro-block">
+        <div class="chips">
+          <span class="chip">{item.category}</span>
+          <span class="chip">{item.license}</span>
+          {isProItem && <span class="chip chip-pro">Pro</span>}
+        </div>
+        <header class="title">
+          <div>
+            <h1>{item.name}</h1>
+            <p>{item.description}</p>
+          </div>
+        </header>
+        <div class="actions">
+          {isProItem && !pro ? (
+            <a class="primary unlock-btn" href="/pricing">Unlock with Pro →</a>
+          ) : (
+            <>
+              {codeText && <button type="button" class="primary" data-copy={codeText} data-label="Copy code">Copy code</button>}
+              <button type="button" id="copy-prompt" data-label="Copy prompt" title="Copies the rebuild prompt for an AI coding agent">
+                Copy prompt {pro ? null : <em class="badge">Pro</em>}
+              </button>
+            </>
+          )}
+          <button type="button" class="circle-btn" id="fav-btn" aria-pressed="false" aria-label="Save to favorites" title="Favorite">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" />
+            </svg>
+          </button>
+          <button type="button" class="circle-btn" id="link-btn" aria-label="Copy page link" title="Copy link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </button>
+        </div>
+        <p class="helper">{isProItem ? 'Included with Monthly, Yearly, and Lifetime plans.' : 'Free for personal and client use.'}</p>
+        <ul class="tags" aria-label="Tags">
+          {item.tags.map((tag) => <li>{tag}</li>)}
+        </ul>
+      </section>
+
+      <section class="workflow" aria-label="From prompt to live site">
+        <p class="eyebrow">FROM PROMPT TO LIVE SITE</p>
+        <div class="steps-grid">
+          <article>
+            <span>01</span>
+            <h3>Copy the prompt</h3>
+            <p>Grab the full text — it carries the layout, motion, and stack notes your AI needs.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Paste into your AI</h3>
+            <p>Drop it into Claude, Cursor, or v0. No cleanup, no prompt-engineering required.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Launch it live</h3>
+            <p>Tweak the copy, wire your data, and ship a site that actually moves — the same day.</p>
+          </article>
+        </div>
+      </section>
 
       {item.design && (
         <section class="panel">
@@ -101,13 +157,21 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
           </header>
           <div data-panel="prompt">
             <ul class="meta">
-              {files.react.map((file) => <li>{file.name} · {file.code.split('\n').length} lines</li>)}
+              {reactMeta.map((file) => <li>{file.name} · {file.lines} lines</li>)}
             </ul>
             {pro ? <p class="note">You have Pro. Copy prompt loads the full text from the server.</p> : <p class="locked">The prompt stays on the server. <a href="/pricing">Unlock with Pro</a></p>}
           </div>
           {tabs.map((tab) => (
             <div data-panel={tab.id} hidden>
-              {tab.files.length === 0 && <p class="note">Open the Figma file from the library when it is linked. This page does not embed it.</p>}
+              {tab.id === 'figma' && <p class="note">Open the Figma file from the library when it is linked. This page does not embed it.</p>}
+              {tab.id !== 'figma' && !canViewCode && (
+                <>
+                  <ul class="meta">
+                    {tab.meta.map((file) => <li>{file.name} · {file.lines} lines</li>)}
+                  </ul>
+                  <p class="locked">Pro source code stays on the server. <a href="/pricing">Unlock with Pro</a></p>
+                </>
+              )}
               {tab.files.map((file) => (
                 <details>
                   <summary>{file.name} · {file.code.split('\n').length} lines</summary>
@@ -125,7 +189,7 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
         <dl>
           <div><dt>Group</dt><dd>{item.category}</dd></div>
           <div><dt>Made for</dt><dd>{item.madeFor.join(', ')}</dd></div>
-          <div><dt>Price</dt><dd>{item.tier === 'premium' ? 'Premium' : 'Free'}</dd></div>
+          <div><dt>Price</dt><dd>{isProItem ? 'Pro' : 'Free'}</dd></div>
           <div><dt>Licence</dt><dd><a href="/terms">Terms</a></dd></div>
         </dl>
       </section>
@@ -220,6 +284,24 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
   document.querySelector('#copy-key')?.addEventListener('click', () => {
     document.querySelector('[data-label="Copy code"]')?.click();
   });
+  const favBtn = document.querySelector('#fav-btn');
+  try {
+    const favs = new Set(JSON.parse(localStorage.getItem('sutrix-favs') || '[]'));
+    if (favBtn && favs.has(slug)) favBtn.setAttribute('aria-pressed', 'true');
+    favBtn?.addEventListener('click', () => {
+      const active = favs.has(slug);
+      if (active) favs.delete(slug); else favs.add(slug);
+      favBtn.setAttribute('aria-pressed', String(!active));
+      localStorage.setItem('sutrix-favs', JSON.stringify([...favs]));
+    });
+  } catch {}
+  document.querySelector('#link-btn')?.addEventListener('click', (event) => {
+    const btn = event.currentTarget;
+    navigator.clipboard.writeText(location.href).then(() => {
+      btn.classList.add('ok');
+      setTimeout(() => btn.classList.remove('ok'), 1200);
+    }).catch(() => {});
+  });
   document.querySelector('#copy-prompt')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const response = await fetch(`/api/prompt/${slug}`);
@@ -274,12 +356,36 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
   .title { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-top: 16px; }
   h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
   .title p { max-width: 62ch; margin: 6px 0 0; color: var(--mute); }
-  .actions { display: flex; gap: 8px; }
-  button, .upsell a, .become {
-    padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px;
-    background: transparent; color: var(--ink); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer;
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+  button, .upsell a, .become, .unlock-btn {
+    padding: 9px 16px; border: 1px solid var(--line-strong); border-radius: 999px;
+    background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer;
   }
-  .primary { background: #fff; color: #07080b; border-color: #fff; }
+  .primary { background: #fff; color: #07080b; border-color: #fff; font-weight: 600; }
+  .circle-btn {
+    display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  }
+  .circle-btn[aria-pressed='true'] { color: #f5c542; border-color: rgba(245, 197, 66, 0.5); }
+  .intro-block { margin-top: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--mute); font-size: 12px;
+  }
+  .chip-pro { border-color: rgba(245, 197, 66, 0.35); color: #f5c542; }
+  .helper { margin: 12px 0 0; color: var(--dim); font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .tags li {
+    padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--mute); font: 500 11px/1 ui-monospace, monospace; letter-spacing: 0.04em;
+  }
+  .workflow { margin-top: 28px; }
+  .workflow .eyebrow { margin: 0 0 12px; color: var(--dim); font: 500 11px/1 ui-monospace, monospace; letter-spacing: 0.14em; }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .steps-grid article { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #0f0f0f; }
+  .steps-grid span { color: var(--dim); font: 500 12px/1 ui-monospace, monospace; }
+  .steps-grid h3 { margin: 10px 0 6px; font-size: 15px; font-weight: 600; }
+  .steps-grid p { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.5; }
   button.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-ring); }
   .stage-card, .panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 22px; background: #0f0f0f; }
   .stage-bar, .code header, .row, .sponsor-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; }
@@ -330,7 +436,7 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
   .dock kbd { min-width: 18px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: #161616; color: var(--mute); font: 11px ui-monospace, monospace; text-align: center; }
   @media (max-width: 767px) { .dock { display: none; } #live { height: 360px; } }
   @media (max-width: 900px) {
-    .layout, .title { grid-template-columns: 1fr; display: grid; }
+    .layout, .title, .steps-grid { grid-template-columns: 1fr; display: grid; }
     aside { position: static; }
   }
 </style>
