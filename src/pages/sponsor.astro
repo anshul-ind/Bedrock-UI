@@ -1,0 +1,177 @@
+---
+import Site from '../layouts/Site.astro';
+import SponsorForm from '../components/site/SponsorForm';
+import { site } from '../config/site';
+
+const open = site.sponsors.spotsTotal - site.sponsors.spotsTaken;
+---
+
+<Site title={`Sponsor · ${site.brand}`} description="Book one of three spots beside the menu.">
+  <main class="sponsor">
+    <header class="hero" id="top">
+      <p class="pill"><i></i> {open} of {site.sponsors.spotsTotal} spots available</p>
+      <h1>{site.sponsor.titleLead} <span>{site.sponsor.titleRest}</span></h1>
+      <p>{site.sponsor.body}</p>
+      <p class="price">${site.sponsors.pricePerSpotUSD} <small>per spot / month</small></p>
+      <a class="go" href="#book">Become a sponsor</a>
+      <p class="mail">or write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+    </header>
+
+    <section class="mock" aria-hidden="true">
+      <div class="bar">
+        <b></b>
+        <span></span><span></span><span></span>
+        <em></em>
+        <i class="hot">You</i><i></i><i></i>
+        <s>+</s>
+        <u></u>
+      </div>
+      <div class="cards"><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="benefits">
+      {site.sponsor.benefits.map((item) => (
+        <article>
+          <h2>{item.title}</h2>
+          <p>{item.body}</p>
+        </article>
+      ))}
+    </section>
+
+    <section id="book">
+      <h2>Book a spot</h2>
+      <SponsorForm client:load price={site.sponsors.pricePerSpotUSD} email={site.contactEmail} />
+    </section>
+
+    <section class="faq">
+      <h2>Sponsor questions</h2>
+      {site.sponsor.questions.map((item) => (
+        <details>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </section>
+    <p class="ask"><a href={`mailto:${site.contactEmail}`}>Ask about dates</a></p>
+  </main>
+</Site>
+
+<style>
+  .sponsor {
+    width: min(880px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 120px 0 48px;
+  }
+  .hero { text-align: center; }
+  .pill {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    color: var(--mute);
+    font-size: 13px;
+  }
+  .pill i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--neon);
+  }
+  h1 {
+    margin: 12px 0;
+    font-size: clamp(40px, 6vw, 64px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  h1 span { color: var(--mute); }
+  .price {
+    font-size: 56px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+  }
+  .price small, .mail, .hero > p {
+    color: var(--mute);
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .go, .ask a {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: #fff;
+    color: #141414;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .mock {
+    margin: 48px 0;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+  }
+  .bar, .cards {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .bar { min-height: 72px; padding: 0 8px; }
+  .bar b, .bar span, .bar em, .bar u {
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .bar b { width: 18px; border-radius: 6px; }
+  .bar span { width: 48px; }
+  .bar em { width: 80px; margin-left: auto; }
+  .bar i, .bar s {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    background: #151515;
+    color: var(--dim);
+    font-size: 11px;
+  }
+  .hot { outline: 2px solid #e2b340; }
+  .bar s { border: 1px dashed rgba(255, 255, 255, 0.3); }
+  .bar u { width: 64px; background: #fff; }
+  .cards { margin-top: 18px; }
+  .cards span {
+    flex: 1;
+    min-height: 180px;
+    aspect-ratio: 4 / 3;
+    padding: 22px;
+    border-radius: 16px;
+    background: #111;
+  }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 767px) {
+    .cards { grid-template-columns: 1fr; }
+    .cards span { min-height: 140px; aspect-ratio: auto; }
+  }
+  .benefits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .benefits article, details {
+    padding: 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: rgba(15, 15, 15, 0.95);
+  }
+  h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+  article p, details p { margin: 0; color: var(--mute); font-size: 16px; }
+  .faq { display: grid; gap: 12px; margin-top: 48px; }
+  .faq h2 { text-align: center; font-size: 32px; }
+  summary { font-weight: 600; cursor: pointer; }
+  .ask { text-align: center; }
+  @media (max-width: 700px) {
+    .benefits { grid-template-columns: 1fr; }
+  }
+</style>
