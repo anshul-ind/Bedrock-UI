@@ -1,0 +1,106 @@
+# design.md: Design System (source of truth)
+
+Keep this file in the repo root. Every section built by Cursor must read this first. If a value here conflicts with anything else, **this file wins**. Hero values come from `shader.md`.
+
+## 1. Page structure and theme
+
+The page is **dark**, including the gallery. Feathers use the page background, not white.
+
+| Order | Section | Theme | Height model |
+|---|---|---|---|
+| 1 | Hero (nav, headline, demo video) | dark, dotted shader | normal flow |
+| 2 | Story timeline ("Three moves") | dark | pinned, about 340vh |
+| 3 | Gallery | dark cards on the page background | `--gallery-h: clamp(420px, 50vh, 560px)`, 360px below 768px |
+| 4 | FAQ, CTA, and the full footer | dark | normal flow |
+
+The nav is plain at scroll 0 and a glass pill after 24px. `--nav-offset` is 88px. Links stay left (`NAV_LINKS_ALIGN`). Catalog cards use a 16/10 preview frame that scales the live markup to fit. Detail stages scale up to 2.5. The dock uses key chips and clears the page. Copy prompt is premium and the prompt text is not in the client.
+
+The gallery wall is `rotateX(58deg) rotateZ(-30deg)`. Each row is duplicated and drifts on `translate3d` for 70–110s. Hover slows the drift. Reduced motion holds the wall still. Catalog pages (`/components`, `/backgrounds`) use the same dark tokens: stage `#0f0f0f`, code `#0d0d0d`, a white active pill, and a glass dock. Premium is a badge that links to `/pricing`.
+
+## 2. Tokens
+
+```css
+:root{
+  /* dark surfaces */
+  --bg:#07080b;           /* page */
+  --surface:#0f0f0f;      /* cards (use at 95% opacity) */
+  --ink:#f4f5f7;         /* fg */
+  --mute:#9aa0ab;        /* muted text */
+  --dim:#6b7078;         /* dimmest text, labels */
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.14);
+  /* accents */
+  --neon:#7dffb2;        /* "signal" accent */
+  --blue:#3b6dff;
+  --ok-bg:#16261c; --ok-fg:#7be3a4; --ok-ring:rgba(60,207,122,.4); /* "Copied" state */
+  /* white section (gallery only) */
+  --paper:#ffffff;
+  --paper-ink:#0b0b0e;
+  --paper-mute:#55585f;
+  /* shape */
+  --r-card:22px; --r-tile:18%; --r-pill:999px;
+  /* motion */
+  --ease:cubic-bezier(.22,1,.36,1);
+  --t-fast:200ms; --t-base:300ms; --t-slow:500ms;
+}
+```
+
+Tailwind mapping (if the repo uses Tailwind): `line`, `line-strong`, `fg`, `muted`, `dim`, `signal` (= `--neon`), `font-display`. Define them in the theme so the reference markup works unchanged.
+
+## 3. Typography (no substitutions)
+
+- **Sans / UI:** Inter Tight (400, 500, 600, 700, 800)
+- **Serif / accent:** Instrument Serif (400 and 400 italic)
+- **Mono (code, prompt rows, terminal):** `ui-monospace, "SF Mono", Menlo, Consolas, monospace`
+- **`font-display`** = Inter Tight (used for card titles, tracking `-0.02em`)
+
+| Role | Spec |
+|---|---|
+| Hero H1 line 1 | Inter Tight 800, `clamp(42px,8vw,96px)`, lh .98, ls `-0.04em` |
+| Hero H1 line 2 | Instrument Serif italic 400, 1.08em, `--neon`, glow `0 0 36px rgba(125,255,178,.45)` |
+| Section H2 (dark) | Inter Tight 800, `clamp(30px,5vw,56px)`, lh 1.02, ls `-0.035em`; second line Instrument Serif italic 400, `--mute` |
+| Eyebrow label | Inter Tight 500, 12px, uppercase, ls .08em, `--mute`, inside a 1px `--line` pill |
+| Step title | Inter Tight 600, 22px, ls `-0.02em` |
+| Body / step description | Inter Tight 400, 15 to 16px, `--mute` |
+| Card title | `font-display` 600, 18px, ls `-0.02em` |
+| Mono rows | 12.5px, `--mute`; "dim" parts `--dim` |
+| Gallery H2 (white) | Inter Tight 700, `clamp(40px,5.5vw,72px)`, lh 1, ls `-0.04em`, `--paper-ink`, followed by an outlined chip ("Library", 1.5px border, radius 10px) |
+| Gallery body | Inter Tight 400, 17px, `--paper-mute`, max-width 460px |
+| Nav links | Inter Tight 500, 15px, `--mute`, hover `--ink` |
+| Step number (story) | Inter Tight 500, 14px, ls .04em |
+
+## 4. Components
+
+**Primary button (dark theme):** white pill, `#07080b` text, 600 15px, padding 10px 18px, neon glow `0 0 0 4px rgba(125,255,178,.12), 0 0 28px rgba(125,255,178,.35)`; hover increases the glow. See `shader.md`.
+
+**Primary button (white section):** near-black pill `#0b0b0e`, white text, 600 15px, padding 12px 22px, subtle neon ring `0 0 0 4px rgba(125,255,178,.25)`.
+
+**Card (prompt card / terminal / stage):** radius 22px, `1px solid var(--line-strong)`, background `rgba(15,15,15,.95)`, `backdrop-filter: blur(...)`, shadow `0 40px 100px -30px rgba(0,0,0,.95)`.
+
+**Copied pill:** height 36px, padding 0 16px, 13px 600, bg `--ok-bg`, text `--ok-fg`, `ring-1` `--ok-ring`, check icon 13px, stroke 2.6. Transition all 300ms.
+
+**Gallery tray card (white section):** background `rgba(255,255,255,.75)`, `1px solid rgba(0,0,0,.04)`, radius 28px, padding 14px, shadow `0 30px 60px -28px rgba(20,20,30,.22), 0 2px 6px rgba(20,20,30,.05)`; inner media radius 16px, `object-fit: cover`.
+
+**Nav icon buttons:** 36px circles. Search: filled `rgba(255,255,255,.08)`. Add (+): `1px dashed rgba(255,255,255,.3)`, transparent. Both hover to `--ink`, focus ring `--neon`.
+
+**Rail (story timeline):** 2px vertical line `--line`; fill is `--neon` with `0 0 12px` glow; step circles 32px, `1px --line`, active circle gets neon border, neon number, and glow.
+
+## 5. Motion rules
+
+- Scroll-scrubbed animation is driven by one progress value per section (0 to 1). Use Framer Motion `useScroll` plus `useTransform`, or GSAP ScrollTrigger, whichever the repo already has. Do not mix both.
+- Discrete state changes (active step, "Copied", row reveals): 300ms, `--ease`, rows stagger 80ms with a small `translateX(-8px)` to 0.
+- Everything must reverse cleanly when scrolling up.
+- `prefers-reduced-motion: reduce`: no pinning, no scrubbing. Show each section in its final, readable static layout.
+- Only animate `transform`, `opacity`, and `filter`. No layout-thrashing properties.
+- Lenis smooth-scroll is optional; if added, it must be the only scroll library and wrapped once at the app root.
+
+## 6. Media inventory
+
+Shippable files are in `public/media/`: lowercase `ui-1.jpg` through `ui-11.jpg`, the ten mp4s, and first-frame posters in `public/media/posters/`. The reference recording is not in `public/` and its filename is in `.gitignore`. Videos are muted, looped, `playsInline`, `preload="metadata"`, and only play while on screen.
+
+## 7. Accessibility baseline
+
+- One `h1` per page, then `h2` per section. Pinned sections still read in logical DOM order.
+- Decorative canvases, tiles, and stage visuals: `aria-hidden="true"`; the meaning must exist in real text.
+- `:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px }` on dark; on the white section use `--paper-ink`.
+- Text contrast of at least 4.5:1 in both themes.
