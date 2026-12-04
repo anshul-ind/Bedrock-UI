@@ -20,6 +20,7 @@ const searchEntries = catalog.map((item) => ({
 }));
 ---
 
+<div class="scroll-progress" aria-hidden="true"></div>
 <nav class="dock" aria-label="Primary" style="--p: 0;">
   <div class="nav-inner">
     <div class="nav-left">
@@ -90,6 +91,12 @@ const searchEntries = catalog.map((item) => ({
     const write = (value) => {
       root.style.setProperty('--p', value.toFixed(4));
     };
+    const prog = document.querySelector('.scroll-progress');
+    const updateProg = () => {
+      if (!prog) return;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      prog.style.transform = `scaleX(${clamp(window.scrollY / max, 0, 1).toFixed(4)})`;
+    };
 
     const tick = () => {
       rafId = 0;
@@ -105,6 +112,7 @@ const searchEntries = catalog.map((item) => ({
     };
 
     const onScroll = () => {
+      updateProg();
       targetP = clamp(window.scrollY / 120, 0, 1);
       if (reduced.matches) {
         if (rafId) {
@@ -123,6 +131,7 @@ const searchEntries = catalog.map((item) => ({
     targetP = clamp(window.scrollY / 120, 0, 1);
     currentP = targetP;
     write(currentP);
+    updateProg();
   }
 
   const button = root?.querySelector('.menu');
@@ -160,6 +169,18 @@ const searchEntries = catalog.map((item) => ({
 </script>
 
 <style>
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    height: 3px;
+    background: var(--grad-accent);
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
   .dock {
     position: fixed;
     top: 0;
