@@ -17,7 +17,7 @@
   --surface: #0f0f0f;
   --grad-accent: linear-gradient(90deg, #6ee7d8, #3b82f6);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --nav-offset: 88px;
+  --nav-offset: 72px;
   --gutter: clamp(20px, 4vw, 48px);
 }
 
