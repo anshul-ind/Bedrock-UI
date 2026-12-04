@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import '../styles/site.css';
+import Nav from '../components/landing/Nav.astro';
+import { codeFor } from '../data/designs';
+
+interface Props {
+  title: string;
+  description: string;
+  previewSlugs?: string[];
+}
+const { title, description, previewSlugs = [] } = Astro.props;
+const designCode = previewSlugs.length ? codeFor(previewSlugs) : { css: '', js: '' };
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap';
+const sleep = `(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var stages = document.querySelectorAll('.stage');
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      entry.target.toggleAttribute('data-asleep', !entry.isIntersecting);
+    });
+  }, { rootMargin: '200px' });
+  stages.forEach(function (stage) { observer.observe(stage); });
+})();`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href={fonts} />
+    <meta name="theme-color" content="#07080b" />
+    <style is:inline set:html={designCode.css} />
+  </head>
+  <body>
+    <div class="top">
+      <Nav active={path} />
+    </div>
+    <div class="under-nav">
+      <slot />
+    </div>
+    <script is:inline set:html={sleep} />
+    {designCode.js && <script is:inline set:html={designCode.js} />}
+  </body>
+</html>
+
+<style>
+  .top { height: 0; }
+  .under-nav { padding-top: calc(var(--nav-offset) + clamp(32px, 6vh, 72px)); }
+  body { background: var(--bg); color: var(--ink); }
+</style>
