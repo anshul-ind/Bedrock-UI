@@ -20,12 +20,19 @@ const searchEntries = catalog.map((item) => ({
 }));
 ---
 
-<div class="dock">
-  <header class="bar">
-    <a class="brand" href="/" aria-label={site.brand}>
-      <Logo mark={22} />
-    </a>
-    <div class="end">
+<nav class="dock" aria-label="Primary" style="--p: 0;">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a class="brand" href="/" aria-label={site.brand}>
+        <Logo mark={28} />
+      </a>
+      <div class="links">
+        {site.nav.map((link) => (
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+      </div>
+    </div>
+    <div class="nav-right">
       {shown.map((sponsor) => (
         <a class="spot" href={sponsor.href} rel="sponsored noopener" target="_blank">
           <img src={sponsor.logo} alt="" width="36" height="36" />
@@ -39,15 +46,10 @@ const searchEntries = catalog.map((item) => ({
       <SearchPalette client:load entries={searchEntries} />
       <a class="plus" href="/sponsor" aria-label="Sponsor a spot" title="Sponsor a spot">+</a>
       <a class="signin" href="/signin" data-auth-link>Sign in</a>
-      <a class="btn" href="/pricing">Get access →</a>
+      <a class="btn nav-cta" href="/pricing">Get access →</a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
     </div>
-  </header>
-  <nav class="links" aria-label="Main">
-    {site.nav.map((link) => (
-      <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
-    ))}
-  </nav>
+  </div>
   <div id="nav-sheet" class="sheet" hidden>
     <nav aria-label="Mobile">
       {site.nav.map((link) => (
@@ -56,10 +58,9 @@ const searchEntries = catalog.map((item) => ({
       <a href="/signin" data-auth-link>Sign in</a>
     </nav>
   </div>
-</div>
+</nav>
 
 <script is:inline>
-  const NAV_LINKS_ALIGN = 'left';
   fetch('/api/auth/get-session', { credentials: 'include' })
     .then((r) => (r.ok ? r.json() : null))
     .then((data) => {
@@ -76,25 +77,54 @@ const searchEntries = catalog.map((item) => ({
       });
     })
     .catch(() => {});
+
   const root = document.querySelector('.dock');
-  document.documentElement.dataset.navLinks = NAV_LINKS_ALIGN;
   if (root) {
-    let scrolled = false;
-    let frame = 0;
-    const apply = () => {
-      frame = 0;
-      const y = window.scrollY;
-      if (!scrolled && y > 24) scrolled = true;
-      else if (scrolled && y < 8) scrolled = false;
-      root.toggleAttribute('data-scrolled', scrolled);
-      document.documentElement.toggleAttribute('data-scrolled', scrolled);
-      document.dispatchEvent(new CustomEvent('nav-scrolled', { detail: scrolled }));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentP = 0;
+    let targetP = 0;
+    let rafId = 0;
+
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+    const write = (value) => {
+      root.style.setProperty('--p', value.toFixed(4));
     };
-    window.addEventListener('scroll', () => {
-      if (!frame) frame = requestAnimationFrame(apply);
-    }, { passive: true });
-    apply();
+
+    const tick = () => {
+      rafId = 0;
+      const diff = targetP - currentP;
+      if (Math.abs(diff) < 0.001) {
+        currentP = targetP;
+        write(currentP);
+        return;
+      }
+      currentP += diff * 0.18;
+      write(currentP);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      targetP = clamp(window.scrollY / 120, 0, 1);
+      if (reduced.matches) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        currentP = targetP;
+        write(currentP);
+        return;
+      }
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    reduced.addEventListener('change', onScroll);
+    targetP = clamp(window.scrollY / 120, 0, 1);
+    currentP = targetP;
+    write(currentP);
   }
+
   const button = root?.querySelector('.menu');
   const sheet = document.getElementById('nav-sheet');
   if (button && sheet) {
@@ -138,69 +168,58 @@ const searchEntries = catalog.map((item) => ({
     z-index: 40;
     display: flex;
     justify-content: center;
-    padding-top: 0;
+    padding-top: calc(12px * var(--p, 0));
     pointer-events: none;
   }
-  .bar {
+  .nav-inner {
+    --w-start: min(1280px, 100% - 2 * var(--gutter));
+    --w-end: min(1080px, 100% - 32px);
     display: flex;
     align-items: center;
-    gap: 18px;
-    width: min(1280px, 100%);
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 20px clamp(20px, 4vw, 48px);
-    border: 1px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    pointer-events: auto;
-    transition: max-width 350ms var(--ease), padding 350ms var(--ease), background-color 350ms var(--ease), border-color 350ms var(--ease), box-shadow 350ms var(--ease), border-radius 350ms var(--ease), margin 350ms var(--ease);
-  }
-  .dock[data-scrolled] {
-    padding-top: 12px;
-  }
-  .dock[data-scrolled] .bar {
-    width: min(1080px, calc(100% - 24px));
-    max-width: 1080px;
-    padding: 8px 8px 8px 14px;
-    border-color: var(--line);
+    justify-content: space-between;
+    gap: 24px;
+    width: calc(var(--w-start) - (var(--w-start) - var(--w-end)) * var(--p, 0));
+    height: calc(64px - 8px * var(--p, 0));
+    padding-left: calc(16px * var(--p, 0));
+    padding-right: calc(10px * var(--p, 0));
+    border: 1px solid rgba(255, 255, 255, calc(0.10 * var(--p, 0)));
     border-radius: 999px;
-    background: rgba(14, 16, 22, 0.55);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: rgba(10, 12, 16, calc(0.62 * var(--p, 0)));
+    box-shadow: 0 10px 40px -12px rgba(0, 0, 0, calc(0.7 * var(--p, 0)));
+    -webkit-backdrop-filter: blur(calc(16px * var(--p, 0)));
+    backdrop-filter: blur(calc(16px * var(--p, 0)));
+    pointer-events: auto;
+  }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    min-width: 0;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .nav-left > *,
+  .nav-right > * {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+  .brand {
+    flex-shrink: 0;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
   }
   .links {
-    position: absolute;
-    top: 41px;
-    left: calc((100% - min(1280px, 100%)) / 2 + 220px);
-    z-index: 2;
     display: flex;
     align-items: center;
     gap: 28px;
-    translate: 0 -50%;
-    pointer-events: auto;
-  }
-  .dock[data-scrolled] .links {
-    top: 36px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .mark {
-    width: 26px;
-    height: 26px;
-    flex: none;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #fff, #8fa8ff);
-  }
-  .word {
-    font-weight: 700;
-    letter-spacing: -0.01em;
   }
   .links a,
   .signin,
@@ -208,31 +227,38 @@ const searchEntries = catalog.map((item) => ({
     color: var(--mute);
     font-size: 15px;
     font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
     text-decoration: none;
+    transition: color 150ms ease;
+  }
+  .signin {
+    padding: 0 8px;
   }
   .links a:hover,
   .signin:hover,
   .links a[aria-current='page'] {
     color: var(--ink);
+  }
+  .links a[aria-current='page'] {
     font-weight: 600;
   }
-  .end {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
+  .nav-cta {
+    height: 36px;
+    padding: 0 18px;
+    box-shadow:
+      0 0 0 3px rgba(125, 255, 178, calc(0.10 - 0.02 * var(--p, 0))),
+      0 0 calc(20px - 4px * var(--p, 0)) rgba(125, 255, 178, calc(0.22 - 0.04 * var(--p, 0)));
   }
-  .end :global(button[aria-label='Search the library']) {
-    background: transparent;
-  }
-  .dock[data-scrolled] .end :global(button[aria-label='Search the library']) {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .plus {
-    display: grid;
+  .nav-right :global(button[aria-label='Search the library']) {
     width: 36px;
     height: 36px;
-    place-items: center;
+    background: rgba(255, 255, 255, calc(0.08 * var(--p, 0)));
+  }
+  .plus {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
     border: 1px dashed rgba(255, 255, 255, 0.3);
     border-radius: 50%;
     color: var(--ink);
@@ -240,7 +266,6 @@ const searchEntries = catalog.map((item) => ({
   }
   .spot {
     position: relative;
-    display: block;
     width: 36px;
     height: 36px;
   }
@@ -280,6 +305,7 @@ const searchEntries = catalog.map((item) => ({
     display: none;
   }
   .menu {
+    justify-content: center;
     width: 36px;
     height: 36px;
     border: 1px solid var(--line);
@@ -287,34 +313,33 @@ const searchEntries = catalog.map((item) => ({
     background: transparent;
     color: var(--ink);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .bar { transition: none; }
-  }
-  @media (max-width: 820px) {
+  @media (max-width: 1099px) {
     .links,
-    .signin {
+    .signin,
+    .nav-cta {
       display: none;
     }
     .menu {
-      display: grid;
-      place-items: center;
+      display: inline-flex;
     }
     .sheet {
       position: fixed;
       inset: 72px 12px auto;
+      z-index: 41;
       display: block;
-      padding: 12px;
+      padding: 16px;
       border: 1px solid var(--line);
       border-radius: 20px;
-      background: rgba(14, 16, 22, 0.96);
+      background: rgba(14, 16, 22, 0.94);
+      backdrop-filter: blur(18px);
       pointer-events: auto;
     }
     .sheet[hidden] {
       display: none;
     }
-    .sheet a {
-      display: block;
-      padding: 12px;
+    .sheet nav {
+      display: grid;
+      gap: 12px;
     }
   }
 </style>
