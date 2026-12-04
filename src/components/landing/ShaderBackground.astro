@@ -16,14 +16,14 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 void main(){
   vec2 px=gl_FragCoord.xy; vec2 g=floor(px/c); vec2 f=fract(px/c)-.5;
   float d=length(f);
-  float sh=n(g*.12+vec2(t*.04,t*.02));
-  float rad=.11+.04*sh;
-  float dotv=1.-smoothstep(rad-.04,rad,d);
+  float sh=n(g*.06+vec2(t*.03,t*.015));
+  float rad=.040+.012*sh;
+  float dotv=1.-smoothstep(rad-.02,rad,d);
   vec2 uv=px/r;
-  float vig=1.-smoothstep(.35,1.0,length((uv-vec2(.5,.55))*vec2(1.1,1.0)));
-  float fade=smoothstep(0.,.25,uv.y);
-  float a=dotv*(.10+.28*sh)*vig*fade;
-  gl_FragColor=vec4(vec3(.027,.031,.043)+vec3(a),1.);
+  float vig=1.-smoothstep(.30,.95,length((uv-vec2(.5,.55))*vec2(1.15,1.0)));
+  float fade=smoothstep(0.,.30,uv.y);
+  float a=dotv*(.05+.07*sh)*vig*fade;
+  gl_FragColor=vec4(vec3(.027,.031,.043)+vec3(.62,.66,.74)*a,1.);
 }`;
 
   document.querySelectorAll<HTMLElement>('[data-shader]').forEach((host) => {
@@ -99,7 +99,7 @@ void main(){
       resize();
       gl.uniform2f(resolution, canvas.width, canvas.height);
       gl.uniform1f(time, seconds);
-      gl.uniform1f(cell, 22 * Math.min(window.devicePixelRatio || 1, 1.5));
+      gl.uniform1f(cell, 14 * Math.min(window.devicePixelRatio || 1, 1.5));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
@@ -173,9 +173,9 @@ void main(){
   }
   .shader.is-fallback {
     background-color: var(--bg);
-    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.5px);
-    background-size: 22px 22px;
-    -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 35%, transparent 78%);
-    mask-image: radial-gradient(ellipse at 50% 42%, #000 35%, transparent 78%);
+    background-image: radial-gradient(rgba(160, 170, 190, 0.10) 0.6px, transparent 1px);
+    background-size: 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%);
   }
 </style>
