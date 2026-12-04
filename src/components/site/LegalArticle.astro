@@ -1,0 +1,57 @@
+---
+import { site } from '../../content/site';
+
+interface Props {
+  title: string;
+  updated?: string;
+  draft?: boolean;
+}
+const { title, updated = site.legalUpdated, draft = false } = Astro.props;
+---
+
+<article class="sheet">
+  {draft && <p class="draft">DRAFT</p>}
+  <h1>{title}</h1>
+  <p class="updated">Last updated {updated}</p>
+  <div class="body">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .sheet {
+    width: min(720px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 72px 0 40px;
+  }
+  .draft {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 2px 8px;
+    border: 1px solid rgba(245, 158, 11, 0.7);
+    border-radius: 999px;
+    color: #f6c27a;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(40px, 5vw, 56px);
+    letter-spacing: -0.04em;
+  }
+  .updated,
+  .body {
+    color: var(--mute);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .body :global(h2) {
+    margin: 28px 0 8px;
+    color: var(--ink);
+    font-size: 22px;
+  }
+  .body :global(a) {
+    color: var(--ink);
+  }
+</style>

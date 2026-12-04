@@ -1,0 +1,17 @@
+---
+import Site from '../layouts/Site.astro';
+import LegalArticle from '../components/site/LegalArticle.astro';
+import { site } from '../content/site';
+---
+
+<Site title="Refunds · Sutrix UI" description="Draft refund note for Sutrix UI.">
+  <LegalArticle title="Refunds" draft>
+    <p>
+      This page is a placeholder. TERMS_DRAFT_sutrix.md is not in the repository, so no refund rule is stated here.
+      Write to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> until a reviewed policy replaces this note.
+    </p>
+    <p>
+      The existing <a href="/terms">terms</a> and <a href="/privacy">privacy</a> pages are the designs.here agreement and are left unchanged.
+    </p>
+  </LegalArticle>
+</Site>

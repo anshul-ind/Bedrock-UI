@@ -1,0 +1,17 @@
+---
+import Catalog from '../../layouts/Catalog.astro';
+import CatalogIndex from '../../components/catalog/CatalogIndex.astro';
+import { componentCatalog } from '../../content/catalog';
+import { site } from '../../config/site';
+
+const slugs = componentCatalog.flatMap((item) => (item.design ? [item.design.slug] : []));
+---
+
+<Catalog title={`Components · ${site.brand}`} description="Components in the Sutrix UI library." previewSlugs={slugs}>
+  <CatalogIndex
+    title="Components"
+    lede="Open one, try it, copy the code."
+    items={componentCatalog}
+    mode="components"
+  />
+</Catalog>

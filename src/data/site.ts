@@ -1,7 +1,7 @@
 // Site-wide links and facts. Change these in one place.
 export const site = {
-  name: 'designs.here',
-  tagline: 'Good things to build with, free and Pro.',
+  name: 'Sutrix UI',
+  tagline: 'A library of animated UI components with one-prompt rebuilds.',
   // Where Pro access is sold. For now this is the /pro/ page of this site, so it
   // works locally. When pro.designs.here is live, set PUBLIC_PRO_URL to it
   // (in a .env file or the host's settings) and every link follows.

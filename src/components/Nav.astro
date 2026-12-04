@@ -13,10 +13,12 @@ const { home = false } = Astro.props;
 const inverse = true;
 const path = Astro.url.pathname;
 const links = [
-  { href: '/designs/', label: 'Designs' },
-  { href: '/mcp/', label: 'MCP', tag: 'New' },
-  { href: '/licence/', label: 'Licence' },
-  { href: '/login/', label: 'Sign in' },
+  { href: '/components', label: 'Components' },
+  { href: '/backgrounds', label: 'Backgrounds' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/how-it-works', label: 'How it works' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/signin', label: 'Sign in' },
 ];
 ---
 
@@ -24,9 +26,9 @@ const links = [
   // Signed-in members see "Account" where everyone else sees "Sign in".
   fetch(apiUrl + '/auth/me', { credentials: 'include' })
     .then((response) => {
-      const link = document.querySelector('.nav-links a[href="/login/"]');
+      const link = document.querySelector('.nav-links a[href="/signin"]');
       if (!response.ok) return;
-      // The rest of the page (the footer's pitch, the Go Pro button) reads this.
+      // The rest of the page reads this.
       document.documentElement.dataset.member = '';
       if (!link) return;
       link.textContent = 'Account';
@@ -52,7 +54,7 @@ const links = [
       ))
     }
   </nav>
-  <a class="btn" href={site.proUrl}>Go Pro</a>
+  <a class="btn" href="/pricing">Get access</a>
 </header>
 
 <style>

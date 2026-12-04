@@ -1,0 +1,16 @@
+---
+import Catalog from '../../layouts/Catalog.astro';
+import CatalogDetail from '../../components/catalog/CatalogDetail.astro';
+import { componentCatalog } from '../../content/catalog';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return componentCatalog.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+const slugs = item.design ? [item.design.slug] : [];
+---
+
+<Catalog title={`${item.name} · ${site.brand}`} description={item.description} previewSlugs={slugs}>
+  <CatalogDetail item={item} list={componentCatalog} />
+</Catalog>

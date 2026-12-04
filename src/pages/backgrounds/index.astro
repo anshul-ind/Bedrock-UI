@@ -1,0 +1,17 @@
+---
+import Catalog from '../../layouts/Catalog.astro';
+import CatalogIndex from '../../components/catalog/CatalogIndex.astro';
+import { backgroundCatalog } from '../../content/catalog';
+import { site } from '../../config/site';
+
+const slugs = backgroundCatalog.flatMap((item) => (item.design ? [item.design.slug] : []));
+---
+
+<Catalog title={`Backgrounds · ${site.brand}`} description="Shader and still backgrounds in the Sutrix UI library." previewSlugs={slugs}>
+  <CatalogIndex
+    title="Backgrounds"
+    lede="Animated backgrounds to put behind a headline."
+    items={backgroundCatalog}
+    mode="backgrounds"
+  />
+</Catalog>

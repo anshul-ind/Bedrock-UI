@@ -1,0 +1,85 @@
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.form input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0f0f0f;
+  color: var(--ink);
+  font: 400 15px/1 'Inter Tight', system-ui, sans-serif;
+}
+
+.form input[type='file'] {
+  height: auto;
+  padding: 12px;
+}
+
+.form small {
+  color: var(--dim);
+}
+
+.bad input {
+  outline: 2px solid #e36b6b;
+}
+
+.preview {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.you {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #e2b340;
+  border-radius: 50%;
+  background: #151515;
+  font-size: 12px;
+}
+
+.you img,
+.shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shot {
+  width: 160px;
+  height: 90px;
+  border-radius: 8px;
+}
+
+.preview p,
+.total,
+.form p {
+  margin: 0;
+  color: var(--mute);
+}
+
+.form button {
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #141414;
+  font: 650 15px/1 'Inter Tight', system-ui, sans-serif;
+  cursor: pointer;
+}

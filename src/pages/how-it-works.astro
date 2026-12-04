@@ -1,0 +1,192 @@
+---
+import Site from '../layouts/Site.astro';
+import { docs } from '../content/docs';
+---
+
+<Site title="How it works · Sutrix UI" description="How a Sutrix UI component moves from the library into a project." showFaq>
+  <div class="docs">
+    <details class="mobile-toc" open>
+      <summary>On this page</summary>
+      <ol>
+        {docs.sections.map((section) => (
+          <li><a href={`#${section.id}`}>{section.title}</a></li>
+        ))}
+      </ol>
+    </details>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        {docs.sections.map((section) => (
+          <li><a href={`#${section.id}`}>{section.title}</a></li>
+        ))}
+      </ol>
+    </nav>
+    <article>
+      <p class="eyebrow">{docs.eyebrow}</p>
+      <h1>{docs.title}</h1>
+      <p class="lead">{docs.lead}</p>
+      {docs.sections.map((section) => (
+        <section id={section.id}>
+          <h2>{section.title}</h2>
+          {section.blocks.map((block) => {
+            if (block.type === 'p') return <p>{block.text}</p>;
+            if (block.type === 'ol') {
+              return (
+                <ol>
+                  {block.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ol>
+              );
+            }
+            return (
+              <div class="code">
+                <button type="button" data-copy>Copy</button>
+                <pre><code>{block.code}</code></pre>
+              </div>
+            );
+          })}
+        </section>
+      ))}
+    </article>
+  </div>
+</Site>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const sections = links
+    .map((link) => document.getElementById(link.getAttribute('href')?.slice(1) ?? ''))
+    .filter((section): section is HTMLElement => Boolean(section));
+  const mark = () => {
+    const line = window.scrollY + 120;
+    let current = sections[0];
+    sections.forEach((section) => {
+      if (section.offsetTop <= line) current = section;
+    });
+    links.forEach((link) => {
+      link.toggleAttribute('aria-current', link.getAttribute('href') === `#${current?.id}`);
+    });
+  };
+  document.addEventListener('scroll', mark, { passive: true });
+  mark();
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const code = button.parentElement?.querySelector('code')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+    });
+  });
+</script>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 672px);
+    gap: 48px;
+    width: min(1100px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 48px 0 72px;
+  }
+  .toc {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+  .toc p,
+  .eyebrow {
+    color: var(--mute);
+    font-size: 13px;
+  }
+  .toc ol,
+  .mobile-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc a {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--mute);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .toc a[aria-current] {
+    color: var(--ink);
+  }
+  .mobile-toc {
+    display: none;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(44px, 6vw, 72px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+  .lead {
+    color: var(--mute);
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  h2 {
+    margin: 36px 0 10px;
+    font-size: 32px;
+    letter-spacing: -0.03em;
+    scroll-margin-top: 96px;
+  }
+  article p,
+  article li {
+    color: var(--mute);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  article :global(code) {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+    font-family: ui-monospace, monospace;
+    font-size: 0.92em;
+  }
+  .code {
+    position: relative;
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .code pre {
+    margin: 0;
+    overflow: auto;
+    font-family: ui-monospace, monospace;
+    font-size: 14px;
+  }
+  .code button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 500 12px/1 'Inter Tight', system-ui, sans-serif;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  @media (max-width: 860px) {
+    .docs {
+      grid-template-columns: 1fr;
+    }
+    .toc {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+      margin-bottom: 12px;
+    }
+  }
+</style>

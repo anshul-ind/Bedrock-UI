@@ -1,0 +1,10 @@
+---
+import Site from '../layouts/Site.astro';
+import AuthCard from '../components/site/AuthCard';
+
+const plan = Astro.url.searchParams.get('plan') ?? undefined;
+---
+
+<Site title="Create an account · Sutrix UI" description="Create a Sutrix UI account.">
+  <AuthCard client:load mode="signup" plan={plan} />
+</Site>

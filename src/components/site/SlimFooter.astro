@@ -1,0 +1,45 @@
+---
+import { site } from '../../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="slim">
+  <a href="/">{site.brand}</a>
+  <nav aria-label="Footer">
+    {site.nav.map((link) => (
+      <a href={link.href}>{link.label}</a>
+    ))}
+  </nav>
+  <p>© {year} {site.brand}</p>
+</footer>
+
+<style>
+  .slim {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    justify-content: space-between;
+    width: min(1080px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 28px 0 36px;
+    color: var(--mute);
+    font-size: 14px;
+  }
+  a {
+    color: var(--mute);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  p {
+    margin: 0;
+  }
+</style>

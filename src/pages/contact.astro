@@ -1,0 +1,33 @@
+---
+import Site from '../layouts/Site.astro';
+import { site } from '../content/site';
+---
+
+<Site title="Contact · Sutrix UI" description="Write to Sutrix UI.">
+  <article class="sheet">
+    <h1>Contact</h1>
+    <p>Questions about a plan, a component, or a licence go to one address.</p>
+    <p><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
+  </article>
+</Site>
+
+<style>
+  .sheet {
+    width: min(720px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 72px 0 40px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(40px, 5vw, 56px);
+    letter-spacing: -0.04em;
+  }
+  p {
+    color: var(--mute);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  a {
+    color: var(--ink);
+  }
+</style>

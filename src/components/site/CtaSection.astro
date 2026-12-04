@@ -1,0 +1,60 @@
+---
+import { site } from '../../content/site';
+import CtaForm from './CtaForm';
+---
+
+<section class="cta" aria-labelledby="cta-title">
+  <p>{site.cta.eyebrow}</p>
+  <h2 id="cta-title">
+    {site.cta.headline} <span class="text-gradient">{site.cta.gradient}</span>
+  </h2>
+  <p class="sub">{site.cta.sub}</p>
+  <CtaForm client:load />
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    padding: 110px 24px 90px;
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(760px 320px at 50% 0%, rgba(40, 110, 140, 0.28), transparent 60%),
+      var(--bg);
+    text-align: center;
+  }
+  .cta > p:first-child {
+    margin: 0 0 12px;
+    color: rgba(110, 231, 216, 0.7);
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(44px, 5vw, 84px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  .sub {
+    max-width: 420px;
+    margin: 16px auto 0;
+    color: var(--mute);
+    font-size: 16px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cta {
+      animation: rise 0.6s ease both;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+</style>

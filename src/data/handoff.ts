@@ -46,7 +46,7 @@ export function stepsFor(design: Design, origin: string): string[] {
       : 'Add no libraries. The code is complete as given.',
     !isEmail && source.includes('--dh-')
       ? "Keep the class names and the CSS as they are. Colours come from CSS variables that each have a fallback (--dh-accent, --dh-on-accent, --dh-fg, --dh-bg, --dh-muted, --dh-faint, --dh-well, --dh-raised, --dh-edge). To match this project, set those variables on a parent element to the project's own colours instead of editing the CSS."
-      : !isEmail && 'Keep the class names and the CSS as they are, so the design looks as it does on designs.here.',
+      : !isEmail && 'Keep the class names and the CSS as they are, so the design looks as it does in the Sutrix UI library.',
     !isBlock && 'Sizes are in em, so it scales with the font-size of whatever contains it.',
     design.js && !design.pro && 'The script wires up the behaviour. Load it after the markup is on the page. The React version has the same behaviour built in.',
     images.length > 0 &&
