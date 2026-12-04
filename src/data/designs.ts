@@ -2476,7 +2476,7 @@ export function Skeleton({ lines = [45, 90, 70] }) {
     <span class="dh-logosheet-rule" data-rule="side">1X</span>
     <label class="dh-logosheet-tile">
       <input type="file" accept="image/*" />
-      <img src="/blocks/logosheet-mark.svg" alt="Your logo" />
+      <span class="dh-logosheet-mark" style="font:700 64px/1 sans-serif">S</span>
       <span>Drop a logo, or click to choose one</span>
     </label>
   </div>
@@ -4480,7 +4480,7 @@ export function KeyChip({ children }) {
     name: 'Dithered wave',
     group: 'Backgrounds',
     kind: 'block',
-    description: 'The designs.here hero background: solid colour that breaks into a dot grid and dissolves into the page, with a slow tide.',
+    description: 'A solid field that breaks into a dot grid and dissolves downward, with a slow tide.',
     hasAccent: true,
     html: `<section class="dh-wave">
   <svg class="dh-wave-art" viewBox="0 0 1280 620" preserveAspectRatio="xMidYMin slice" fill="none" aria-hidden="true">
@@ -4665,7 +4665,7 @@ export function DitherWave({ children }) {
     html: `<section class="dh-hero">
   <div class="dh-hero-scene">
     <header class="dh-hero-nav">
-      <a class="dh-hero-brand" href="#"><svg class="dh-hero-logo" role="img" aria-label="Logoipsum" viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg" fill="none"><g><path fill="currentColor" d="M201.495 9.38013H211.275L220.377 25.0806L229.509 9.38013H239.288V30H234.693V9.58633L222.822 30H217.961L206.061 9.58633V30H201.495V9.38013ZM172.037 21.9877C168.561 21.9877 165.763 19.1893 165.763 15.6839C165.763 12.208 168.561 9.38013 172.037 9.38013H198.696V13.9754H172.037C171.095 13.9754 170.329 14.7413 170.329 15.6839C170.329 16.656 171.095 17.4219 172.037 17.4219H192.392C195.868 17.4219 198.696 20.2203 198.696 23.7256C198.696 27.2015 195.868 30 192.392 30H165.763V25.4341H192.392C193.335 25.4341 194.1 24.6682 194.1 23.7256C194.1 22.7535 193.335 21.9877 192.392 21.9877H172.037ZM155.34 9.38013C159.758 9.38013 163.352 12.9739 163.352 17.4219C163.352 21.8404 159.758 25.4341 155.34 25.4341H134.72V30H130.154V9.38013H155.34ZM155.31 20.8388C157.225 20.8388 158.757 19.3071 158.757 17.4219C158.757 15.5072 157.225 13.9754 155.31 13.9754H134.72V20.8388H155.31ZM105.592 13.9754C102.41 13.9754 99.8477 16.5382 99.8477 19.69C99.8477 22.8714 102.41 25.4341 105.592 25.4341H122.618V21.8404H105.15V17.2746H127.213V30H105.592C99.8772 30 95.2819 25.4047 95.2819 19.69C95.2819 14.0049 99.8772 9.38013 105.592 9.38013H127.213V13.9754H105.592ZM65.7168 30V9.38013H70.2826V25.4341H93.3474V30H65.7168Z"/></g><g><path fill="currentColor" d="M52 40H33L25.6569 32.6569C24.596 31.596 24 30.1571 24 28.6569C24 25.5327 26.5327 23 29.6569 23H36L45 32H52V40ZM29 40H9L0 31V23H8.27208C10.659 23 12.9482 23.9482 14.636 25.636L29 40ZM19 12H0V3H28L31 0L46 15V23H36L22 9L19 12ZM0 13H10V14H0V13ZM0 15H10V16H0V15ZM0 17H10V18H0V17ZM0 19H10V20H0V19ZM0 21H10V22H0V21Z"/></g></svg></a>
+      <a class="dh-hero-brand" href="#"><svg class="dh-hero-logo" role="img" aria-label="Sutrix" viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg" fill="none"><g><path fill="currentColor" d="M201.495 9.38013H211.275L220.377 25.0806L229.509 9.38013H239.288V30H234.693V9.58633L222.822 30H217.961L206.061 9.58633V30H201.495V9.38013ZM172.037 21.9877C168.561 21.9877 165.763 19.1893 165.763 15.6839C165.763 12.208 168.561 9.38013 172.037 9.38013H198.696V13.9754H172.037C171.095 13.9754 170.329 14.7413 170.329 15.6839C170.329 16.656 171.095 17.4219 172.037 17.4219H192.392C195.868 17.4219 198.696 20.2203 198.696 23.7256C198.696 27.2015 195.868 30 192.392 30H165.763V25.4341H192.392C193.335 25.4341 194.1 24.6682 194.1 23.7256C194.1 22.7535 193.335 21.9877 192.392 21.9877H172.037ZM155.34 9.38013C159.758 9.38013 163.352 12.9739 163.352 17.4219C163.352 21.8404 159.758 25.4341 155.34 25.4341H134.72V30H130.154V9.38013H155.34ZM155.31 20.8388C157.225 20.8388 158.757 19.3071 158.757 17.4219C158.757 15.5072 157.225 13.9754 155.31 13.9754H134.72V20.8388H155.31ZM105.592 13.9754C102.41 13.9754 99.8477 16.5382 99.8477 19.69C99.8477 22.8714 102.41 25.4341 105.592 25.4341H122.618V21.8404H105.15V17.2746H127.213V30H105.592C99.8772 30 95.2819 25.4047 95.2819 19.69C95.2819 14.0049 99.8772 9.38013 105.592 9.38013H127.213V13.9754H105.592ZM65.7168 30V9.38013H70.2826V25.4341H93.3474V30H65.7168Z"/></g><g><path fill="currentColor" d="M52 40H33L25.6569 32.6569C24.596 31.596 24 30.1571 24 28.6569C24 25.5327 26.5327 23 29.6569 23H36L45 32H52V40ZM29 40H9L0 31V23H8.27208C10.659 23 12.9482 23.9482 14.636 25.636L29 40ZM19 12H0V3H28L31 0L46 15V23H36L22 9L19 12ZM0 13H10V14H0V13ZM0 15H10V16H0V15ZM0 17H10V18H0V17ZM0 19H10V20H0V19ZM0 21H10V22H0V21Z"/></g></svg></a>
       <nav>
         <a href="#">About</a>
         <a href="#">Features</a>
@@ -4679,7 +4679,7 @@ export function DitherWave({ children }) {
     </header>
     <div class="dh-hero-body">
       <h1>Your servers deserve a clearer view.</h1>
-      <p>Logoipsum shows every project, machine and deploy in one place your whole team can read.</p>
+      <p>Sutrix shows every project, machine and deploy in one place your whole team can read.</p>
       <a class="dh-button" href="#">Get started free</a>
     </div>
     <div class="dh-hero-shot">
@@ -4688,7 +4688,7 @@ export function DitherWave({ children }) {
   </div>
   <div class="dh-hero-intro">
     <p class="dh-hero-tag">Intro</p>
-    <p>Logoipsum is a control panel built for teams without an ops person. Projects, machines and deploys sit in one place, under one login.</p>
+    <p>Sutrix is a control panel built for teams without an ops person. Projects, machines and deploys sit in one place, under one login.</p>
     <p>Every project shows where it runs and who deployed it. When something goes down, you know which machine to look at.</p>
   </div>
 </section>`,
@@ -4922,7 +4922,7 @@ export function Hero() {
         <div className="dh-hero-body">
           <h1>Your servers deserve a clearer view.</h1>
           <p>
-            Logoipsum shows every project, machine and deploy in one place your
+            Sutrix shows every project, machine and deploy in one place your
             whole team can read.
           </p>
           <a className="dh-button" href="#">Get started free</a>
@@ -4939,7 +4939,7 @@ export function Hero() {
       <div className="dh-hero-intro">
         <p className="dh-hero-tag">Intro</p>
         <p>
-          Logoipsum is a control panel built for teams without an ops person.
+          Sutrix is a control panel built for teams without an ops person.
           Projects, machines and deploys sit in one place, under one login.
         </p>
         <p>
@@ -4961,7 +4961,7 @@ export function Hero() {
     html: `<section class="dh-grid">
   <div class="dh-grid-inner">
     <header class="dh-grid-nav">
-      <a href="#"><img src="/blocks/grid-hero-logo.svg" alt="Logoipsum" width="120" height="21" /></a>
+      <a href="#"><img src="/blocks/grid-hero-logo.svg" alt="Sutrix" width="120" height="21" /></a>
       <nav>
         <a href="#">Product <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></a>
         <a href="#">Docs <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></a>
@@ -5000,13 +5000,13 @@ export function Hero() {
     <div class="dh-grid-trust">
       <p>Trusted by teams at the world’s leading companies.</p>
       <div>
-        <img src="/blocks/grid-hero-client-1.svg" alt="Logoipsum" width="32" height="26" />
-        <img src="/blocks/grid-hero-client-2.svg" alt="Logoipsum" width="121" height="18" />
-        <img src="/blocks/grid-hero-client-3.svg" alt="Logoipsum" width="29" height="26" />
-        <img src="/blocks/grid-hero-client-4.svg" alt="Logoipsum" width="57" height="26" />
-        <img src="/blocks/grid-hero-client-5.svg" alt="Logoipsum" width="110" height="26" />
-        <img src="/blocks/grid-hero-client-6.svg" alt="Logoipsum" width="120" height="20" />
-        <img src="/blocks/grid-hero-client-7.svg" alt="Logoipsum" width="31" height="26" />
+        <img src="/blocks/grid-hero-client-1.svg" alt="Sutrix" width="32" height="26" />
+        <img src="/blocks/grid-hero-client-2.svg" alt="Sutrix" width="121" height="18" />
+        <img src="/blocks/grid-hero-client-3.svg" alt="Sutrix" width="29" height="26" />
+        <img src="/blocks/grid-hero-client-4.svg" alt="Sutrix" width="57" height="26" />
+        <img src="/blocks/grid-hero-client-5.svg" alt="Sutrix" width="110" height="26" />
+        <img src="/blocks/grid-hero-client-6.svg" alt="Sutrix" width="120" height="20" />
+        <img src="/blocks/grid-hero-client-7.svg" alt="Sutrix" width="31" height="26" />
       </div>
     </div>
   </div>
@@ -5409,7 +5409,7 @@ export function HeroGrid() {
     <section className="dh-grid">
       <div className="dh-grid-inner">
         <header className="dh-grid-nav">
-          <a href="/"><img src="/blocks/grid-hero-logo.svg" alt="Logoipsum" width="120" height="21" /></a>
+          <a href="/"><img src="/blocks/grid-hero-logo.svg" alt="Sutrix" width="120" height="21" /></a>
           <nav>
             <a href="#">Product <Chevron /></a>
             <a href="#">Docs <Chevron /></a>
@@ -5459,7 +5459,7 @@ export function HeroGrid() {
           <p>Trusted by teams at the world’s leading companies.</p>
           <div>
             {clients.map((size, index) => (
-              <img key={index} src={"/blocks/grid-hero-client-" + (index + 1) + ".svg"} alt="Logoipsum" {...size} />
+              <img key={index} src={"/blocks/grid-hero-client-" + (index + 1) + ".svg"} alt="Sutrix" {...size} />
             ))}
           </div>
         </div>
@@ -5478,8 +5478,8 @@ export function HeroGrid() {
     html: `<section class="dh-signin">
   <div class="dh-signin-frame">
     <header>
-      <a href="#"><img src="/blocks/grid-hero-logo.svg" alt="Logoipsum" width="120" height="21" /></a>
-      <p>New to Logoipsum? <a class="dh-signin-ghost" href="#">Create an account</a></p>
+      <a href="#"><img src="/blocks/grid-hero-logo.svg" alt="Sutrix" width="120" height="21" /></a>
+      <p>New to Sutrix? <a class="dh-signin-ghost" href="#">Create an account</a></p>
     </header>
     <main>
       <form action="#">
@@ -5503,7 +5503,7 @@ export function HeroGrid() {
       </form>
     </main>
     <footer>
-      <p>© 2026 Logoipsum Inc.</p>
+      <p>© 2026 Sutrix Inc.</p>
       <p>By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy policy</a>.</p>
     </footer>
   </div>
@@ -5781,8 +5781,8 @@ export function SignIn({ onSubmit }) {
     <section className="dh-signin">
       <div className="dh-signin-frame">
         <header>
-          <a href="/"><img src="/blocks/grid-hero-logo.svg" alt="Logoipsum" width="120" height="21" /></a>
-          <p>New to Logoipsum? <a className="dh-signin-ghost" href="#">Create an account</a></p>
+          <a href="/"><img src="/blocks/grid-hero-logo.svg" alt="Sutrix" width="120" height="21" /></a>
+          <p>New to Sutrix? <a className="dh-signin-ghost" href="#">Create an account</a></p>
         </header>
         <main>
           <form onSubmit={onSubmit}>
@@ -5806,7 +5806,7 @@ export function SignIn({ onSubmit }) {
           </form>
         </main>
         <footer>
-          <p>© 2026 Logoipsum Inc.</p>
+          <p>© 2026 Sutrix Inc.</p>
           <p>By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy policy</a>.</p>
         </footer>
       </div>
@@ -6288,7 +6288,7 @@ export function FeatureGrid() {
     </div>
     <div class="dh-footer-grid">
       <div class="dh-footer-brand">
-        <a href="#" aria-label="Logoipsum"><svg role="img" aria-label="Logoipsum" viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg" fill="none"><g><path fill="currentColor" d="M201.495 9.38013H211.275L220.377 25.0806L229.509 9.38013H239.288V30H234.693V9.58633L222.822 30H217.961L206.061 9.58633V30H201.495V9.38013ZM172.037 21.9877C168.561 21.9877 165.763 19.1893 165.763 15.6839C165.763 12.208 168.561 9.38013 172.037 9.38013H198.696V13.9754H172.037C171.095 13.9754 170.329 14.7413 170.329 15.6839C170.329 16.656 171.095 17.4219 172.037 17.4219H192.392C195.868 17.4219 198.696 20.2203 198.696 23.7256C198.696 27.2015 195.868 30 192.392 30H165.763V25.4341H192.392C193.335 25.4341 194.1 24.6682 194.1 23.7256C194.1 22.7535 193.335 21.9877 192.392 21.9877H172.037ZM155.34 9.38013C159.758 9.38013 163.352 12.9739 163.352 17.4219C163.352 21.8404 159.758 25.4341 155.34 25.4341H134.72V30H130.154V9.38013H155.34ZM155.31 20.8388C157.225 20.8388 158.757 19.3071 158.757 17.4219C158.757 15.5072 157.225 13.9754 155.31 13.9754H134.72V20.8388H155.31ZM105.592 13.9754C102.41 13.9754 99.8477 16.5382 99.8477 19.69C99.8477 22.8714 102.41 25.4341 105.592 25.4341H122.618V21.8404H105.15V17.2746H127.213V30H105.592C99.8772 30 95.2819 25.4047 95.2819 19.69C95.2819 14.0049 99.8772 9.38013 105.592 9.38013H127.213V13.9754H105.592ZM65.7168 30V9.38013H70.2826V25.4341H93.3474V30H65.7168Z"/></g><g><path fill="currentColor" d="M52 40H33L25.6569 32.6569C24.596 31.596 24 30.1571 24 28.6569C24 25.5327 26.5327 23 29.6569 23H36L45 32H52V40ZM29 40H9L0 31V23H8.27208C10.659 23 12.9482 23.9482 14.636 25.636L29 40ZM19 12H0V3H28L31 0L46 15V23H36L22 9L19 12ZM0 13H10V14H0V13ZM0 15H10V16H0V15ZM0 17H10V18H0V17ZM0 19H10V20H0V19ZM0 21H10V22H0V21Z"/></g></svg></a>
+        <a href="#" aria-label="Sutrix"><svg role="img" aria-label="Sutrix" viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg" fill="none"><g><path fill="currentColor" d="M201.495 9.38013H211.275L220.377 25.0806L229.509 9.38013H239.288V30H234.693V9.58633L222.822 30H217.961L206.061 9.58633V30H201.495V9.38013ZM172.037 21.9877C168.561 21.9877 165.763 19.1893 165.763 15.6839C165.763 12.208 168.561 9.38013 172.037 9.38013H198.696V13.9754H172.037C171.095 13.9754 170.329 14.7413 170.329 15.6839C170.329 16.656 171.095 17.4219 172.037 17.4219H192.392C195.868 17.4219 198.696 20.2203 198.696 23.7256C198.696 27.2015 195.868 30 192.392 30H165.763V25.4341H192.392C193.335 25.4341 194.1 24.6682 194.1 23.7256C194.1 22.7535 193.335 21.9877 192.392 21.9877H172.037ZM155.34 9.38013C159.758 9.38013 163.352 12.9739 163.352 17.4219C163.352 21.8404 159.758 25.4341 155.34 25.4341H134.72V30H130.154V9.38013H155.34ZM155.31 20.8388C157.225 20.8388 158.757 19.3071 158.757 17.4219C158.757 15.5072 157.225 13.9754 155.31 13.9754H134.72V20.8388H155.31ZM105.592 13.9754C102.41 13.9754 99.8477 16.5382 99.8477 19.69C99.8477 22.8714 102.41 25.4341 105.592 25.4341H122.618V21.8404H105.15V17.2746H127.213V30H105.592C99.8772 30 95.2819 25.4047 95.2819 19.69C95.2819 14.0049 99.8772 9.38013 105.592 9.38013H127.213V13.9754H105.592ZM65.7168 30V9.38013H70.2826V25.4341H93.3474V30H65.7168Z"/></g><g><path fill="currentColor" d="M52 40H33L25.6569 32.6569C24.596 31.596 24 30.1571 24 28.6569C24 25.5327 26.5327 23 29.6569 23H36L45 32H52V40ZM29 40H9L0 31V23H8.27208C10.659 23 12.9482 23.9482 14.636 25.636L29 40ZM19 12H0V3H28L31 0L46 15V23H36L22 9L19 12ZM0 13H10V14H0V13ZM0 15H10V16H0V15ZM0 17H10V18H0V17ZM0 19H10V20H0V19ZM0 21H10V22H0V21Z"/></g></svg></a>
         <p>Planning for teams that build things meant to last.</p>
       </div>
       <div>
@@ -6313,7 +6313,7 @@ export function FeatureGrid() {
       </div>
     </div>
     <div class="dh-footer-base">
-      <small>© 2026 Logoipsum Inc.</small>
+      <small>© 2026 Sutrix Inc.</small>
       <nav aria-label="Social">
         <a href="#">X</a>
         <a href="#">GitHub</a>
@@ -6502,7 +6502,7 @@ export function FooterGlow({ onSubmit }) {
         </div>
         <div className="dh-footer-grid">
           <div className="dh-footer-brand">
-            <a href="/" aria-label="Logoipsum"><Logo /></a>
+            <a href="/" aria-label="Sutrix"><Logo /></a>
             <p>Planning for teams that build things meant to last.</p>
           </div>
           {columns.map((column) => (
@@ -6515,7 +6515,7 @@ export function FooterGlow({ onSubmit }) {
           ))}
         </div>
         <div className="dh-footer-base">
-          <small>© 2026 Logoipsum Inc.</small>
+          <small>© 2026 Sutrix Inc.</small>
           <nav aria-label="Social">
             <a href="#">X</a>
             <a href="#">GitHub</a>
@@ -6541,19 +6541,19 @@ export function FooterGlow({ onSubmit }) {
       <table role="presentation" width="400" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border:1px solid #e3e3e0;border-radius:10px;overflow:hidden;background:#ffffff;">
         <tr>
           <td height="96" valign="top" bgcolor="#1647d6" background="/emails/dither-header.png" style="height:76px;padding:20px 24px 0;background:#1647d6 url(/emails/dither-header.png) center top / 100% 96px no-repeat;">
-            <img src="/emails/logo-white.png" width="114" height="20" alt="Logoipsum" style="display:block;border:0;" />
+            <img src="/emails/logo-white.png" width="114" height="20" alt="Sutrix" style="display:block;border:0;" />
           </td>
         </tr>
         <tr>
           <td style="padding:12px 24px 24px;">
-            <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">Sign in to Logoipsum</h1>
+            <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">Sign in to Sutrix</h1>
             <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#5c5c5c;">Use the button below to sign in. It works once and expires in 15 minutes.</p>
-            <a href="https://example.com/sign-in?token=abc123" style="display:inline-block;padding:7px 14px;border:1px solid #1647d6;border-radius:7px;background:#2563ff;color:#ffffff;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-0.01em;text-decoration:none;">Sign in to Logoipsum</a>
+            <a href="https://example.com/sign-in?token=abc123" style="display:inline-block;padding:7px 14px;border:1px solid #1647d6;border-radius:7px;background:#2563ff;color:#ffffff;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-0.01em;text-decoration:none;">Sign in to Sutrix</a>
             <p style="margin:20px 0 0;padding-top:16px;border-top:1px solid #e3e3e0;font-size:12px;line-height:18px;color:#8a8a8a;">If you did not ask for this, you can ignore this email.</p>
           </td>
         </tr>
       </table>
-      <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Logoipsum · 100 Example Street, Springfield</p>
+      <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Sutrix · 100 Example Street, Springfield</p>
     </td>
   </tr>
 </table>`,
@@ -6572,19 +6572,19 @@ export function FooterGlow({ onSubmit }) {
           <table role="presentation" width="400" cellpadding="0" cellspacing="0" style="width:100%;max-width:400px;border:1px solid #e3e3e0;border-radius:10px;overflow:hidden;background:#ffffff;">
             <tr>
               <td height="96" valign="top" bgcolor="#1647d6" background="https://designs.here/emails/dither-header.png" style="height:76px;padding:20px 24px 0;background:#1647d6 url(https://designs.here/emails/dither-header.png) center top / 100% 96px no-repeat;">
-                <img src="https://designs.here/emails/logo-white.png" width="114" height="20" alt="Logoipsum" style="display:block;border:0;" />
+                <img src="https://designs.here/emails/logo-white.png" width="114" height="20" alt="Sutrix" style="display:block;border:0;" />
               </td>
             </tr>
             <tr>
               <td style="padding:12px 24px 24px;">
-                <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">Sign in to Logoipsum</h1>
+                <h1 style="margin:0 0 4px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.02em;color:#171717;">Sign in to Sutrix</h1>
                 <p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#5c5c5c;">Use the button below to sign in. It works once and expires in 15 minutes.</p>
-                <a href="https://example.com/sign-in?token=abc123" style="display:inline-block;padding:7px 14px;border:1px solid #1647d6;border-radius:7px;background:#2563ff;color:#ffffff;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-0.01em;text-decoration:none;">Sign in to Logoipsum</a>
+                <a href="https://example.com/sign-in?token=abc123" style="display:inline-block;padding:7px 14px;border:1px solid #1647d6;border-radius:7px;background:#2563ff;color:#ffffff;font-size:13px;line-height:18px;font-weight:500;letter-spacing:-0.01em;text-decoration:none;">Sign in to Sutrix</a>
                 <p style="margin:20px 0 0;padding-top:16px;border-top:1px solid #e3e3e0;font-size:12px;line-height:18px;color:#8a8a8a;">If you did not ask for this, you can ignore this email.</p>
               </td>
             </tr>
           </table>
-          <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Logoipsum · 100 Example Street, Springfield</p>
+          <p style="margin:16px 0 0;font-size:11px;line-height:16px;color:#8a8a8a;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">Sutrix · 100 Example Street, Springfield</p>
         </td>
       </tr>
     </table>
@@ -6604,17 +6604,17 @@ export function DitherSignInEmail({ link = "https://example.com/sign-in?token=ab
       <Body style={{ margin: 0, padding: "32px 16px", background: "#ffffff", fontFamily: font }}>
         <Container style={{ width: "100%", maxWidth: 400, border: "1px solid #e3e3e0", borderRadius: 10, overflow: "hidden", background: "#ffffff" }}>
           <Section style={{ height: 96, background: "#1647d6 url(" + images + "/dither-header.png) center top / 100% 96px no-repeat" }}>
-            <Img src={images + "/logo-white.png"} width={114} height={20} alt="Logoipsum" style={{ display: "block", margin: "20px 24px 56px" }} />
+            <Img src={images + "/logo-white.png"} width={114} height={20} alt="Sutrix" style={{ display: "block", margin: "20px 24px 56px" }} />
           </Section>
           <Section style={{ padding: "12px 24px 24px" }}>
             <Heading style={{ margin: "0 0 4px", fontSize: 16, lineHeight: "24px", fontWeight: 500, letterSpacing: "-0.02em", color: "#171717" }}>
-              Sign in to Logoipsum
+              Sign in to Sutrix
             </Heading>
             <Text style={{ margin: "0 0 20px", fontSize: 13, lineHeight: "20px", color: "#5c5c5c" }}>
               Use the button below to sign in. It works once and expires in {minutes} minutes.
             </Text>
             <Button href={link} style={{ padding: "7px 14px", border: "1px solid #1647d6", borderRadius: 7, background: "#2563ff", color: "#ffffff", fontSize: 13, lineHeight: "18px", fontWeight: 500, letterSpacing: "-0.01em", textDecoration: "none" }}>
-              Sign in to Logoipsum
+              Sign in to Sutrix
             </Button>
             <Text style={{ margin: "20px 0 0", paddingTop: 16, borderTop: "1px solid #e3e3e0", fontSize: 12, lineHeight: "18px", color: "#8a8a8a" }}>
               If you did not ask for this, you can ignore this email.
@@ -6622,7 +6622,7 @@ export function DitherSignInEmail({ link = "https://example.com/sign-in?token=ab
           </Section>
         </Container>
         <Text style={{ margin: "16px 0 0", fontSize: 11, lineHeight: "16px", color: "#8a8a8a", textAlign: "center", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
-          Logoipsum · 100 Example Street, Springfield
+          Sutrix · 100 Example Street, Springfield
         </Text>
       </Body>
     </Html>
