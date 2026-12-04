@@ -238,7 +238,7 @@ const codeText = files.react.map((file) => file.code).join('\n\n');
     const width = target.scrollWidth || target.offsetWidth;
     const height = target.scrollHeight || target.offsetHeight;
     if (!width || !height) return;
-    const base = Math.min(frame.clientWidth / width, frame.clientHeight / height, 2.5);
+    const base = Math.min(frame.clientWidth / width, frame.clientHeight / height, 1);
     const extra = Number(frame.dataset.sizeScale || 1);
     target.style.transformOrigin = 'center center';
     target.style.transform = `scale(${base * extra})`;
