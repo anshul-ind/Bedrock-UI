@@ -1,0 +1,132 @@
+---
+import shaderVideo from '../../../shader.mp4?url';
+
+interface Props {
+  brand: string;
+}
+const { brand } = Astro.props;
+/** Set to '' to show the empty-source hint instead of a clip. */
+const VIDEO_SRC = shaderVideo;
+---
+
+<div class="frame" data-demo data-src={VIDEO_SRC}>
+  <div class="chrome">
+    <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="url">{brand}.dev</span>
+  </div>
+  <div class="screen">
+    <video playsinline preload="none"></video>
+    <button class="play" type="button" data-play aria-label="Play">
+      <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
+        <path d="M8.2 5.4v11.2l9.2-5.6-9.2-5.6z" fill="#07080b"></path>
+      </svg>
+    </button>
+    {!VIDEO_SRC && <p class="hint">Set VIDEO_SRC to play this preview.</p>}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((frame) => {
+    const video = frame.querySelector('video');
+    const play = frame.querySelector<HTMLButtonElement>('[data-play]');
+    if (!video || !play) return;
+    const src = frame.dataset.src ?? '';
+    play.addEventListener('click', () => {
+      if (!src) return;
+      video.src = src;
+      play.hidden = true;
+      video.controls = true;
+      video.play().catch(() => {});
+    });
+  });
+</script>
+
+<style>
+  .frame {
+    width: min(960px, 100%);
+    margin: clamp(56px, 9vh, 96px) auto 0;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.65);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 12px;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .url {
+    color: var(--mute);
+    font-size: 12px;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 14px;
+    background:
+      radial-gradient(80% 55% at 50% 100%, rgba(59, 109, 255, 0.38), transparent 70%),
+      #0b0d13;
+  }
+  .screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #0b0d13;
+  }
+  .screen video:not([src]) {
+    display: none;
+  }
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 0.25s;
+  }
+  .play svg {
+    display: block;
+    margin-left: 3px;
+  }
+  .play[hidden] {
+    display: none;
+  }
+  .play:hover {
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+  .hint {
+    position: absolute;
+    top: calc(50% + 56px);
+    left: 50%;
+    margin: 0;
+    color: var(--mute);
+    font-size: 13px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+</style>
