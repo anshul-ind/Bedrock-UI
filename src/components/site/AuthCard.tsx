@@ -45,15 +45,22 @@ export default function AuthCard({ mode, plan }: { mode: Mode; plan?: string }) 
         : mode === 'signup'
           ? await signUp(name, email, password)
           : await forgotPassword(email);
+    if (result.ok) {
+      window.location.href = '/';
+      return;
+    }
     setStatus('error');
-    setMessage(result.ok ? 'Signed in.' : result.error);
+    setMessage(result.error);
   }
 
   async function google() {
     setStatus('loading');
+    setMessage('');
     const result = await signInWithGoogle();
-    setStatus('error');
-    setMessage(result.ok ? 'Signed in.' : result.error);
+    if (!result.ok) {
+      setStatus('error');
+      setMessage(result.error);
+    }
   }
 
   return (

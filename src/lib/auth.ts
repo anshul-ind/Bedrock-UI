@@ -1,19 +1,57 @@
-export type AuthResult = { ok: true } | { ok: false; error: string };
+export type AuthResult = { ok: true; redirect?: boolean } | { ok: false; error: string };
 
-// TODO: plug the auth provider in here. These stubs do not call a network and do not store a session.
-
-export async function signIn(_email: string, _password: string): Promise<AuthResult> {
-  return { ok: false, error: 'Sign-in is not connected yet.' };
+async function postAuth<T>(path: string, body: Record<string, unknown>): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
+  try {
+    const response = await fetch(`/api/auth/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(body),
+    });
+    const data = (await response.json().catch(() => ({}))) as T & { message?: string; error?: string };
+    if (!response.ok) {
+      return { ok: false, error: data.message ?? data.error ?? `Request failed (${response.status}).` };
+    }
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Network error.' };
+  }
 }
 
-export async function signUp(_name: string, _email: string, _password: string): Promise<AuthResult> {
-  return { ok: false, error: 'Account creation is not connected yet.' };
+export async function signIn(email: string, password: string): Promise<AuthResult> {
+  const res = await postAuth('sign-in/email', { email, password, callbackURL: '/' });
+  if (!res.ok) return res;
+  return { ok: true };
+}
+
+export async function signUp(name: string, email: string, password: string): Promise<AuthResult> {
+  const res = await postAuth('sign-up/email', {
+    name: name.trim() || email.split('@')[0],
+    email,
+    password,
+    callbackURL: '/',
+  });
+  if (!res.ok) return res;
+  return { ok: true };
 }
 
 export async function forgotPassword(_email: string): Promise<AuthResult> {
-  return { ok: false, error: 'Password reset is not connected yet.' };
+  return { ok: false, error: 'Password reset email is not configured yet.' };
 }
 
 export async function signInWithGoogle(): Promise<AuthResult> {
-  return { ok: false, error: 'Google sign-in is not connected yet.' };
+  const res = await postAuth<{ url?: string; redirect?: boolean }>('sign-in/social', {
+    provider: 'google',
+    callbackURL: '/',
+  });
+  if (!res.ok) return res;
+  if (res.data.url) {
+    window.location.assign(res.data.url);
+    return { ok: true, redirect: true };
+  }
+  return { ok: false, error: 'No Google OAuth redirect URL was returned.' };
+}
+
+export async function signOut(): Promise<void> {
+  await postAuth('sign-out', {});
 }
