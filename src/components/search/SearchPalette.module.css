@@ -1,0 +1,98 @@
+.trigger {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+:global(html[data-scrolled]) .trigger {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 80;
+  width: min(640px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: rgba(15, 15, 15, 0.95);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95);
+}
+
+.dialog input {
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 400 16px/1.4 'Inter Tight', system-ui, sans-serif;
+}
+
+.dialog ul {
+  max-height: min(60vh, 440px);
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.dialog ul::-webkit-scrollbar { display: none; }
+
+.dialog li button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  height: 56px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dialog li button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialog li button[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dialog img,
+.letter {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.dialog img { object-fit: cover; }
+
+.letter {
+  display: grid;
+  place-items: center;
+  background: #1a1a1a;
+  color: var(--mute);
+  font-weight: 650;
+}
+
+.dialog small,
+.empty {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.empty { padding: 16px; }
