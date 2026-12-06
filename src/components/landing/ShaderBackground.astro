@@ -17,12 +17,12 @@ void main(){
   vec2 px=gl_FragCoord.xy; vec2 g=floor(px/c); vec2 f=fract(px/c)-.5;
   float d=length(f);
   float sh=n(g*.06+vec2(t*.03,t*.015));
-  float rad=.043+.012*sh;
+  float rad=.09+.02*sh;
   float dotv=1.-smoothstep(rad-.02,rad,d);
   vec2 uv=px/r;
   float vig=1.-smoothstep(.30,.95,length((uv-vec2(.5,.55))*vec2(1.15,1.0)));
   float fade=smoothstep(0.,.30,uv.y);
-  float a=dotv*(.08+.10*sh)*vig*fade;
+  float a=dotv*(.08+.09*sh)*vig*fade;
   gl_FragColor=vec4(vec3(.027,.031,.043)+vec3(.62,.66,.74)*a,1.);
 }`;
 
@@ -34,6 +34,7 @@ void main(){
       antialias: false,
       depth: false,
       stencil: false,
+      preserveDrawingBuffer: true,
     });
     if (!gl) {
       host.classList.add('is-fallback');
