@@ -2,6 +2,8 @@
 import Stage from '../Stage.astro';
 import CatalogCard from './CatalogCard.astro';
 import Button from '../ui/Button.astro';
+import ExpandIcon from '../icons/ExpandIcon.astro';
+import CloseIcon from '../icons/CloseIcon.astro';
 import { DEFAULT_CANVAS, itemHref, moreLike, type CatalogItem } from '../../content/catalog';
 import { filesFor } from '../../data/handoff';
 import type { AccessState } from '../../lib/access';
@@ -78,7 +80,7 @@ const locked = access === 'signed-out' || access === 'no-plan';
       <div class="stage-card" id="preview">
         <div class="stage-bar">
           <div class="stage-tools">
-            <button type="button" id="full">Full screen</button>
+            <button type="button" id="full"><ExpandIcon /> Full screen</button>
             <button type="button" class="circle-btn" id="fav-btn" aria-pressed="false" aria-label="Save to favorites" title="Favorite">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" />
@@ -90,7 +92,7 @@ const locked = access === 'signed-out' || access === 'no-plan';
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
               </svg>
             </button>
-            <button type="button" id="stage-close" hidden>Close</button>
+            <button type="button" id="stage-close" hidden aria-label="Close full screen"><CloseIcon /></button>
           </div>
           <div class="seg" role="group" aria-label="Theme">
             <button type="button" data-theme="light">Light</button>
@@ -537,6 +539,8 @@ const locked = access === 'signed-out' || access === 'no-plan';
   .stage-card, .panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 28px; background: #0f0f0f; }
   .stage-card { position: relative; margin-top: 0; overflow: hidden; }
   .stage-tools { display: flex; align-items: center; gap: 8px; }
+  #full { display: inline-flex; align-items: center; gap: 8px; }
+  #stage-close { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
   .stage-media {
     container-type: inline-size;
     position: relative;
