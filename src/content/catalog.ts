@@ -59,6 +59,9 @@ export function tierForSlug(slug: string, explicitPro?: boolean): CatalogTier {
 
 export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Cards & Tickets', 'Emails', 'Backgrounds'];
 
+/** "headline" shows a short sample title on cards. "none" leaves the background alone. */
+export const CARD_TEXT: 'headline' | 'none' = 'headline';
+
 /** Sutrix stills and videos, filed by what the picture actually is. tier free is CONFIRM. */
 const sutrixCategory: Record<string, string> = {
   glowcap: 'Controls',

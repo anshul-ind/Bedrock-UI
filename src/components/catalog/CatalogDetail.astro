@@ -559,6 +559,7 @@ const seePlans = `/pricing?from=${encodeURIComponent(item.slug)}`;
   .stage-card, .panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 28px; background: #0f0f0f; }
   .stage-card { position: relative; overflow: hidden; }
   .stage-media {
+    container-type: inline-size;
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 10;
@@ -626,6 +627,8 @@ const seePlans = `/pricing?from=${encodeURIComponent(item.slug)}`;
   }
   .stage-media[data-fit='contain'] video,
   .stage-media[data-fit='contain'] img { object-fit: contain; }
+  .stage-media :global(h1) { font-size: 5.5cqw !important; }
+  .stage-media :global(p) { font-size: 1.6cqw !important; }
   .clip-toggle {
     position: absolute;
     right: 12px;

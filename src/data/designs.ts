@@ -4527,7 +4527,7 @@ export function KeyChip({ children }) {
     </g>
   </svg>
   <div class="dh-wave-content">
-    <h1>Your headline here.</h1>
+    <h1>Your headline.</h1>
     <p>Put a nav, a headline and your buttons on top. The wave sits behind them.</p>
   </div>
 </section>`,
