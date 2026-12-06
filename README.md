@@ -67,7 +67,13 @@ A merge to `main` ships to [designs.here](https://designs.here). Nobody pushes t
 | The free designs and this website           | This repo                                |
 | Pro designs, agent skills and a licence key | [designs.here/pro](https://designs.here/pro/), a one-time payment |
 
-The Pro designs, the account area, sign-in, checkout and the service behind them are kept private. The site builds and runs without them: a local copy shows the free designs, and those links simply lead nowhere.
+Sign-in is Google only. Monthly, Yearly, and Lifetime each unlock every Pro component. Access is written by the Dodo webhook, not by the page the shopper returns to.
+
+Checkout uses the official `dodopayments` SDK in test mode. Copy `.env.example` to `.env` and fill in `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, and the three product ids. In the Dodo dashboard (test mode) create a monthly product, a yearly product, and a lifetime product, then add a webhook endpoint pointing at `https://<your-host>/api/webhooks/dodo` and copy its signing secret. For localhost, forward webhooks with the tool Dodo documents for your dashboard (their webhook delivery log can also resend an event). Pay with the test card shown in Dodo's checkout docs. Replaying the same `webhook-id` does not change the subscription row.
+
+The database is a SQLite file at `data/auth.db`. This assumes one long-running Node process with a durable disk. The file does not survive a serverless or ephemeral filesystem.
+
+`CARD_TEXT` in `src/content/catalog.ts` is `"headline"` by default. Set it to `"none"` to hide sample titles on listing cards.
 
 ## Contributing
 

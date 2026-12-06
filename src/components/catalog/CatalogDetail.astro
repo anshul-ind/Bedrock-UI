@@ -435,8 +435,20 @@ const seePlans = `/pricing?from=${encodeURIComponent(item.slug)}`;
       setTimeout(() => btn.classList.remove('ok'), 1200);
     }).catch(() => {});
   });
-  document.querySelector('#access-copy')?.addEventListener('click', () => {
-    document.querySelector('#copy-prompt')?.dispatchEvent(new Event('click'));
+  document.querySelector('#access-copy')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const existing = document.querySelector('#copy-prompt');
+    if (existing) {
+      existing.dispatchEvent(new Event('click'));
+      return;
+    }
+    const response = await fetch(`/api/prompt/${slug}`, { credentials: 'same-origin' });
+    if (!response.ok) {
+      location.href = '/pricing';
+      return;
+    }
+    const body = await response.json();
+    flash(button, body.prompt || '');
   });
   const showAccess = (state) => {
     const nodes = [...document.querySelectorAll('[data-access]')];

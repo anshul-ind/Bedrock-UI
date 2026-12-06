@@ -1,4 +1,4 @@
-// TODO: read a real session. Until then this is the build-time stub PUBLIC_PRO_STUB=1.
+/** Static pages cannot see a session. Locked UI stays locked until the client confirms /api/entitlement. */
 export function getEntitlement() {
-  return import.meta.env.PUBLIC_PRO_STUB === '1';
+  return false;
 }
