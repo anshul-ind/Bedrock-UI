@@ -20,7 +20,6 @@ const searchEntries = catalog.map((item) => ({
 }));
 ---
 
-<div class="scroll-progress" aria-hidden="true"></div>
 <nav class="dock" aria-label="Primary" style="--p: 0;">
   <div class="nav-inner">
     <div class="nav-left">
@@ -48,7 +47,11 @@ const searchEntries = catalog.map((item) => ({
       <a class="plus" href="/sponsor" aria-label="Sponsor a spot" title="Sponsor a spot">+</a>
       <a class="signin" href="/signin" data-auth-link>Sign in</a>
       <a class="btn nav-cta" href="/pricing">Get access →</a>
-      <button class="menu" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
+      <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 4h12M2 8h12M2 12h12" />
+        </svg>
+      </button>
     </div>
   </div>
   <div id="nav-sheet" class="sheet" hidden>
@@ -91,13 +94,6 @@ const searchEntries = catalog.map((item) => ({
     const write = (value) => {
       root.style.setProperty('--p', value.toFixed(4));
     };
-    const prog = document.querySelector('.scroll-progress');
-    const updateProg = () => {
-      if (!prog) return;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      prog.style.transform = `scaleX(${clamp(window.scrollY / max, 0, 1).toFixed(4)})`;
-    };
-
     const tick = () => {
       rafId = 0;
       const diff = targetP - currentP;
@@ -112,7 +108,6 @@ const searchEntries = catalog.map((item) => ({
     };
 
     const onScroll = () => {
-      updateProg();
       targetP = clamp(window.scrollY / 120, 0, 1);
       if (reduced.matches) {
         if (rafId) {
@@ -131,7 +126,6 @@ const searchEntries = catalog.map((item) => ({
     targetP = clamp(window.scrollY / 120, 0, 1);
     currentP = targetP;
     write(currentP);
-    updateProg();
   }
 
   const button = root?.querySelector('.menu');
@@ -169,18 +163,6 @@ const searchEntries = catalog.map((item) => ({
 </script>
 
 <style>
-  .scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 45;
-    height: 3px;
-    background: var(--grad-accent);
-    transform-origin: left center;
-    transform: scaleX(0);
-    pointer-events: none;
-  }
   .dock {
     position: fixed;
     top: 0;
@@ -203,13 +185,24 @@ const searchEntries = catalog.map((item) => ({
     height: calc(64px - 8px * var(--p, 0));
     padding-left: calc(16px * var(--p, 0));
     padding-right: calc(10px * var(--p, 0));
+    position: relative;
     border: 1px solid rgba(255, 255, 255, calc(0.10 * var(--p, 0)));
     border-radius: 999px;
-    background: rgba(10, 12, 16, calc(0.62 * var(--p, 0)));
+    background: transparent;
     box-shadow: 0 10px 40px -12px rgba(0, 0, 0, calc(0.7 * var(--p, 0)));
-    -webkit-backdrop-filter: blur(calc(16px * var(--p, 0)));
-    backdrop-filter: blur(calc(16px * var(--p, 0)));
     pointer-events: auto;
+  }
+  .nav-inner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgba(10, 12, 16, 0.72);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    opacity: var(--p, 0);
+    pointer-events: none;
   }
   .nav-left {
     display: flex;
@@ -333,6 +326,9 @@ const searchEntries = catalog.map((item) => ({
     border-radius: 50%;
     background: transparent;
     color: var(--ink);
+  }
+  @media (min-width: 1100px) {
+    .menu { display: none !important; }
   }
   @media (max-width: 1099px) {
     .links,
