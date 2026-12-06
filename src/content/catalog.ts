@@ -1,10 +1,12 @@
 import { designs, type Design } from '../data/designs';
 import { components } from './components.manifest';
+import { categoryOrder } from './categories';
+import { generatedCatalog } from './catalog.generated';
 import { glowcapPrompt } from './story';
 import { pricing } from './pricing';
 
 export type CatalogTier = 'free' | 'pro';
-export type CatalogKind = 'component' | 'background' | 'email';
+export type CatalogKind = 'component' | 'background' | 'email' | 'svg';
 export type PreviewMode = 'fill' | 'fit';
 export type MediaFit = 'cover' | 'contain';
 export type CatalogItem = {
@@ -14,13 +16,14 @@ export type CatalogItem = {
   description: string;
   category: string;
   kind: CatalogKind;
-  source: 'template' | 'sutrix';
+  source: 'template' | 'sutrix' | 'library';
   tier: CatalogTier;
   madeFor: string[];
   tags: string[];
   license: string;
   poster?: string;
   video?: string;
+  svg?: string;
   design?: Design;
   keywords: string[];
   previewMode: PreviewMode;
@@ -73,7 +76,7 @@ export function tierForSlug(slug: string, explicitPro?: boolean): CatalogTier {
   return explicitPro || proSlugs.has(slug) ? 'pro' : 'free';
 }
 
-export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Cards & Tickets', 'Emails', 'Backgrounds'];
+export { categoryOrder };
 
 /** "headline" shows a short sample title on cards. "none" leaves the background alone. */
 export const CARD_TEXT: 'headline' | 'none' = 'headline';
@@ -198,7 +201,7 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
   };
 });
 
-const allItems: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a, b) => {
+const allItems: CatalogItem[] = [...templateItems, ...sutrixItems, ...generatedCatalog].sort((a, b) => {
   const group = categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
   if (group !== 0) return group;
   return a.name.localeCompare(b.name);

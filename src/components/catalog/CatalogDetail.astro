@@ -100,7 +100,13 @@ const locked = access === 'signed-out' || access === 'no-plan';
           </div>
         </div>
         <div class="stage-media" data-media-fit={item.mediaFit} style={`background:${item.bg}`}>
-          {item.design ? (
+          {item.svg ? (
+            <div class="svg-sizes">
+              <img src={item.svg} width="96" height="96" alt="" />
+              <img src={item.svg} width="48" height="48" alt="" />
+              <img src={item.svg} width="24" height="24" alt="" />
+            </div>
+          ) : item.design ? (
             <div class="design-sheet" data-canvas-w={canvas.w} data-canvas-h={canvas.h} style={`width:${canvas.w}px;height:${canvas.h}px`}>
               <div id="live" data-preview={item.previewMode}>
                 <Stage design={item.design} id="live-stage" />
@@ -223,6 +229,11 @@ const locked = access === 'signed-out' || access === 'no-plan';
         <p>{accessCopy.line}</p>
         {access === 'pro' ? (
           <Button id="access-copy" label="Copy prompt" copyKind="prompt">Copy prompt</Button>
+        ) : item.svg ? (
+          <>
+            <Button id="access-copy" label="Copy SVG" copyKind="svg">Copy SVG</Button>
+            <button type="button" class="text-link" id="copy-jsx" data-label="Copy JSX" data-copy-kind="jsx">Copy JSX</button>
+          </>
         ) : access === 'free' ? (
           <Button id="access-copy" label="Copy code" copyKind="code">Copy code</Button>
         ) : (
@@ -266,7 +277,7 @@ const locked = access === 'signed-out' || access === 'no-plan';
   {canCopyCode && <button type="button" id="copy-key" title="Copy the code">Copy <kbd>C</kbd></button>}
 </nav>
 
-<script define:vars={{ home, previousHref: itemHref(previous), nextHref: itemHref(next), slug: item.slug }}>
+<script define:vars={{ home, previousHref: itemHref(previous), nextHref: itemHref(next), slug: item.slug, svgUrl: item.svg ?? '' }}>
   const detailVideo = document.querySelector('[data-detail-video]');
   if (detailVideo) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -418,9 +429,20 @@ const locked = access === 'signed-out' || access === 'no-plan';
       setTimeout(() => btn.classList.remove('ok'), 1200);
     }).catch(() => {});
   });
-  document.querySelector('#access-copy')?.addEventListener('click', async (event) => {
+  document.querySelectorAll('#access-copy, #copy-jsx').forEach((button) => button.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const kind = button.getAttribute('data-copy-kind');
+    if (kind === 'svg' || kind === 'jsx') {
+      const response = await fetch(svgUrl);
+      if (!response.ok) {
+        button.textContent = 'Copy failed';
+        return;
+      }
+      const source = await response.text();
+      const jsx = `export function Icon() {\n  return (\n    ${source}\n  );\n}\n`;
+      flash(button, kind === 'jsx' ? jsx : source);
+      return;
+    }
     const response = await fetch(kind === 'code' ? `/api/component/${slug}` : `/api/prompt/${slug}`, { credentials: 'same-origin' });
     if (!response.ok) {
       if (kind === 'prompt') location.href = '/pricing';
@@ -431,7 +453,7 @@ const locked = access === 'signed-out' || access === 'no-plan';
     const files = body.files?.react || [];
     const text = kind === 'code' ? files.map((file) => file.code).join('\n\n') : (body.prompt || '');
     flash(button, text);
-  });
+  }));
   const cards = document.querySelectorAll('[data-access-card]');
   if (cards.length !== 1) console.error('Expected one access card, found ' + cards.length);
   document.querySelector('#copy-prompt')?.addEventListener('click', async (event) => {
@@ -612,6 +634,8 @@ const locked = access === 'signed-out' || access === 'no-plan';
   .stage-media[data-media-fit='contain'] video,
   .stage-media[data-media-fit='contain'] img { object-fit: contain; }
   #live { position: relative; width: 100%; height: 100%; }
+  .svg-sizes { display: flex; gap: 32px; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--ink); }
+  .svg-sizes img { display: block; }
   .stage-media :global(h1) { font-size: 5.5cqw !important; }
   .stage-media :global(p) { font-size: 1.6cqw !important; }
   .clip-toggle {

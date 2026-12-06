@@ -1,0 +1,16 @@
+{
+  "name": "Expand",
+  "slug": "expand",
+  "kind": "svg",
+  "category": "Controls",
+  "tier": "free",
+  "description": "Four corners that open a frame to full screen.",
+  "madeFor": ["HTML"],
+  "license": "Personal & client use",
+  "tags": ["icon"],
+  "added": "2026-12-06",
+  "canvas": { "w": 880, "h": 550 },
+  "aspect": 1.6,
+  "bg": "#07080b",
+  "published": true
+}
