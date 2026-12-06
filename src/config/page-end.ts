@@ -9,7 +9,7 @@ export function pageEnd(pathname: string): PageEnd {
   }
   if (path === '/account' || path === '/profile') return footerOnly;
   if (path === '/') return { faq: true, cta: true, footer: true, bare: false };
-  if (path === '/faq') return { faq: false, cta: true, footer: true, bare: false };
+  if (path === '/faq') return { faq: false, cta: false, footer: true, bare: false };
   if (path === '/pricing') return { faq: true, cta: false, footer: true, bare: false };
   if (
     path === '/components' ||
