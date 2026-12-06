@@ -31,6 +31,8 @@ export type CatalogItem = {
   mediaFit: MediaFit;
   /** Live preview is laid out at this size, then scaled to the card. */
   canvas?: { w: number; h: number };
+  /** False hides the item from lists, search, related cards, and the sitemap. */
+  published?: boolean;
 };
 
 export const DEFAULT_CANVAS = { w: 880, h: 550 };
@@ -196,11 +198,13 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
   };
 });
 
-export const catalog: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a, b) => {
+const allItems: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a, b) => {
   const group = categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
   if (group !== 0) return group;
   return a.name.localeCompare(b.name);
 });
+
+export const catalog: CatalogItem[] = allItems.filter((item) => item.published !== false);
 
 export const componentCatalog = catalog.filter((item) => item.kind !== 'background');
 export const backgroundCatalog = catalog.filter((item) => item.kind === 'background');
