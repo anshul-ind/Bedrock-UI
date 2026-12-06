@@ -17,12 +17,12 @@ void main(){
   vec2 px=gl_FragCoord.xy; vec2 g=floor(px/c); vec2 f=fract(px/c)-.5;
   float d=length(f);
   float sh=n(g*.06+vec2(t*.03,t*.015));
-  float rad=.040+.012*sh;
+  float rad=.043+.012*sh;
   float dotv=1.-smoothstep(rad-.02,rad,d);
   vec2 uv=px/r;
   float vig=1.-smoothstep(.30,.95,length((uv-vec2(.5,.55))*vec2(1.15,1.0)));
   float fade=smoothstep(0.,.30,uv.y);
-  float a=dotv*(.05+.07*sh)*vig*fade;
+  float a=dotv*(.08+.10*sh)*vig*fade;
   gl_FragColor=vec4(vec3(.027,.031,.043)+vec3(.62,.66,.74)*a,1.);
 }`;
 
@@ -99,6 +99,7 @@ void main(){
       resize();
       gl.uniform2f(resolution, canvas.width, canvas.height);
       gl.uniform1f(time, seconds);
+      // 14 CSS px. gl_FragCoord is in device pixels, so the cell is 14 times the capped DPR.
       gl.uniform1f(cell, 14 * Math.min(window.devicePixelRatio || 1, 1.5));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -173,7 +174,7 @@ void main(){
   }
   .shader.is-fallback {
     background-color: var(--bg);
-    background-image: radial-gradient(rgba(160, 170, 190, 0.10) 0.6px, transparent 1px);
+    background-image: radial-gradient(rgba(158, 168, 188, 0.22) 0.6px, transparent 1.2px);
     background-size: 14px 14px;
     -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%);
     mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 78%);
