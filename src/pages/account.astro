@@ -4,6 +4,12 @@ import Site from '../layouts/Site.astro';
 import { auth, ensureAuthReady } from '../lib/auth.server';
 import { getProfile } from '../lib/profile';
 import { site } from '../content/site';
+import { catalog, itemHref } from '../content/catalog';
+import { safeFrom } from '../lib/return-to';
+
+const fromItem = catalog.find((item) => item.slug === safeFrom(Astro.url.searchParams.get('from')));
+const backHref = fromItem ? itemHref(fromItem) : '';
+const backName = fromItem?.name ?? '';
 
 await ensureAuthReady();
 const session = await auth.api.getSession({ headers: Astro.request.headers });
@@ -16,6 +22,8 @@ const email = user.email;
 <Site title="Account · Sutrix UI" description="Your Sutrix UI account.">
   <main class="account">
     <p class="eyebrow">Account</p>
+    <p id="checkout-note" hidden>Payment received, activating your plan.</p>
+    <p id="checkout-back" hidden></p>
     <h1>{email}</h1>
     <section class="card" id="access-card" data-pro="0">
       <p class="status" id="access-status">Free account: the free components are yours. Pick a plan to unlock the rest.</p>
@@ -44,7 +52,7 @@ const email = user.email;
   </main>
 </Site>
 
-<script define:vars={{ supportEmail: site.supportEmail }}>
+<script define:vars={{ supportEmail: site.supportEmail, backHref, backName }}>
   const status = document.querySelector('#access-status');
   const planAction = document.querySelector('#plan-action');
   fetch('/api/entitlement', { credentials: 'same-origin' })
@@ -65,6 +73,29 @@ const email = user.email;
       });
     })
     .catch(() => {});
+
+  const checkoutParams = new URLSearchParams(location.search);
+  const checkoutNote = document.querySelector('#checkout-note');
+  const checkoutBack = document.querySelector('#checkout-back');
+  if (checkoutParams.get('checkout') === 'success' && checkoutNote) {
+    checkoutNote.hidden = false;
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries += 1;
+      const body = await fetch('/api/entitlement', { credentials: 'same-origin' }).then((response) => (response.ok ? response.json() : null)).catch(() => null);
+      if (body?.pro || tries >= 30) {
+        clearInterval(timer);
+        checkoutNote.textContent = body?.pro ? 'Your plan is active.' : 'Payment received. Pro activates when the webhook arrives.';
+        if (body?.pro && backHref && checkoutBack) {
+          checkoutBack.hidden = false;
+          const link = document.createElement('a');
+          link.href = backHref;
+          link.textContent = `Back to ${backName}`;
+          checkoutBack.replaceChildren(link);
+        }
+      }
+    }, 2000);
+  }
 
   document.querySelector('#sign-out')?.addEventListener('click', async () => {
     await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' });

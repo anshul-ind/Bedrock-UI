@@ -4,6 +4,7 @@ dist/
 .DS_Store
 .env
 .env.*
+!.env.example
 
 # Kept out of the public repository: the account area, sign-in, checkout return
 # and the discount. The site builds without them.

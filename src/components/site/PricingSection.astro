@@ -1,6 +1,9 @@
 ---
 import { pricing, pricingFeatures, type FeatureState } from '../../content/pricing';
 import { site } from '../../content/site';
+import { safeFrom } from '../../lib/return-to';
+
+const from = safeFrom(Astro.url.searchParams.get('from')) ?? '';
 
 const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' ? '✕' : '–');
 ---
@@ -41,7 +44,8 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
           {plan.billed && <p class="billed">{plan.billed}</p>}
           <p class="fine">{plan.fine}</p>
         </div>
-        <a class="go" href={`/sign-in?next=/pricing&plan=${plan.id}`}>Get started →</a>
+        <button type="button" class="go" data-plan={plan.id}>Get started →</button>
+        <p class="plan-error" data-error-for={plan.id} hidden></p>
         <ul>
           {pricingFeatures.map((feature) => {
             const state = feature[plan.id as 'monthly' | 'yearly' | 'lifetime'];
@@ -59,6 +63,98 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
     ))}
   </div>
 </section>
+<p class="checkout-note" id="checkout-cancelled" hidden>Checkout was cancelled. You can choose a plan again.</p>
+
+<script define:vars={{ from }}>
+  const buttons = [...document.querySelectorAll('[data-plan]')];
+  const cancelled = document.querySelector('#checkout-cancelled');
+  const params = new URLSearchParams(location.search);
+  if (params.get('checkout') === 'cancelled' && cancelled) cancelled.hidden = false;
+
+  const signInHref = (plan) => {
+    const next = new URLSearchParams({ next: '/pricing', plan });
+    if (from) next.set('from', from);
+    return `/sign-in?${next.toString()}`;
+  };
+
+  const setError = (plan, text) => {
+    const node = document.querySelector(`[data-error-for="${plan}"]`);
+    if (!node) return;
+    node.hidden = !text;
+    node.textContent = text || '';
+  };
+
+  const startCheckout = async (plan, button) => {
+    button.disabled = true;
+    const previous = button.textContent;
+    button.textContent = 'Starting checkout…';
+    setError(plan, '');
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan, from: from || undefined }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        location.href = signInHref(plan);
+        return;
+      }
+      if (!response.ok || !body.url) {
+        setError(plan, body.error || 'Could not start checkout.');
+        button.disabled = false;
+        button.textContent = previous;
+        return;
+      }
+      location.href = body.url;
+    } catch {
+      setError(plan, 'Could not start checkout.');
+      button.disabled = false;
+      button.textContent = previous;
+    }
+  };
+
+  fetch('/api/auth/get-session', { credentials: 'same-origin' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then(async (session) => {
+      const signedIn = Boolean(session?.user);
+      const entitlement = signedIn
+        ? await fetch('/api/entitlement', { credentials: 'same-origin' }).then((response) => (response.ok ? response.json() : null)).catch(() => null)
+        : null;
+      buttons.forEach((button) => {
+        const plan = button.getAttribute('data-plan');
+        if (entitlement?.pro && entitlement.plan === plan) {
+          button.textContent = 'You have this plan';
+          button.disabled = true;
+          return;
+        }
+        if (entitlement?.pro) {
+          button.textContent = 'Manage plan';
+          button.addEventListener('click', () => { location.href = '/account'; });
+          return;
+        }
+        button.textContent = signedIn ? 'Get Pro' : 'Sign in to get Pro';
+        button.addEventListener('click', () => {
+          if (!signedIn) {
+            location.href = signInHref(plan);
+            return;
+          }
+          startCheckout(plan, button);
+        });
+      });
+      const requested = params.get('plan');
+      const key = `sutrix-checkout:${requested}`;
+      if (signedIn && requested && !entitlement?.pro && !sessionStorage.getItem(key)) {
+        const button = buttons.find((item) => item.getAttribute('data-plan') === requested);
+        if (button) {
+          sessionStorage.setItem(key, '1');
+          startCheckout(requested, button);
+        }
+      }
+    })
+    .catch(() => {});
+</script>
 
 <style>
   .pricing {
@@ -197,14 +293,20 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
     height: 44px;
     margin: 8px 0 18px;
+    border: 0;
     border-radius: 999px;
     background: #fff;
     color: #141414;
+    font: inherit;
     font-weight: 650;
     text-decoration: none;
+    cursor: pointer;
   }
+  .go:disabled { opacity: 0.6; cursor: default; }
+  .plan-error, .checkout-note { margin: 0 0 12px; color: #f0b4b4; font-size: 13px; }
   ul {
     margin: 0;
     padding: 0;
