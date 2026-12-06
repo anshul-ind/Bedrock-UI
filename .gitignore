@@ -15,8 +15,7 @@ src/pages/admin.astro
 
 # Reference screen recording. Never ship it.
 20261202-1435-33_5395858.mp4
-data/sponsor-uploads/
-data/auth.db*
+data/
 
 # Artwork from a paid kit; not ours to redistribute.
 public/blocks/feature-shield.jpg
