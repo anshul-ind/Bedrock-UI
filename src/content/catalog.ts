@@ -198,6 +198,27 @@ export function itemHref(item: CatalogItem) {
   return hrefFor(item);
 }
 
+/** Three other cards. Needs a category of at least four, then the nearest category that has four. */
+export function moreLike(item: CatalogItem, list: CatalogItem[], count = 3): CatalogItem[] {
+  const sized = (category: string) => {
+    const pool = list.filter((entry) => entry.category === category);
+    if (pool.length < count + 1) return [];
+    return pool.filter((entry) => entry.slug !== item.slug).slice(0, count);
+  };
+  const same = sized(item.category);
+  if (same.length === count) return same;
+  const start = categoryOrder.indexOf(item.category);
+  const nearest = categoryOrder
+    .map((name, index) => ({ name, distance: start < 0 ? index + 1 : Math.abs(index - start) }))
+    .filter((entry) => entry.name !== item.category)
+    .sort((a, b) => a.distance - b.distance);
+  for (const entry of nearest) {
+    const picks = sized(entry.name);
+    if (picks.length === count) return picks;
+  }
+  return [];
+}
+
 export function agentText(item: CatalogItem) {
   if (item.slug === 'glowcap') {
     const files = glowcapPrompt.rows.map((row) => `${row.path} (${row.lines} lines)`).join('\n');

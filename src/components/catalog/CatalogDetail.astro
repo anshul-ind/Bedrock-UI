@@ -1,6 +1,7 @@
 ---
 import Stage from '../Stage.astro';
-import { itemHref, planLine, type CatalogItem } from '../../content/catalog';
+import CatalogCard from './CatalogCard.astro';
+import { itemHref, moreLike, type CatalogItem } from '../../content/catalog';
 import { filesFor } from '../../data/handoff';
 import { site } from '../../content/site';
 import { getEntitlement } from '../../lib/entitlement';
@@ -31,16 +32,36 @@ const tabs = [
 const home = item.kind === 'background' ? '/backgrounds' : '/components';
 const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join('\n\n') : '';
+const crumbCategory = item.category === homeLabel ? '' : item.category;
+const related = moreLike(item, list);
+const delivered = tabs.filter((tab) => tab.id !== 'figma').map((tab) => tab.label).join(', ');
+const detailRows: { label: string; value: string; href?: string }[] = [
+  { label: 'Group', value: item.category },
+  ...(item.madeFor.length ? [{ label: 'Made for', value: item.madeFor.join(', ') }] : []),
+  ...(item.design ? [{ label: 'Stack', value: 'CSS' }] : []),
+  ...(item.design && delivered ? [{ label: 'Delivered as', value: delivered }] : []),
+  { label: 'Licence', value: item.license, href: '/terms' },
+];
+const seePlans = `/pricing?from=${encodeURIComponent(item.slug)}`;
 ---
 
 <main class="detail">
+  <header class="intro">
+    <p class="crumb">
+      <a href={home}>{homeLabel}</a>
+      {crumbCategory ? ` / ${crumbCategory} / ` : ' / '}
+      <span>{item.name}</span>
+    </p>
+    <div class="chips">
+      {isProItem && <span class="chip chip-pro">Pro</span>}
+      <span class="chip">{item.category}</span>
+      <span class="chip">{item.license}</span>
+    </div>
+    <h1>{item.name}</h1>
+    <p class="lede">{item.description}</p>
+  </header>
   <div class="layout">
     <article>
-      <p class="crumb">
-        <a href={home}>{homeLabel}</a>
-        {item.kind === 'background' ? ' / ' : ` / ${item.category} / `}
-        <span>{item.name}</span>
-      </p>
       <div class="stage-card" id="preview">
         <div class="stage-bar">
           <button type="button" id="full">Full screen</button>
@@ -68,20 +89,9 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
       </div>
 
       <section class="intro-block">
-        <div class="chips">
-          <span class="chip">{item.category}</span>
-          <span class="chip">{item.license}</span>
-          {isProItem && <span class="chip chip-pro">Pro</span>}
-        </div>
-        <header class="title">
-          <div>
-            <h1>{item.name}</h1>
-            <p>{item.description}</p>
-          </div>
-        </header>
         <div class="actions">
           {isProItem && !pro ? (
-            <a class="primary unlock-btn" href={`/pricing?from=${itemHref(item)}`}>Unlock with Pro →</a>
+            <a class="primary unlock-btn" href={seePlans}>Unlock with Pro →</a>
           ) : (
             <>
               {canCopyCode && codeText && <button type="button" class="primary" data-copy={codeText} data-label="Copy code">Copy code</button>}
@@ -198,22 +208,46 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
     </article>
 
     <aside>
-      <section class="panel">
-        <dl>
-          <div><dt>Group</dt><dd>{item.category}</dd></div>
-          <div><dt>Made for</dt><dd>{item.madeFor.join(', ')}</dd></div>
-          <div><dt>Price</dt><dd>{isProItem ? 'Pro' : 'Free'}</dd></div>
-          <div><dt>Licence</dt><dd><a href="/terms">Terms</a></dd></div>
-        </dl>
-      </section>
-      <section class="panel upsell">
-        {pro ? <h2>You have Pro</h2> : (
+      <section class="panel access" data-access="out">
+        {isProItem ? (
           <>
-            <h2>Premium</h2>
-            <p>{planLine}.</p>
-            <a href="/pricing">See plans</a>
+            <p class="access-kicker"><svg class="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span class="chip chip-pro">Pro</span></p>
+            <h2>Part of Pro</h2>
+            <p>Sign in and pick a plan to unlock this component's code and rebuild prompt, and every other Pro component.</p>
+            <a class="primary" href={seePlans}>See plans</a>
+          </>
+        ) : (
+          <>
+            <h2>Free</h2>
+            <p>Copy the code, no plan needed. Pro adds the rebuild prompt for every component.</p>
+            <a class="text-link" href={seePlans}>See plans</a>
           </>
         )}
+      </section>
+      {isProItem && (
+        <section class="panel access" data-access="free" hidden>
+          <p class="access-kicker"><svg class="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span class="chip chip-pro">Pro</span></p>
+          <h2>Part of Pro</h2>
+          <p>Your account doesn't have a plan yet. Any plan unlocks this component's rebuild prompt, and every other component.</p>
+          <a class="primary" href={seePlans}>See plans</a>
+        </section>
+      )}
+      {isProItem && (
+        <section class="panel access" data-access="pro" hidden>
+          <p class="access-kicker"><span class="chip chip-pro">Pro</span></p>
+          <h2>Included in your plan.</h2>
+          <button type="button" class="primary" id="access-copy">Copy prompt</button>
+        </section>
+      )}
+      <section class="panel">
+        <dl>
+          {detailRows.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
       <section class="panel">
         <header class="sponsor-head"><h2>Sponsors</h2><span>OPEN</span></header>
@@ -223,6 +257,19 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
       </section>
     </aside>
   </div>
+  {related.length === 3 && (
+    <section class="more">
+      <header>
+        <h2>More like this</h2>
+        <a href={home}>All {homeLabel.toLowerCase()}</a>
+      </header>
+      <ul>
+        {related.map((entry) => (
+          <li><CatalogCard item={entry} /></li>
+        ))}
+      </ul>
+    </section>
+  )}
 </main>
 
 <nav class="dock" aria-label="Component">
@@ -388,6 +435,24 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
       setTimeout(() => btn.classList.remove('ok'), 1200);
     }).catch(() => {});
   });
+  document.querySelector('#access-copy')?.addEventListener('click', () => {
+    document.querySelector('#copy-prompt')?.dispatchEvent(new Event('click'));
+  });
+  const showAccess = (state) => {
+    const nodes = [...document.querySelectorAll('[data-access]')];
+    if (!nodes.some((node) => node.getAttribute('data-access') === state)) return;
+    nodes.forEach((node) => { node.hidden = node.getAttribute('data-access') !== state; });
+  };
+  fetch('/api/auth/get-session', { credentials: 'same-origin' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then(async (session) => {
+      if (!session?.user) return;
+      const entitlement = await fetch('/api/entitlement', { credentials: 'same-origin' })
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null);
+      showAccess(entitlement?.pro ? 'pro' : 'free');
+    })
+    .catch(() => {});
   document.querySelector('#copy-prompt')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const response = await fetch(`/api/prompt/${slug}`);
@@ -438,13 +503,28 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
 
 <style>
   .detail { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 0 0 calc(72px + 32px); }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+  .intro { margin-bottom: 22px; }
+  .intro h1 {
+    margin: 14px 0 0;
+    font: 700 clamp(36px, 4vw, 56px)/1.05 'Inter Tight', system-ui, sans-serif;
+    letter-spacing: -0.04em;
+  }
+  .lede { max-width: 62ch; margin: 10px 0 0; color: var(--mute); font-size: 16px; line-height: 1.45; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
   .crumb { margin: 0; }
   .crumb, .crumb a { color: var(--mute); font-size: 13px; text-decoration: none; }
   .crumb span { color: var(--ink); }
-  .title { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-top: 16px; }
-  h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
-  .title p { max-width: 62ch; margin: 6px 0 0; color: var(--mute); }
+  .access { display: grid; gap: 12px; }
+  .access h2 { border: 0; padding: 0; font-size: 18px; }
+  .access p { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.5; }
+  .access-kicker { display: flex; align-items: center; gap: 8px; }
+  .lock { color: var(--ink); }
+  .text-link { padding: 0; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; }
+  .more { margin-top: 48px; }
+  .more header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .more h2 { margin: 0; font-size: 22px; }
+  .more header a { color: var(--mute); font-size: 14px; }
+  .more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
   button, .upsell a, .become, .unlock-btn {
     padding: 9px 16px; border: 1px solid var(--line-strong); border-radius: 999px;
@@ -601,7 +681,7 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
     .stage-media { min-height: 340px; }
   }
   @media (max-width: 900px) {
-    .layout, .title, .steps-grid { grid-template-columns: 1fr; display: grid; }
+    .layout, .steps-grid, .more ul { grid-template-columns: 1fr; display: grid; }
     aside { position: static; }
   }
 </style>
