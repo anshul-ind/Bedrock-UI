@@ -4,7 +4,7 @@
 }
 
 .motion {
-  padding-bottom: 96px;
+  padding-bottom: var(--section-gap);
 }
 
 .intro {
