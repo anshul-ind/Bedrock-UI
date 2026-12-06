@@ -1,0 +1,16 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  id?: string;
+  label?: string;
+  copyKind?: 'code' | 'prompt';
+}
+const { href, type = 'button', id, label, copyKind } = Astro.props;
+---
+
+{href ? (
+  <a class="btn btn-block" href={href} id={id} data-label={label}><slot /></a>
+) : (
+  <button class="btn btn-block" type={type} id={id} data-label={label} data-copy-kind={copyKind}><slot /></button>
+)}

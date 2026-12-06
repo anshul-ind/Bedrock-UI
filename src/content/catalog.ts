@@ -29,7 +29,21 @@ export type CatalogItem = {
   /** Poster-edge colour. Letterboxed media sits on this. */
   bg: string;
   mediaFit: MediaFit;
+  /** Live preview is laid out at this size, then scaled to the card. */
+  canvas?: { w: number; h: number };
 };
+
+export const DEFAULT_CANVAS = { w: 880, h: 550 };
+
+const INTERNAL_COPY = /poster|source file|the library|sutrix ui piece/i;
+
+/** One public sentence. Internal notes about files and the library stay out. */
+export function publicDescription(name: string, category: string, raw: string) {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  if (clean && !INTERNAL_COPY.test(clean) && clean.length <= 90) return clean;
+  const line = `${name} is a ${category.toLowerCase()} piece for a page.`;
+  return line.length <= 90 ? line : name.slice(0, 90);
+}
 
 /** Editable in one place: slugs marked Pro. Everything else defaults to 'free'. */
 export const proSlugs = new Set<string>([
@@ -137,7 +151,7 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     id: `template:${design.slug}`,
     slug: design.slug,
     name: design.name,
-    description: design.description,
+    description: publicDescription(design.name, design.group, design.description),
     category: design.group,
     kind,
     source: 'template',
@@ -164,7 +178,7 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
     id: `sutrix:${slug}`,
     slug,
     name: item.title,
-    description: `${item.title} is a Sutrix UI piece. The library ships a poster${item.video ? ' and a short video' : ''}, not a source file.`,
+    description: publicDescription(item.title, category, ''),
     category,
     kind: 'component',
     source: 'sutrix',
@@ -201,23 +215,19 @@ export function itemHref(item: CatalogItem) {
   return hrefFor(item);
 }
 
-/** Three other cards. Needs a category of at least four, then the nearest category that has four. */
+/** Three other cards from the same category, else the closest category in categoryOrder. */
 export function moreLike(item: CatalogItem, list: CatalogItem[], count = 3): CatalogItem[] {
-  const sized = (category: string) => {
-    const pool = list.filter((entry) => entry.category === category);
-    if (pool.length < count + 1) return [];
-    return pool.filter((entry) => entry.slug !== item.slug).slice(0, count);
-  };
-  const same = sized(item.category);
-  if (same.length === count) return same;
+  const others = (category: string) => list.filter((entry) => entry.category === category && entry.slug !== item.slug);
+  const same = others(item.category);
+  if (same.length >= count) return same.slice(0, count);
   const start = categoryOrder.indexOf(item.category);
   const nearest = categoryOrder
-    .map((name, index) => ({ name, distance: start < 0 ? index + 1 : Math.abs(index - start) }))
+    .map((name, index) => ({ name, index, distance: start < 0 ? index + 1 : Math.abs(index - start) }))
     .filter((entry) => entry.name !== item.category)
-    .sort((a, b) => a.distance - b.distance);
+    .sort((a, b) => a.distance - b.distance || a.index - b.index);
   for (const entry of nearest) {
-    const picks = sized(entry.name);
-    if (picks.length === count) return picks;
+    const picks = others(entry.name);
+    if (picks.length >= count) return picks.slice(0, count);
   }
   return [];
 }

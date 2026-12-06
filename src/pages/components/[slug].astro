@@ -3,14 +3,17 @@ import Catalog from '../../layouts/Catalog.astro';
 import CatalogDetail from '../../components/catalog/CatalogDetail.astro';
 import { componentCatalog } from '../../content/catalog';
 import { site } from '../../config/site';
+import { accessFor } from '../../lib/access';
 
-export function getStaticPaths() {
-  return componentCatalog.map((item) => ({ params: { slug: item.slug }, props: { item } }));
-}
-const { item } = Astro.props;
+export const prerender = false;
+
+const item = componentCatalog.find((entry) => entry.slug === Astro.params.slug);
+if (!item) return new Response('Not found', { status: 404 });
+const access = await accessFor(Astro.request, item.tier);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 const slugs = item.design ? [item.design.slug] : [];
 ---
 
 <Catalog title={`${item.name} · ${site.brand}`} description={item.description} previewSlugs={slugs}>
-  <CatalogDetail item={item} list={componentCatalog} />
+  <CatalogDetail item={item} list={componentCatalog} access={access.state} entitled={access.pro} />
 </Catalog>

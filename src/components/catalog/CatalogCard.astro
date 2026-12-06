@@ -1,21 +1,24 @@
 ---
 import Stage from '../Stage.astro';
-import { CARD_TEXT, itemHref, type CatalogItem } from '../../content/catalog';
+import { CARD_TEXT, DEFAULT_CANVAS, itemHref, type CatalogItem } from '../../content/catalog';
 
 interface Props {
   item: CatalogItem;
 }
 const { item } = Astro.props;
+const canvas = item.canvas ?? DEFAULT_CANVAS;
 ---
 
 <a class="catalog-card" href={itemHref(item)}>
-  <div class="stage-wrap" data-fit-frame="card" data-preview={item.previewMode} data-fit={item.mediaFit} data-card-text={CARD_TEXT} style={`background:${item.bg}`}>
+  <div class="stage-wrap" data-preview={item.previewMode} data-media-fit={item.mediaFit} data-card-text={CARD_TEXT} style={`background:${item.bg}`}>
     {item.video ? (
       <video src={item.video} poster={item.poster} muted loop playsInline preload="metadata" disablePictureInPicture disableRemotePlayback data-clip></video>
     ) : item.poster ? (
       <img src={item.poster} alt="" loading="lazy" />
     ) : item.design ? (
-      <Stage design={item.design} lazy />
+      <div class="design-sheet" data-canvas-w={canvas.w} data-canvas-h={canvas.h} style={`width:${canvas.w}px;height:${canvas.h}px`}>
+        <Stage design={item.design} lazy />
+      </div>
     ) : null}
     {item.tier === 'pro' && (
       <span class="pro-crown" aria-label="Pro component" title="Pro">
@@ -32,23 +35,23 @@ const { item } = Astro.props;
 </a>
 
 <script>
-  const fitFrames = () => {
-    document.querySelectorAll<HTMLElement>('[data-fit-frame="card"]').forEach((frame) => {
-      if (frame.dataset.preview === 'fill') return;
-      const stage = frame.querySelector<HTMLElement>('.stage');
-      const target = stage?.querySelector<HTMLElement>('.stage-fit') || (stage?.firstElementChild as HTMLElement | null);
-      if (!stage || !target) return;
-      const width = target.scrollWidth || target.offsetWidth;
-      const height = target.scrollHeight || target.offsetHeight;
-      if (!width || !height) return;
-      const scale = Math.min(1, frame.clientWidth / width, frame.clientHeight / height);
-      target.style.transformOrigin = 'center center';
-      target.style.transform = scale < 0.995 ? `scale(${scale})` : '';
+  const scaleSheets = () => {
+    document.querySelectorAll<HTMLElement>('[data-canvas-w]').forEach((sheet) => {
+      const box = sheet.parentElement;
+      const w = Number(sheet.dataset.canvasW);
+      const h = Number(sheet.dataset.canvasH);
+      if (!box || !w || !h) return;
+      const s = box.clientWidth / w;
+      const x = (box.clientWidth - w * s) / 2;
+      const y = (box.clientHeight - h * s) / 2;
+      sheet.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
     });
   };
-  const watcher = new ResizeObserver(fitFrames);
-  document.querySelectorAll('[data-fit-frame="card"]').forEach((frame) => watcher.observe(frame));
-  fitFrames();
+  const watcher = new ResizeObserver(scaleSheets);
+  document.querySelectorAll('[data-canvas-w]').forEach((sheet) => {
+    if (sheet.parentElement) watcher.observe(sheet.parentElement);
+  });
+  scaleSheets();
 
   const clips = [...document.querySelectorAll<HTMLVideoElement>('[data-clip]')];
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -123,8 +126,8 @@ const { item } = Astro.props;
   .stage-wrap img, .stage-wrap video {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
   }
-  .stage-wrap[data-fit='contain'] img,
-  .stage-wrap[data-fit='contain'] video { object-fit: contain; }
+  .stage-wrap[data-media-fit='contain'] img,
+  .stage-wrap[data-media-fit='contain'] video { object-fit: contain; }
   .stage-wrap[data-preview='fill'] :global(.stage),
   .stage-wrap[data-preview='fill'] :global(.stage-fit),
   .stage-wrap[data-preview='fill'] :global(.stage-fit > *) {
