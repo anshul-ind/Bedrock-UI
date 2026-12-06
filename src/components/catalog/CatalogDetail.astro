@@ -48,7 +48,7 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
           </div>
         </div>
         {item.design ? (
-          <div id="live" data-fit-frame="detail">
+          <div id="live" data-fit-frame="detail" data-preview={item.previewMode}>
             <Stage design={item.design} id="live-stage" />
           </div>
         ) : (
@@ -314,16 +314,16 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
   });
   const fit = () => {
     const frame = document.querySelector('[data-fit-frame="detail"]');
-    const stage = frame?.querySelector('.stage');
+    if (!frame || frame.dataset.preview === 'fill') return;
+    const stage = frame.querySelector('.stage');
     const target = stage?.querySelector('.stage-fit') || stage?.firstElementChild;
-    if (!frame || !target) return;
+    if (!target) return;
     const width = target.scrollWidth || target.offsetWidth;
     const height = target.scrollHeight || target.offsetHeight;
     if (!width || !height) return;
-    const base = Math.min(frame.clientWidth / width, frame.clientHeight / height, 1);
-    const extra = Number(frame.dataset.sizeScale || 1);
+    const scale = Math.min(1, frame.clientWidth / width, frame.clientHeight / height);
     target.style.transformOrigin = 'center center';
-    target.style.transform = `scale(${base * extra})`;
+    target.style.transform = scale < 0.995 ? `scale(${scale})` : '';
   };
   const frame = document.querySelector('[data-fit-frame="detail"]');
   if (frame) new ResizeObserver(fit).observe(frame);
@@ -391,12 +391,31 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
   .stage-bar, .code header, .row, .sponsor-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; }
   .seg { display: flex; gap: 4px; }
   .seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: #fff; color: #07080b; }
-  .still img, .still video { display: block; width: 100%; max-height: 420px; object-fit: cover; }
   .panel h2 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
   .code header, .panel > h2 { padding: 16px 16px 12px; }
   aside .panel h2 { padding: 0 0 12px; }
   .row { min-height: 56px; border-top: 1px solid var(--line); }
-  #live { display: grid; place-items: center; height: 520px; overflow: hidden; }
+  #live { position: relative; display: grid; place-items: center; height: 520px; overflow: hidden; }
+  #live[data-preview='fill'] :global(.stage),
+  #live[data-preview='fill'] :global(.stage-fit),
+  #live[data-preview='fill'] :global(.stage-fit > *) {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    transform: none !important;
+  }
+  #live[data-preview='fill'] :global(canvas),
+  .still video, .still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+  .still { position: absolute; inset: 0; }
   .badge { margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: #fff; color: #07080b; font-size: 10px; font-style: normal; }
   .locked { margin: 0; padding: 16px; color: transparent; text-shadow: 0 0 8px rgba(255,255,255,.7); }
   .meta { margin: 0; padding: 16px; color: var(--mute); }

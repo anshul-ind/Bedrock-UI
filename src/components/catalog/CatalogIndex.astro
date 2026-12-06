@@ -53,14 +53,14 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
         {items.map((item) => (
           <li id={item.slug} data-group={item.category} data-tier={item.tier} data-name={`${item.name} ${item.category}`.toLowerCase()}>
             <a href={itemHref(item)}>
-              <div class="stage-wrap" data-fit-frame="card">
-                {item.design ? (
-                  <Stage design={item.design} lazy />
-                ) : item.video ? (
+              <div class="stage-wrap" data-fit-frame="card" data-preview={item.previewMode}>
+                {item.video ? (
                   <video src={item.video} poster={item.poster} muted loop playsInline preload="metadata" data-clip />
-                ) : (
+                ) : item.poster ? (
                   <img src={item.poster} alt="" loading="lazy" />
-                )}
+                ) : item.design ? (
+                  <Stage design={item.design} lazy />
+                ) : null}
                 {item.tier === 'pro' && (
                   <span class="pro-crown" aria-label="Pro component" title="Pro">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="#f5c542" aria-hidden="true">
@@ -119,6 +119,7 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
   search?.addEventListener('input', apply);
   const fitFrames = () => {
     document.querySelectorAll<HTMLElement>('[data-fit-frame]').forEach((frame) => {
+      if (frame.dataset.preview === 'fill') return;
       const stage = frame.querySelector<HTMLElement>('.stage');
       const target = stage?.querySelector<HTMLElement>('.stage-fit') || stage?.firstElementChild as HTMLElement | null;
       if (!stage || !target) return;
@@ -126,9 +127,8 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
       const height = target.scrollHeight || target.offsetHeight;
       if (!width || !height) return;
       const scale = Math.min(1, frame.clientWidth / width, frame.clientHeight / height);
-      const fitted = Math.max(0.45, scale);
       target.style.transformOrigin = 'center center';
-      target.style.transform = `scale(${fitted})`;
+      target.style.transform = scale < 0.995 ? `scale(${scale})` : '';
     });
   };
   const watcher = new ResizeObserver(fitFrames);
@@ -217,7 +217,26 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
   }
   li a:hover .stage-wrap { border-color: var(--line-strong); transform: translateY(-2px); }
   .stage-wrap :global(.stage) { border-radius: 0; box-shadow: none; }
-  img, video { display: block; width: 100%; height: 180px; object-fit: cover; }
+  img, video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .stage-wrap[data-preview='fill'] :global(.stage),
+  .stage-wrap[data-preview='fill'] :global(.stage-fit),
+  .stage-wrap[data-preview='fill'] :global(.stage-fit > *) {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    transform: none !important;
+  }
+  .stage-wrap[data-preview='fill'] :global(canvas),
+  .stage-wrap[data-preview='fill'] :global(video),
+  .stage-wrap[data-preview='fill'] :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .pro-crown {
     position: absolute;
     top: 8px;

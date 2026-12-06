@@ -5,6 +5,7 @@ import { pricing } from './pricing';
 
 export type CatalogTier = 'free' | 'pro';
 export type CatalogKind = 'component' | 'background' | 'email';
+export type PreviewMode = 'fill' | 'fit';
 export type CatalogItem = {
   id: string;
   slug: string;
@@ -21,6 +22,7 @@ export type CatalogItem = {
   video?: string;
   design?: Design;
   keywords: string[];
+  previewMode: PreviewMode;
 };
 
 /** Editable in one place: slugs marked Pro. Everything else defaults to 'free'. */
@@ -80,6 +82,12 @@ function kindFor(group: string): CatalogKind {
   return 'component';
 }
 
+export function previewModeFor(input: { kind: CatalogKind; video?: string; poster?: string; design?: Design }): PreviewMode {
+  if (input.kind === 'background' || input.video || input.poster) return 'fill';
+  if (input.design && /<canvas[\s>]/i.test(input.design.html)) return 'fill';
+  return 'fit';
+}
+
 function hrefFor(item: Pick<CatalogItem, 'kind' | 'slug'>) {
   return item.kind === 'background' ? `/backgrounds/${item.slug}` : `/components/${item.slug}`;
 }
@@ -102,6 +110,7 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     license: 'Personal & client use',
     design,
     keywords: [design.name, design.group, design.slug, tier].map((word) => word.toLowerCase()),
+    previewMode: previewModeFor({ kind, design }),
   };
 });
 
@@ -125,6 +134,7 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
     poster: item.poster,
     video: item.video,
     keywords: [item.title, category, item.slug, tier].map((word) => word.toLowerCase()),
+    previewMode: previewModeFor({ kind: 'component', video: item.video, poster: item.poster }),
   };
 });
 
