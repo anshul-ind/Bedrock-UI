@@ -6,6 +6,7 @@ import { pricing } from './pricing';
 export type CatalogTier = 'free' | 'pro';
 export type CatalogKind = 'component' | 'background' | 'email';
 export type PreviewMode = 'fill' | 'fit';
+export type MediaFit = 'cover' | 'contain';
 export type CatalogItem = {
   id: string;
   slug: string;
@@ -23,6 +24,11 @@ export type CatalogItem = {
   design?: Design;
   keywords: string[];
   previewMode: PreviewMode;
+  /** Width / height of the poster or video. Designs use the stage ratio. */
+  aspect: number;
+  /** Poster-edge colour. Letterboxed media sits on this. */
+  bg: string;
+  mediaFit: MediaFit;
 };
 
 /** Editable in one place: slugs marked Pro. Everything else defaults to 'free'. */
@@ -88,6 +94,34 @@ export function previewModeFor(input: { kind: CatalogKind; video?: string; poste
   return 'fit';
 }
 
+const STAGE_RATIO = 16 / 10;
+
+/** Within 8% of 16/10 the frame can crop. Otherwise the whole picture stays visible. */
+export function mediaFitFor(aspect: number): MediaFit {
+  return Math.abs(aspect - STAGE_RATIO) / STAGE_RATIO <= 0.08 ? 'cover' : 'contain';
+}
+
+/** Measured from the local poster or video. Edge colour is the average of the four corners. */
+const mediaMeta: Record<string, { aspect: number; bg: string }> = {
+  glowcap: { aspect: 1404 / 878, bg: '#F1EFE6' },
+  tuner: { aspect: 1720 / 1076, bg: '#EBE5D8' },
+  receipt: { aspect: 1440 / 900, bg: '#E4E2D8' },
+  'after-dark': { aspect: 1272 / 796, bg: '#1F1C27' },
+  'ember-tide': { aspect: 1338 / 836, bg: '#121218' },
+  signals: { aspect: 1728 / 1080, bg: '#2A2E30' },
+  skein: { aspect: 1360 / 850, bg: '#02060A' },
+  'glass-tabs': { aspect: 1500 / 938, bg: '#D4D4D4' },
+  midwater: { aspect: 1418 / 886, bg: '#DEDAD0' },
+  filters: { aspect: 1692 / 1058, bg: '#F0EDE4' },
+  trail: { aspect: 1620 / 1012, bg: '#27201B' },
+  'tear-ticket': { aspect: 1474 / 922, bg: '#E6E2D6' },
+  cedro: { aspect: 1460 / 912, bg: '#E0E7D7' },
+  selvedge: { aspect: 1586 / 992, bg: '#0A0A0A' },
+  swish: { aspect: 1532 / 958, bg: '#0C0D11' },
+  taffy: { aspect: 1222 / 764, bg: '#ECEBE5' },
+  volta: { aspect: 1462 / 914, bg: '#EAE9E4' },
+};
+
 function hrefFor(item: Pick<CatalogItem, 'kind' | 'slug'>) {
   return item.kind === 'background' ? `/backgrounds/${item.slug}` : `/components/${item.slug}`;
 }
@@ -111,6 +145,9 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     design,
     keywords: [design.name, design.group, design.slug, tier].map((word) => word.toLowerCase()),
     previewMode: previewModeFor({ kind, design }),
+    aspect: STAGE_RATIO,
+    bg: '#07080b',
+    mediaFit: 'cover',
   };
 });
 
@@ -119,6 +156,7 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
   const category = sutrixCategory[item.slug] ?? 'Blocks';
   const tier = tierForSlug(slug);
   const madeFor = ['React', 'HTML'];
+  const meta = mediaMeta[item.slug] ?? { aspect: STAGE_RATIO, bg: '#07080b' };
   return {
     id: `sutrix:${slug}`,
     slug,
@@ -135,6 +173,9 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
     video: item.video,
     keywords: [item.title, category, item.slug, tier].map((word) => word.toLowerCase()),
     previewMode: previewModeFor({ kind: 'component', video: item.video, poster: item.poster }),
+    aspect: meta.aspect,
+    bg: meta.bg,
+    mediaFit: mediaFitFor(meta.aspect),
   };
 });
 
