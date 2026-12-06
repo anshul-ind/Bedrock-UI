@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+import AuthCard from '../components/site/AuthCard';
+import { callbackPath, safeFrom, safeNext, safePlan } from '../lib/return-to';
+
+const plan = safePlan(Astro.url.searchParams.get('plan'));
+const from = safeFrom(Astro.url.searchParams.get('from'));
+const next = safeNext(Astro.url.searchParams.get('next'));
+const callbackURL = callbackPath(next, plan, from);
+const notice = plan ? 'Sign in first so your plan is saved to your account.' : undefined;
+---
+
+<Site title="Sign in · Sutrix UI" description="Sign in to Sutrix UI with Google.">
+  <AuthCard client:load mode="signin" plan={plan ?? undefined} callbackURL={callbackURL} notice={notice} />
+</Site>

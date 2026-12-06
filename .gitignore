@@ -8,7 +8,6 @@ dist/
 # Kept out of the public repository: the account area, sign-in, checkout return
 # and the discount. The site builds without them.
 src/private/
-src/pages/account.astro
 src/pages/login.astro
 src/pages/welcome.astro
 src/pages/admin.astro

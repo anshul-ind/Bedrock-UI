@@ -41,7 +41,7 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
           {plan.billed && <p class="billed">{plan.billed}</p>}
           <p class="fine">{plan.fine}</p>
         </div>
-        <a class="go" href={`/signin?plan=${plan.id}`}>Get started →</a>
+        <a class="go" href={`/sign-in?next=/pricing&plan=${plan.id}`}>Get started →</a>
         <ul>
           {pricingFeatures.map((feature) => {
             const state = feature[plan.id as 'monthly' | 'yearly' | 'lifetime'];

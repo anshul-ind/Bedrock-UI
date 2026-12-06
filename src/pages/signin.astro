@@ -1,10 +1,4 @@
 ---
-import Site from '../layouts/Site.astro';
-import AuthCard from '../components/site/AuthCard';
-
-const plan = Astro.url.searchParams.get('plan') ?? undefined;
+export const prerender = false;
+return Astro.redirect(`/sign-in${Astro.url.search}`);
 ---
-
-<Site title="Sign in · Sutrix UI" description="Sign in to Sutrix UI.">
-  <AuthCard client:load mode="signin" plan={plan} />
-</Site>

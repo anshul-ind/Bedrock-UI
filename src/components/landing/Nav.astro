@@ -45,8 +45,8 @@ const searchEntries = catalog.map((item) => ({
       ))}
       <SearchPalette client:load entries={searchEntries} />
       <a class="plus" href="/sponsor" aria-label="Sponsor a spot" title="Sponsor a spot">+</a>
-      <a class="signin" href="/signin" data-auth-link>Sign in</a>
-      <a class="btn nav-cta" href="/pricing">Get access →</a>
+      <a class="signin" href="/sign-in" data-auth-link>Sign in</a>
+      <a class="btn nav-cta" href="/pricing" data-nav-cta>Get access →</a>
       <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" />
@@ -59,7 +59,8 @@ const searchEntries = catalog.map((item) => ({
       {site.nav.map((link) => (
         <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
       ))}
-      <a href="/signin" data-auth-link>Sign in</a>
+      <a href="/sign-in" data-auth-link>Sign in</a>
+      <a href="/pricing" data-nav-cta>Get access →</a>
     </nav>
   </div>
 </nav>
@@ -71,14 +72,26 @@ const searchEntries = catalog.map((item) => ({
       const user = data && data.user;
       if (!user) return;
       document.querySelectorAll('[data-auth-link]').forEach((el) => {
-        el.textContent = `Sign out (${user.name || user.email})`;
-        el.setAttribute('href', '#signout');
-        el.addEventListener('click', async (e) => {
-          e.preventDefault();
-          await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' });
-          window.location.reload();
-        });
+        el.textContent = 'Account';
+        el.setAttribute('href', '/account');
+        el.classList.add('account-pill');
       });
+      fetch('/api/entitlement', { credentials: 'include' })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((body) => {
+          document.querySelectorAll('[data-nav-cta]').forEach((el) => {
+            if (body?.pro) {
+              el.textContent = 'Pro';
+              el.setAttribute('href', '/account');
+              el.classList.add('pro-chip');
+              el.classList.remove('btn');
+            } else {
+              el.textContent = 'Get Pro';
+              el.setAttribute('href', '/pricing');
+            }
+          });
+        })
+        .catch(() => {});
     })
     .catch(() => {});
 
@@ -253,6 +266,21 @@ const searchEntries = catalog.map((item) => ({
   .signin:hover,
   .links a[aria-current='page'] {
     color: var(--ink);
+  }
+  .account-pill {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #1c1f27;
+    color: var(--ink);
+  }
+  .pro-chip {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: transparent;
+    color: #f5c542;
+    box-shadow: none;
   }
   .links a[aria-current='page'] {
     font-weight: 600;

@@ -18,7 +18,7 @@ const links = [
   { href: '/pricing', label: 'Pricing' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/faq', label: 'FAQ' },
-  { href: '/signin', label: 'Sign in' },
+  { href: '/sign-in', label: 'Sign in' },
 ];
 ---
 
@@ -26,7 +26,7 @@ const links = [
   // Signed-in members see "Account" where everyone else sees "Sign in".
   fetch(apiUrl + '/auth/me', { credentials: 'include' })
     .then((response) => {
-      const link = document.querySelector('.nav-links a[href="/signin"]');
+      const link = document.querySelector('.nav-links a[href="/sign-in"]');
       if (!response.ok) return;
       // The rest of the page reads this.
       document.documentElement.dataset.member = '';

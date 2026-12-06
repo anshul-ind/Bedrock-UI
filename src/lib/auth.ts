@@ -39,10 +39,10 @@ export async function forgotPassword(_email: string): Promise<AuthResult> {
   return { ok: false, error: 'Password reset email is not configured yet.' };
 }
 
-export async function signInWithGoogle(): Promise<AuthResult> {
+export async function signInWithGoogle(callbackURL = '/'): Promise<AuthResult> {
   const res = await postAuth<{ url?: string; redirect?: boolean }>('sign-in/social', {
     provider: 'google',
-    callbackURL: '/',
+    callbackURL,
   });
   if (!res.ok) return res;
   if (res.data.url) {

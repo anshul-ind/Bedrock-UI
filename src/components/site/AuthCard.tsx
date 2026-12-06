@@ -10,7 +10,17 @@ const copy: Record<Mode, { title: string; sub: string; action: string }> = {
   forgot: { title: 'Reset password', sub: 'We will send a reset link when mail is connected.', action: 'Send reset link' },
 };
 
-export default function AuthCard({ mode, plan }: { mode: Mode; plan?: string }) {
+export default function AuthCard({
+  mode,
+  plan,
+  callbackURL = '/',
+  notice,
+}: {
+  mode: Mode;
+  plan?: string;
+  callbackURL?: string;
+  notice?: string;
+}) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const text = copy[mode];
@@ -56,7 +66,7 @@ export default function AuthCard({ mode, plan }: { mode: Mode; plan?: string }) 
   async function google() {
     setStatus('loading');
     setMessage('');
-    const result = await signInWithGoogle();
+    const result = await signInWithGoogle(callbackURL);
     if (!result.ok) {
       setStatus('error');
       setMessage(result.error);
@@ -68,22 +78,32 @@ export default function AuthCard({ mode, plan }: { mode: Mode; plan?: string }) 
       <form className={styles.card} onSubmit={onSubmit} noValidate>
         <h1>{text.title}</h1>
         <p className={styles.sub}>{text.sub}</p>
-        {plan && <p className={styles.plan}>Selected plan: {plan}</p>}
+        {notice && <p className={styles.plan}>{notice}</p>}
+        {plan && !notice && <p className={styles.plan}>Selected plan: {plan}</p>}
         {mode !== 'forgot' && (
-          <button className={styles.google} type="button" onClick={google}>
+          <button className={styles.google} type="button" onClick={google} disabled={status === 'loading'}>
             <GoogleMark /> Continue with Google
           </button>
         )}
-        {mode !== 'forgot' && <p className={styles.or}>or with email</p>}
+        {mode === 'signin' && (
+          <p className={styles.note}>
+            By continuing you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a> policy.
+          </p>
+        )}
+        {mode !== 'forgot' && mode !== 'signin' && <p className={styles.or}>or with email</p>}
         {mode === 'signup' && (
           <>
             <label className="sr" htmlFor="name">Name</label>
             <input id="name" name="name" autoComplete="name" placeholder="Name (optional)" />
           </>
         )}
-        <label className="sr" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" placeholder="you@studio.com" required />
-        {mode !== 'forgot' && (
+        {mode !== 'signin' && (
+          <>
+            <label className="sr" htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" autoComplete="email" placeholder="you@studio.com" required />
+          </>
+        )}
+        {mode !== 'forgot' && mode !== 'signin' && (
           <>
             <label className="sr" htmlFor="password">Password</label>
             <input id="password" name="password" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="Password" required />
@@ -94,16 +114,12 @@ export default function AuthCard({ mode, plan }: { mode: Mode; plan?: string }) 
             <input name="terms" type="checkbox" /> I agree to the <a href="/terms">terms</a>
           </label>
         )}
-        <button className={styles.submit} type="submit" disabled={status === 'loading'}>
-          {status === 'loading' ? 'Please wait…' : text.action}
-        </button>
-        <p className={styles.message} role="alert">{message}</p>
-        {mode === 'signin' && (
-          <p className={styles.links}>
-            <a href="/forgot-password">Forgot password?</a>
-            <a href="/signup">Create an account</a>
-          </p>
+        {mode !== 'signin' && (
+          <button className={styles.submit} type="submit" disabled={status === 'loading'}>
+            {status === 'loading' ? 'Please wait…' : text.action}
+          </button>
         )}
+        <p className={styles.message} role="alert">{message}</p>
       </form>
     </section>
   );
