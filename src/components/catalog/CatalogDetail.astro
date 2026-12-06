@@ -53,7 +53,7 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
           </div>
         ) : (
           <div class="still">
-            {item.video ? <video src={item.video} poster={item.poster} muted loop playsInline controls /> : <img src={item.poster} alt="" />}
+            {item.video ? <video src={item.video} poster={item.poster} muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback data-detail-video></video> : <img src={item.poster} alt="" />}
           </div>
         )}
       </div>
@@ -222,6 +222,37 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
 </nav>
 
 <script define:vars={{ home, previousHref: itemHref(previous), nextHref: itemHref(next), slug: item.slug }}>
+  const detailVideo = document.querySelector('[data-detail-video]');
+  if (detailVideo) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    detailVideo.muted = true;
+    detailVideo.controls = false;
+    const playDetail = () => {
+      detailVideo.muted = true;
+      detailVideo.play().catch(() => {});
+    };
+    if (!reduced.matches) playDetail();
+    else {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'clip-toggle';
+      toggle.textContent = 'Play';
+      toggle.addEventListener('click', () => {
+        if (detailVideo.paused) {
+          playDetail();
+          toggle.textContent = 'Pause';
+        } else {
+          detailVideo.pause();
+          toggle.textContent = 'Play';
+        }
+      });
+      detailVideo.parentElement?.append(toggle);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) detailVideo.pause();
+      else if (!reduced.matches) playDetail();
+    });
+  }
   const stage = document.querySelector('#live .stage');
   if (stage) stage.setAttribute('data-theme', 'dark');
   const setPressed = (selector, match) => {
@@ -416,6 +447,19 @@ const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join(
     object-fit: cover;
   }
   .still { position: absolute; inset: 0; }
+  .clip-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(10, 12, 16, 0.8);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+  }
   .badge { margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: #fff; color: #07080b; font-size: 10px; font-style: normal; }
   .locked { margin: 0; padding: 16px; color: transparent; text-shadow: 0 0 8px rgba(255,255,255,.7); }
   .meta { margin: 0; padding: 16px; color: var(--mute); }
