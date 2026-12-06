@@ -4,7 +4,7 @@ const footerOnly = { faq: false, cta: false, footer: true, bare: false };
 
 export function pageEnd(pathname: string): PageEnd {
   const path = pathname.replace(/\/$/, '') || '/';
-  if (path === '/sign-in' || path === '/signin' || path === '/signup' || path === '/forgot-password') {
+  if (path === '/sign-in' || path === '/signin' || path === '/sign-up' || path === '/signup' || path === '/forgot-password') {
     return { faq: false, cta: false, footer: true, bare: true };
   }
   if (path === '/account' || path === '/profile') return footerOnly;

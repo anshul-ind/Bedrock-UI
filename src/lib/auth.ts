@@ -1,6 +1,6 @@
 export type AuthResult = { ok: true; redirect?: boolean } | { ok: false; error: string };
 
-async function postAuth<T>(path: string, body: Record<string, unknown>): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
+async function postAuth<T>(path: string, body: Record<string, unknown>): Promise<{ ok: true; data: T } | { ok: false; error: string; status: number }> {
   try {
     const response = await fetch(`/api/auth/${path}`, {
       method: 'POST',
@@ -10,17 +10,20 @@ async function postAuth<T>(path: string, body: Record<string, unknown>): Promise
     });
     const data = (await response.json().catch(() => ({}))) as T & { message?: string; error?: string };
     if (!response.ok) {
-      return { ok: false, error: data.message ?? data.error ?? `Request failed (${response.status}).` };
+      return { ok: false, status: response.status, error: data.message ?? data.error ?? `Request failed (${response.status}).` };
     }
     return { ok: true, data };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error.' };
+    return { ok: false, status: 0, error: err instanceof Error ? err.message : 'Network error.' };
   }
 }
 
 export async function signIn(email: string, password: string): Promise<AuthResult> {
   const res = await postAuth('sign-in/email', { email, password, callbackURL: '/' });
-  if (!res.ok) return res;
+  if (!res.ok) {
+    if (res.status === 429) return { ok: false, error: 'Too many attempts. Try again shortly.' };
+    return { ok: false, error: 'Email or password is incorrect.' };
+  }
   return { ok: true };
 }
 

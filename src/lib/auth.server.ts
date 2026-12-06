@@ -21,6 +21,20 @@ export const auth = betterAuth({
   trustedOrigins: [baseURL, 'http://localhost:4321', 'http://127.0.0.1:4321'],
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 8,
+    requireEmailVerification: false,
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      disableImplicitLinking: true,
+    },
+  },
+  rateLimit: {
+    enabled: true,
+  },
+  onAPIError: {
+    errorURL: `${baseURL.replace(/\/$/, '')}/sign-in`,
   },
   socialProviders:
     googleClientId && googleClientSecret
@@ -37,4 +51,10 @@ export const auth = betterAuth({
 const ready = getMigrations(auth.options).then(({ runMigrations }) => runMigrations());
 export async function ensureAuthReady() {
   await ready;
+}
+
+/** Reset mail is off until a sender is configured. This does not send mail. */
+export function passwordResetConfigured() {
+  const env = import.meta.env as Record<string, string | undefined>;
+  return Boolean(env.RESEND_API_KEY || process.env.RESEND_API_KEY || env.SMTP_HOST || process.env.SMTP_HOST || env.SMTP_URL || process.env.SMTP_URL);
 }

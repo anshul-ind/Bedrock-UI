@@ -1,0 +1,17 @@
+---
+import Site from '../layouts/Site.astro';
+import AuthCard from '../components/site/AuthCard';
+import { callbackPath, safeFrom, safeNext, safePlan } from '../lib/return-to';
+
+export const prerender = false;
+
+const plan = safePlan(Astro.url.searchParams.get('plan'));
+const from = safeFrom(Astro.url.searchParams.get('from'));
+const rawNext = Astro.url.searchParams.get('next');
+const next = rawNext ? safeNext(rawNext) : '/account';
+const callbackURL = callbackPath(next, plan, from);
+---
+
+<Site title="Create an account · Sutrix UI" description="Create a Sutrix UI account.">
+  <AuthCard client:load mode="signup" plan={plan ?? undefined} callbackURL={callbackURL} />
+</Site>
