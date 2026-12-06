@@ -15,6 +15,7 @@ export default function SearchPalette({ entries }: { entries: SearchEntry[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const [preview, setPreview] = useState<string | null>(null);
   const [box, setBox] = useState({ top: 72, left: 16 });
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -103,10 +104,14 @@ export default function SearchPalette({ entries }: { entries: SearchEntry[] }) {
   function onInputKey(event: KeyboardEvent) {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActive((value) => Math.min(results.length - 1, value + 1));
+      const next = Math.min(results.length - 1, active + 1);
+      setActive(next);
+      setPreview(results[next]?.slug ?? null);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActive((value) => Math.max(0, value - 1));
+      const next = Math.max(0, active - 1);
+      setActive(next);
+      setPreview(results[next]?.slug ?? null);
     } else if (event.key === 'Enter' && results[active]) {
       event.preventDefault();
       choose(results[active]);
@@ -142,16 +147,14 @@ export default function SearchPalette({ entries }: { entries: SearchEntry[] }) {
               type="button"
               role="option"
               aria-selected={index === active}
-              onMouseEnter={() => setActive(index)}
+              onMouseEnter={() => { setActive(index); setPreview(item.slug); }}
+              onMouseLeave={() => setPreview((current) => (current === item.slug ? null : current))}
               onClick={() => choose(item)}
             >
-              {item.image ? (
-                <img src={item.image} alt="" width={40} height={40} />
-              ) : (
-                <span className={styles.letter} aria-hidden="true">{item.title.slice(0, 1)}</span>
-              )}
-              <span>{item.title}</span>
+              <span className={styles.name}>{item.title}</span>
               <small>{item.category}</small>
+              {preview === item.slug && item.image ? <img src={item.image} alt="" width={96} height={60} /> : null}
+              <span className={styles.arrow} aria-hidden="true">↗</span>
             </button>
           </li>
         ))}
