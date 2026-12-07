@@ -6,44 +6,48 @@ Keep this file in the repo root. Every section built by Cursor must read this fi
 
 The page is **dark**, including the gallery. Feathers use the page background, not white.
 
-| Order | Section | Theme | Height model |
-|---|---|---|---|
-| 1 | Hero (nav, headline, demo video) | dark, dotted shader | normal flow |
-| 2 | Story timeline ("Three moves") | dark | pinned, about 340vh |
-| 3 | Gallery | dark cards on the page background | `--gallery-h: clamp(420px, 50vh, 560px)`, 360px below 768px |
-| 4 | FAQ, CTA, and the full footer on `/` | dark | normal flow |
+| Order | Section                          | Theme                             | Height model                                                |
+| ----- | -------------------------------- | --------------------------------- | ----------------------------------------------------------- |
+| 1     | Hero (nav, headline, demo video) | dark, dotted shader               | normal flow                                                 |
+| 2     | Story timeline ("Three moves")   | dark                              | pinned, about 340vh                                         |
+| 3     | Gallery                          | dark cards on the page background | `--gallery-h: clamp(420px, 50vh, 560px)`, 360px below 768px |
+| 4     | FAQ, CTA, and the full footer    | dark                              | normal flow                                                 |
 
-`/` has the FAQ, the CTA, and the footer. `/faq` is the FAQ in the page body, then the footer, with no CTA. `/pricing` has the FAQ and the footer, and no CTA. Components, backgrounds, detail pages, how it works, and sponsor end with the footer only. Sign-in and account have the footer only. Landing sections share `--section-gap: clamp(96px, 12vh, 160px)` from story to gallery. The FAQ uses `--faq-pad-top: clamp(128px, 18vh, 208px)` and `--faq-pad-bottom: clamp(112px, 14vh, 176px)`, so gallery to FAQ is larger on purpose. Hero to story stays 96px.
-
-The nav is scroll-scrubbed via a single `--p` (`0` to `1`, `p_target = clamp(scrollY / 120, 0, 1)`, damped `0.18` per frame): plain at `p = 0` (`64px` height, `1280px` max-width, transparent) and a glass pill at `p = 1` (`56px` height, `1080px` max-width, `rgba(10,12,16,.72)`, `blur(18px)`, `1px solid rgba(255,255,255,.10)`). There is no scroll progress line. The word Menu is not shown at 1100px and up. `--nav-offset` is `72px`. Hero dots use a 14px cell, a radius of about 1.3px (a 0.6px dot rasterized below the contrast target), `vec3(.62,.66,.74)`, and alpha `0.08` to `0.17`. A readback of the brightest centre was `#1d2026`, 22 to 27 levels above `#07080b`. Every preview sits in a box with `position: relative`, `overflow: hidden`, `isolation: isolate`, and `contain: paint`. The detail stage is the main column, `aspect-ratio: 16/10`, radius 28px, and at least 340px tall on a phone. Media within 8% of 16/10 uses `object-fit: cover`. Anything else uses `contain` on the poster's edge colour. Videos autoplay muted only while in view, at most about six at once, with no controls. Full screen uses the Fullscreen API and a fixed overlay when that API is missing. Listing-card headlines are `4cqw` and subtitles `1.5cqw`, both decorative. Detail headlines are `5.5cqw` and subtitles `1.6cqw`. `CARD_TEXT` defaults to `"headline"`. The detail page is rendered per request and shows one access card: See plans, Get Pro, Copy prompt, or Copy code. The card includes Group, Made for, and Licence, then a link to sponsor the library. See plans goes to `/pricing?from=<slug>`. Search rows are text with an arrow. A thumbnail appears only while a row is hovered or selected with the keyboard. Categories live in `src/content/categories.ts`.
+The nav is scroll-scrubbed via a single `--p` (`0` to `1`, `p_target = clamp(scrollY / 120, 0, 1)`, damped `0.18` per frame): plain at `p = 0` (`64px` height, `1280px` max-width, transparent) and a glass pill at `p = 1` (`56px` height, `1080px` max-width, `rgba(10,12,16,.62)`, `16px` blur, `1px solid rgba(255,255,255,.10)`), with `.nav-left` (`[logo] [links]`, `40px` gap) and `.nav-right` (`12px` gap). `--nav-offset` is `72px`. Hero dot shader is clipped to the hero (`14px` cell, `0.040 + 0.012*sh` radius, `vec3(.62,.66,.74)`, alpha `0.05..0.12`) with an eased bottom `mask-image` fade (`58%` to `100%`) and a `200px` `.hero-seam` gradient into `var(--bg)`. Catalog cards use a 16/10 preview frame (`#07080b`, transparent `.stage` override scoped to `.catalog-card .stage-wrap`): live-markup cards use `k0 = 0.36 * frameW / contentW`, `k = clamp(k0, 0.5, 1.35)` with `10px` min text floor and `0.90` max fit; background card headlines use `clamp(13px, 5cqw, 18px)` (`600`, `max-width: 78%`). Detail stages never scale up (`k <= 1`). Pro cards show a `28px` dark circular badge (`rgba(10,10,12,.85)`, `1px solid rgba(255,255,255,.10)`) with a `14px` `#f5c542` gold crown icon at top-right (`8px` inset). Copy code/prompt for Pro items stays on the server behind entitlement checks. Payments are gated behind `PAYMENTS_ENABLED` (`false` by default).
 
 The gallery wall is `rotateX(58deg) rotateZ(-30deg)`. Each row is duplicated and drifts on `translate3d` for 70–110s. Hover slows the drift. Reduced motion holds the wall still. Catalog pages (`/components`, `/backgrounds`) use the same dark tokens: stage `#0f0f0f`, code `#0d0d0d`, a white active pill, and a glass dock. Premium is a badge that links to `/pricing`.
 
 ## 2. Tokens
 
 ```css
-:root{
+:root {
   /* dark surfaces */
-  --bg:#07080b;           /* page */
-  --surface:#0f0f0f;      /* cards (use at 95% opacity) */
-  --ink:#f4f5f7;         /* fg */
-  --mute:#9aa0ab;        /* muted text */
-  --dim:#6b7078;         /* dimmest text, labels */
-  --line:rgba(255,255,255,.08);
-  --line-strong:rgba(255,255,255,.14);
+  --bg: #07080b; /* page */
+  --surface: #0f0f0f; /* cards (use at 95% opacity) */
+  --ink: #f4f5f7; /* fg */
+  --mute: #9aa0ab; /* muted text */
+  --dim: #6b7078; /* dimmest text, labels */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
   /* accents */
-  --neon:#7dffb2;        /* "signal" accent */
-  --blue:#3b6dff;
-  --ok-bg:#16261c; --ok-fg:#7be3a4; --ok-ring:rgba(60,207,122,.4); /* "Copied" state */
+  --neon: #7dffb2; /* "signal" accent */
+  --blue: #3b6dff;
+  --ok-bg: #16261c;
+  --ok-fg: #7be3a4;
+  --ok-ring: rgba(60, 207, 122, 0.4); /* "Copied" state */
   /* white section (gallery only) */
-  --paper:#ffffff;
-  --paper-ink:#0b0b0e;
-  --paper-mute:#55585f;
+  --paper: #ffffff;
+  --paper-ink: #0b0b0e;
+  --paper-mute: #55585f;
   /* shape */
-  --r-card:22px; --r-tile:18%; --r-pill:999px;
+  --r-card: 22px;
+  --r-tile: 18%;
+  --r-pill: 999px;
   /* motion */
-  --ease:cubic-bezier(.22,1,.36,1);
-  --t-fast:200ms; --t-base:300ms; --t-slow:500ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 200ms;
+  --t-base: 300ms;
+  --t-slow: 500ms;
 }
 ```
 
@@ -56,20 +60,20 @@ Tailwind mapping (if the repo uses Tailwind): `line`, `line-strong`, `fg`, `mute
 - **Mono (code, prompt rows, terminal):** `ui-monospace, "SF Mono", Menlo, Consolas, monospace`
 - **`font-display`** = Inter Tight (used for card titles, tracking `-0.02em`)
 
-| Role | Spec |
-|---|---|
-| Hero H1 line 1 | Inter Tight 800, `clamp(42px,8vw,96px)`, lh .98, ls `-0.04em` |
-| Hero H1 line 2 | Instrument Serif italic 400, 1.08em, `--neon`, glow `0 0 36px rgba(125,255,178,.45)` |
-| Section H2 (dark) | Inter Tight 800, `clamp(30px,5vw,56px)`, lh 1.02, ls `-0.035em`; second line Instrument Serif italic 400, `--mute` |
-| Eyebrow label | Inter Tight 500, 12px, uppercase, ls .08em, `--mute`, inside a 1px `--line` pill |
-| Step title | Inter Tight 600, 22px, ls `-0.02em` |
-| Body / step description | Inter Tight 400, 15 to 16px, `--mute` |
-| Card title | `font-display` 600, 18px, ls `-0.02em` |
-| Mono rows | 12.5px, `--mute`; "dim" parts `--dim` |
-| Gallery H2 (white) | Inter Tight 700, `clamp(40px,5.5vw,72px)`, lh 1, ls `-0.04em`, `--paper-ink`, followed by an outlined chip ("Library", 1.5px border, radius 10px) |
-| Gallery body | Inter Tight 400, 17px, `--paper-mute`, max-width 460px |
-| Nav links | Inter Tight 500, 15px, `--mute`, hover `--ink` |
-| Step number (story) | Inter Tight 500, 14px, ls .04em |
+| Role                    | Spec                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero H1 line 1          | Inter Tight 800, `clamp(42px,8vw,96px)`, lh .98, ls `-0.04em`                                                                                     |
+| Hero H1 line 2          | Instrument Serif italic 400, 1.08em, `--neon`, glow `0 0 36px rgba(125,255,178,.45)`                                                              |
+| Section H2 (dark)       | Inter Tight 800, `clamp(30px,5vw,56px)`, lh 1.02, ls `-0.035em`; second line Instrument Serif italic 400, `--mute`                                |
+| Eyebrow label           | Inter Tight 500, 12px, uppercase, ls .08em, `--mute`, inside a 1px `--line` pill                                                                  |
+| Step title              | Inter Tight 600, 22px, ls `-0.02em`                                                                                                               |
+| Body / step description | Inter Tight 400, 15 to 16px, `--mute`                                                                                                             |
+| Card title              | `font-display` 600, 18px, ls `-0.02em`                                                                                                            |
+| Mono rows               | 12.5px, `--mute`; "dim" parts `--dim`                                                                                                             |
+| Gallery H2 (white)      | Inter Tight 700, `clamp(40px,5.5vw,72px)`, lh 1, ls `-0.04em`, `--paper-ink`, followed by an outlined chip ("Library", 1.5px border, radius 10px) |
+| Gallery body            | Inter Tight 400, 17px, `--paper-mute`, max-width 460px                                                                                            |
+| Nav links               | Inter Tight 500, 15px, `--mute`, hover `--ink`                                                                                                    |
+| Step number (story)     | Inter Tight 500, 14px, ls .04em                                                                                                                   |
 
 ## 4. Components
 
