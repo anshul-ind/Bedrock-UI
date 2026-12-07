@@ -189,9 +189,7 @@ if (checkOnly) {
   process.exit(0);
 }
 
-const body = `import type { CatalogItem } from './catalog';
-
-export const generatedCatalog: CatalogItem[] = ${JSON.stringify(items, null, 2)};
+const body = `export const generatedCatalog = ${JSON.stringify(items, null, 2)};
 `;
 writeFileSync(join(root, 'src/content/catalog.generated.ts'), body);
 console.log(`wrote ${items.length} library item(s)`);

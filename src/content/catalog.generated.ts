@@ -1,6 +1,4 @@
-import type { CatalogItem } from './catalog';
-
-export const generatedCatalog: CatalogItem[] = [
+export const generatedCatalog = [
   {
     "id": "library:expand",
     "slug": "expand",
