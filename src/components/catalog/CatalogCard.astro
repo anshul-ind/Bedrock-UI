@@ -1,25 +1,44 @@
 ---
 import Stage from '../Stage.astro';
-import { CARD_TEXT, DEFAULT_CANVAS, itemHref, type CatalogItem } from '../../content/catalog';
+import { CARD_TEXT, itemHref, type CatalogItem } from '../../content/catalog';
 
 interface Props {
   item: CatalogItem;
 }
 const { item } = Astro.props;
-const canvas = item.canvas ?? DEFAULT_CANVAS;
+const live = !item.video && !item.poster && item.design;
+const mode = item.previewMode ?? (item.kind === 'background' ? 'fill' : 'fit');
+const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '')
+  .replace(/<[^>]+>/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
 ---
 
-<a class="catalog-card" href={itemHref(item)}>
-  <div class="stage-wrap" aria-hidden="true" data-preview={item.previewMode} data-media-fit={item.mediaFit} data-card-text={CARD_TEXT} style={`background:${item.bg}`}>
+<a class="catalog-card" href={itemHref(item)} data-slug={item.slug}>
+  <div
+    class="stage-wrap"
+    aria-hidden="true"
+    data-preview={mode}
+    data-media-fit={item.mediaFit ?? 'cover'}
+    data-card-text={CARD_TEXT}
+    style={mode === 'fill' && item.bg ? `background:${item.bg}` : undefined}
+  >
     {item.video ? (
       <video src={item.video} poster={item.poster} muted loop playsInline preload="metadata" disablePictureInPicture disableRemotePlayback data-clip></video>
     ) : item.poster ? (
       <img src={item.poster} alt="" loading="lazy" />
-    ) : item.design ? (
-      <div class="design-sheet" data-canvas-w={canvas.w} data-canvas-h={canvas.h} style={`width:${canvas.w}px;height:${canvas.h}px`}>
-        <Stage design={item.design} lazy />
+    ) : live && mode === 'fill' ? (
+      <div class="fill-visual">
+        <Stage design={item.design!} lazy />
+      </div>
+    ) : live ? (
+      <div class="fit-scale" data-fit-card>
+        <Stage design={item.design!} lazy />
       </div>
     ) : null}
+    {live && mode === 'fill' && CARD_TEXT === 'headline' && headline && (
+      <span class="card-headline">{headline}</span>
+    )}
     {item.tier === 'pro' && (
       <span class="pro-crown" aria-label="Pro component" title="Pro">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="#f5c542" aria-hidden="true">
@@ -35,23 +54,62 @@ const canvas = item.canvas ?? DEFAULT_CANVAS;
 </a>
 
 <script>
-  const scaleSheets = () => {
-    document.querySelectorAll<HTMLElement>('[data-canvas-w]').forEach((sheet) => {
-      const box = sheet.parentElement;
-      const w = Number(sheet.dataset.canvasW);
-      const h = Number(sheet.dataset.canvasH);
-      if (!box || !w || !h) return;
-      const s = box.clientWidth / w;
-      const x = (box.clientWidth - w * s) / 2;
-      const y = (box.clientHeight - h * s) / 2;
-      sheet.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  const minReadableTextPx = (root: Element): number => {
+    let min = Infinity;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue?.trim()) continue;
+      const el = node.parentElement;
+      if (!el) continue;
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      if (Number.isFinite(fs) && fs >= 8 && fs < min) min = fs;
+    }
+    return min === Infinity ? 0 : min;
+  };
+
+  const fitCards = () => {
+    const nodes = [...document.querySelectorAll<HTMLElement>('[data-fit-card]')];
+    // Batch DOM reads first (after clearing previous transforms)
+    nodes.forEach((node) => { node.style.transform = 'none'; });
+    const measurements = nodes.map((node) => {
+      const frame = node.parentElement;
+      const stage = node.querySelector<HTMLElement>('.stage');
+      const box = stage?.querySelector<HTMLElement>('.stage-fit') || stage || node;
+      if (!frame || !box) return null;
+      const frameW = frame.clientWidth;
+      const frameH = frame.clientHeight;
+      const contentW = box.scrollWidth || box.offsetWidth;
+      const contentH = box.scrollHeight || box.offsetHeight;
+      if (!frameW || !frameH || !contentW || !contentH) return null;
+      const minTextPx = minReadableTextPx(box);
+      const k0 = (0.36 * frameW) / contentW;
+      let k = Math.min(1.35, Math.max(0.5, k0));
+      if (minTextPx > 0 && minTextPx * k < 10) {
+        k = Math.min(10 / minTextPx, (0.70 * frameW) / contentW, 2.0);
+      }
+      if (contentW * k > 0.90 * frameW) {
+        k = (0.90 * frameW) / contentW;
+      }
+      if (contentH * k > 0.90 * frameH) {
+        k = Math.min(k, (0.90 * frameH) / contentH);
+      }
+      return { node, k };
+    });
+    // Batch DOM writes
+    measurements.forEach((entry) => {
+      if (!entry) return;
+      entry.node.style.transform = `scale(${entry.k})`;
+      entry.node.dataset.fitted = '1';
     });
   };
-  const watcher = new ResizeObserver(scaleSheets);
-  document.querySelectorAll('[data-canvas-w]').forEach((sheet) => {
-    if (sheet.parentElement) watcher.observe(sheet.parentElement);
+
+  const fitWatcher = new ResizeObserver(fitCards);
+  document.querySelectorAll('[data-fit-card]').forEach((node) => {
+    if (node.parentElement) fitWatcher.observe(node.parentElement);
   });
-  scaleSheets();
+  fitCards();
+  document.fonts?.ready.then(fitCards);
 
   const clips = [...document.querySelectorAll<HTMLVideoElement>('[data-clip]')];
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -106,7 +164,7 @@ const canvas = item.canvas ?? DEFAULT_CANVAS;
 </script>
 
 <style>
-  .catalog-card { color: inherit; text-decoration: none; }
+  .catalog-card { display: block; color: inherit; text-decoration: none; }
   .stage-wrap {
     container-type: inline-size;
     position: relative;
@@ -122,43 +180,67 @@ const canvas = item.canvas ?? DEFAULT_CANVAS;
     transition: transform 200ms ease, border-color 200ms ease;
   }
   .catalog-card:hover .stage-wrap { border-color: var(--line-strong); transform: translateY(-2px); }
-  .stage-wrap :global(.stage) { border-radius: 0; box-shadow: none; }
+  .catalog-card .stage-wrap :global(.stage) {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    aspect-ratio: auto;
+    padding: 0;
+  }
   .stage-wrap img, .stage-wrap video {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
   }
   .stage-wrap[data-media-fit='contain'] img,
   .stage-wrap[data-media-fit='contain'] video { object-fit: contain; }
-  .stage-wrap[data-preview='fill'] :global(.stage),
-  .stage-wrap[data-preview='fill'] :global(.stage-fit),
-  .stage-wrap[data-preview='fill'] :global(.stage-fit > *) {
-    position: absolute;
-    inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    transform: none !important;
-  }
-  .stage-wrap[data-preview='fill'] :global(canvas),
-  .stage-wrap[data-preview='fill'] :global(video),
-  .stage-wrap[data-preview='fill'] :global(img) {
+  .fill-visual,
+  .fill-visual :global(.stage),
+  .fill-visual :global(.stage-fit),
+  .fill-visual :global(canvas) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
   }
-  .clip-toggle {
+  .fill-visual :global(h1),
+  .fill-visual :global(p) { display: none !important; }
+  .card-headline {
     position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 2;
-    padding: 6px 10px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(10, 12, 16, 0.8);
-    color: var(--ink);
-    font: inherit;
-    font-size: 12px;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    max-width: 78%;
+    width: max-content;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: clamp(13px, 5cqw, 18px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .stage-wrap[data-card-text='none'] .card-headline { display: none; }
+  .fit-scale {
+    width: max-content;
+    transform-origin: center center;
+    opacity: 0;
+  }
+  .fit-scale[data-fitted='1'] {
+    opacity: 1;
+  }
+  .stage-wrap[data-preview='fit'] .fit-scale :global(.stage) {
+    width: max-content;
+  }
+  .stage-wrap :global(.stage[data-asleep] *) {
+    animation-play-state: paused !important;
   }
   .pro-crown {
     position: absolute;
@@ -173,35 +255,26 @@ const canvas = item.canvas ?? DEFAULT_CANVAS;
     border-radius: 50%;
     background: rgba(10, 10, 12, 0.85);
   }
-  .stage-wrap :global(h1) {
-    font-size: 4cqw !important;
-    font-weight: 600 !important;
-    line-height: 1.1 !important;
-    letter-spacing: -0.01em;
-    max-width: 80%;
-    margin-inline: auto;
-    text-align: center;
-    text-wrap: balance;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .card-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 2px 0;
   }
-  .stage-wrap :global(p) {
-    display: -webkit-box !important;
-    max-width: 80%;
-    margin: 0.6em auto 0;
-    font-size: 1.5cqw !important;
-    line-height: 1.3 !important;
-    text-align: center;
-    opacity: 0.7;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .card-meta strong { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .card-meta small { color: var(--dim); font-size: 12px; }
+  .clip-toggle {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(10, 12, 16, 0.8);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
   }
-  .stage-wrap[data-card-text='none'] :global(h1),
-  .stage-wrap[data-card-text='none'] :global(p) { display: none !important; }
-  .card-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 10px 2px 0; }
-  strong { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-  small { color: var(--dim); font-size: 12px; }
 </style>
