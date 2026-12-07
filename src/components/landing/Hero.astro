@@ -6,6 +6,7 @@ import { site } from '../../config/site';
 
 <section class="hero">
   <ShaderBackground />
+  <div class="hero-seam" aria-hidden="true"></div>
   <div class="content">
     <div class="copy">
       <h1>{site.hero.line1}<em>{site.hero.line2}</em></h1>
@@ -22,11 +23,22 @@ import { site } from '../../config/site';
     overflow: hidden;
     min-height: 100vh;
     min-height: 100dvh;
+    background: var(--bg);
     padding:
       env(safe-area-inset-top)
       max(20px, env(safe-area-inset-right))
       calc(120px + env(safe-area-inset-bottom))
       max(20px, env(safe-area-inset-left));
+  }
+  .hero-seam {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: 200px;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    pointer-events: none;
   }
   .content {
     position: relative;
@@ -34,9 +46,18 @@ import { site } from '../../config/site';
   }
   .copy {
     /* 980px, not 860px: at 96px the first line measures 960px, so 860px wraps it. */
+    position: relative;
     max-width: 980px;
     margin: clamp(72px, 12vh, 140px) auto 0;
     text-align: center;
+  }
+  .copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -18% -8%;
+    background: radial-gradient(closest-side, rgba(7, 8, 11, 0.5), transparent 72%);
+    pointer-events: none;
   }
   h1 {
     margin: 0;
