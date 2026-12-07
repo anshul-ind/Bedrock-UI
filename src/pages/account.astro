@@ -6,6 +6,9 @@ import { getProfile } from '../lib/profile';
 import { site } from '../content/site';
 import { catalog, itemHref } from '../content/catalog';
 import { safeFrom } from '../lib/return-to';
+import { paymentsEnabled } from '../lib/payments';
+
+const paused = !paymentsEnabled();
 
 const fromItem = catalog.find((item) => item.slug === safeFrom(Astro.url.searchParams.get('from')));
 const backHref = fromItem ? itemHref(fromItem) : '';
@@ -52,7 +55,7 @@ const email = user.email;
   </main>
 </Site>
 
-<script define:vars={{ supportEmail: site.supportEmail, backHref, backName }}>
+<script define:vars={{ supportEmail: site.supportEmail, backHref, backName, paused }}>
   const status = document.querySelector('#access-status');
   const planAction = document.querySelector('#plan-action');
   fetch('/api/entitlement', { credentials: 'same-origin' })
@@ -61,6 +64,10 @@ const email = user.email;
       if (!body?.pro || !status || !planAction) return;
       const when = body.lifetime ? 'Lifetime' : body.renewsOn ? `Renews on ${body.renewsOn}` : body.plan;
       status.textContent = `Pro: ${body.plan}. ${when}.`;
+      if (paused) {
+        planAction.hidden = true;
+        return;
+      }
       planAction.textContent = 'Manage plan';
       planAction.removeAttribute('href');
       planAction.addEventListener('click', async (event) => {

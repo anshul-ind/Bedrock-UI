@@ -1,9 +1,11 @@
 ---
 import { pricing, pricingFeatures, type FeatureState } from '../../content/pricing';
 import { site } from '../../content/site';
+import { paymentsEnabled } from '../../lib/payments';
 import { safeFrom } from '../../lib/return-to';
 
 const from = safeFrom(Astro.url.searchParams.get('from')) ?? '';
+const paused = !paymentsEnabled();
 
 const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' ? '✕' : '–');
 ---
@@ -23,6 +25,9 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
       </a>
     )}
   </header>
+  {paused && (
+    <p class="paused-note">Paid plans are opening soon. Everything marked Free is available now.</p>
+  )}
   <div class="grid">
     {pricing.plans.map((plan) => (
       <article class:list={['card', plan.tone, plan.id]} aria-label={plan.name}>
@@ -44,7 +49,19 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
           {plan.billed && <p class="billed">{plan.billed}</p>}
           <p class="fine">{plan.fine}</p>
         </div>
-        <button type="button" class="go" data-plan={plan.id}>Get started →</button>
+        {paused ? (
+          <button
+            type="button"
+            class="go is-paused"
+            disabled
+            aria-disabled="true"
+            title="Paid plans open soon. Free components are available now."
+          >
+            Coming soon
+          </button>
+        ) : (
+          <button type="button" class="go" data-plan={plan.id}>Get started →</button>
+        )}
         <p class="plan-error" data-error-for={plan.id} hidden></p>
         <ul>
           {pricingFeatures.map((feature) => {
@@ -65,11 +82,12 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
 </section>
 <p class="checkout-note" id="checkout-cancelled" hidden>Checkout was cancelled. You can choose a plan again.</p>
 
-<script define:vars={{ from }}>
-  const buttons = [...document.querySelectorAll('[data-plan]')];
-  const cancelled = document.querySelector('#checkout-cancelled');
-  const params = new URLSearchParams(location.search);
-  if (params.get('checkout') === 'cancelled' && cancelled) cancelled.hidden = false;
+<script define:vars={{ from, paused }}>
+  if (!paused) {
+    const buttons = [...document.querySelectorAll('[data-plan]')];
+    const cancelled = document.querySelector('#checkout-cancelled');
+    const params = new URLSearchParams(location.search);
+    if (params.get('checkout') === 'cancelled' && cancelled) cancelled.hidden = false;
 
   const signInHref = (plan) => {
     const next = new URLSearchParams({ next: '/pricing', plan });
@@ -154,6 +172,7 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
       }
     })
     .catch(() => {});
+  }
 </script>
 
 <style>
@@ -306,6 +325,8 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
     cursor: pointer;
   }
   .go:disabled { opacity: 0.6; cursor: default; }
+  .go.is-paused { cursor: not-allowed; }
+  .paused-note { margin: 0 auto 24px; max-width: 520px; color: var(--mute); font-size: 14px; text-align: center; }
   .plan-error, .checkout-note { margin: 0 0 12px; color: #f0b4b4; font-size: 13px; }
   ul {
     margin: 0;

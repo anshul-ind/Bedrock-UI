@@ -1,10 +1,14 @@
 import type { APIRoute } from 'astro';
 import { applyDodoEvent, withEvent } from '../../../lib/billing';
 import { dodoClient } from '../../../lib/dodo';
+import { paymentsEnabled } from '../../../lib/payments';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!paymentsEnabled()) {
+    return Response.json({ error: 'Payments are currently paused.' }, { status: 503 });
+  }
   const raw = await request.text();
   const headers = {
     'webhook-id': request.headers.get('webhook-id') ?? '',

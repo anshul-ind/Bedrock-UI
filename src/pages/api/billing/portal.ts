@@ -3,10 +3,14 @@ import { auth, ensureAuthReady } from '../../../lib/auth.server';
 import { site } from '../../../content/site';
 import { customerIdFor } from '../../../lib/billing';
 import { appBase, dodoClient } from '../../../lib/dodo';
+import { paymentsEnabled } from '../../../lib/payments';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!paymentsEnabled()) {
+    return Response.json({ error: 'Billing portal is currently paused.' }, { status: 503 });
+  }
   await ensureAuthReady();
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: 'Sign in required.' }, { status: 401 });

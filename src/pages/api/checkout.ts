@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { auth, ensureAuthReady } from '../../lib/auth.server';
 import { appBase, dodoClient, productIdFor, type PaidPlan } from '../../lib/dodo';
+import { paymentsEnabled } from '../../lib/payments';
 import { safeFrom, safePlan } from '../../lib/return-to';
 
 export const prerender = false;
@@ -8,6 +9,9 @@ export const prerender = false;
 const plans = new Set<PaidPlan>(['monthly', 'yearly', 'lifetime']);
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!paymentsEnabled()) {
+    return Response.json({ error: 'Payments are currently paused.' }, { status: 503 });
+  }
   await ensureAuthReady();
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user?.email) {
