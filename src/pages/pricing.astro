@@ -1,8 +1,10 @@
 ---
 import Site from '../layouts/Site.astro';
 import PricingSection from '../components/site/PricingSection.astro';
+import FaqSection from '../components/site/FaqSection';
 ---
 
 <Site title="Pricing · Sutrix UI" description="Monthly, yearly, and lifetime access to the Sutrix UI library.">
   <PricingSection />
+  <FaqSection client:load />
 </Site>
