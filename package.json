@@ -11,7 +11,7 @@
     "prebuild": "npm run check:media",
     "build": "astro build",
     "preview": "astro preview",
-    "catalog:check": "node --experimental-strip-types scripts/build-catalog.mjs --check"
+    "catalog:check": "node --experimental-strip-types scripts/build-catalog.mjs --check && node scripts/check-assets.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",

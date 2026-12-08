@@ -436,7 +436,11 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   const fit = () => {
     if (previewCard?.getAttribute('data-preview') === 'bleed') return;
     const frame = document.querySelector('[data-fit-frame="detail"]');
-    const target = stage?.querySelector('.stage-fit') || stage?.firstElementChild;
+    const fitBox = stage?.querySelector<HTMLElement>('.stage-fit');
+    if (stage?.dataset.fit && fitBox) {
+      fitBox.style.width = `${stage.dataset.fit}px`;
+    }
+    const target = fitBox || stage?.firstElementChild as HTMLElement | null;
     if (!frame || !target) return;
     const width = target.scrollWidth || target.offsetWidth;
     const height = target.scrollHeight || target.offsetHeight;
