@@ -1,26 +1,37 @@
 ---
-import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
+import Site from '../layouts/Site.astro';
 ---
 
-<Base title="Page not found">
-  <div class="wrap">
-    <Nav />
-    <main>
-      <h1 class="page-title">That page is not here.</h1>
-      <p class="muted">The link may be old, or the address mistyped.</p>
-      <a class="btn" href="/components">Browse the library</a>
-    </main>
-    <Footer />
-  </div>
-</Base>
+<Site title="Page not found · Sutrix UI" description="The page you requested could not be found.">
+  <main class="not-found">
+    <p class="eyebrow">404</p>
+    <h1>That page is not here.</h1>
+    <p class="sub">The link may be old, or the address mistyped.</p>
+    <a class="btn" href="/components">Browse the library →</a>
+  </main>
+</Site>
 
 <style>
-  main {
-    padding: 96px 4px 0;
+  .not-found {
+    width: min(760px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 48px 0 120px;
   }
-  p {
-    margin: 4px 0 20px;
+  .eyebrow {
+    margin: 0 0 10px;
+    color: var(--dim);
+    font: 500 12px/1 ui-monospace, monospace;
+    letter-spacing: 0.14em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .sub {
+    margin: 12px 0 28px;
+    color: var(--mute);
+    font-size: 16px;
   }
 </style>

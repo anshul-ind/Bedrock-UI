@@ -24,9 +24,20 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     style={mode === 'fill' && item.bg ? `background:${item.bg}` : undefined}
   >
     {item.video ? (
-      <video src={item.video} poster={item.poster} muted loop playsInline preload="metadata" disablePictureInPicture disableRemotePlayback data-clip></video>
+      <video
+        src={`${item.video}#t=0.1`}
+        poster={item.poster || undefined}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        disablePictureInPicture
+        disableRemotePlayback
+        data-clip
+        data-slug={item.slug}
+      ></video>
     ) : item.poster ? (
-      <img src={item.poster} alt="" loading="lazy" />
+      <img src={item.poster} alt="" loading="lazy" data-slug={item.slug} />
     ) : live && mode === 'fill' ? (
       <div class="fill-visual">
         <Stage design={item.design!} lazy />
@@ -157,13 +168,31 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     entries.forEach((entry) => {
       const video = entry.target as HTMLVideoElement;
       if (motion.matches) return;
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.6) startClip(video);
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.25) startClip(video);
       else stopClip(video);
     });
-  }, { threshold: [0, 0.6, 1] });
+  }, { threshold: [0, 0.25, 0.6, 1] });
   if (!motion.matches) clips.forEach((video) => watcherClips.observe(video));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clips.forEach(stopClip);
+  });
+
+  // Safety net: if media fails to load, show deterministic gradient + title instead of black.
+  document.querySelectorAll<HTMLVideoElement | HTMLImageElement>('.catalog-card video, .catalog-card img').forEach((el) => {
+    el.addEventListener('error', () => {
+      const wrap = el.closest('.stage-wrap');
+      const card = el.closest('.catalog-card');
+      const title = card?.querySelector('.card-meta strong')?.textContent || el.dataset.slug || 'Preview';
+      if (import.meta.env.DEV) {
+        console.warn('[media-error]', el.dataset.slug, el.getAttribute('src'));
+      }
+      if (!wrap || wrap.querySelector('.media-fallback')) return;
+      el.remove();
+      const fb = document.createElement('div');
+      fb.className = 'media-fallback';
+      fb.textContent = title;
+      wrap.append(fb);
+    });
   });
 </script>
 
@@ -269,6 +298,18 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
   }
   .card-meta strong { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   .card-meta small { color: var(--dim); font-size: 12px; }
+  .stage-wrap :global(.media-fallback) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: radial-gradient(circle at 30% 25%, rgba(125, 255, 178, 0.14), rgba(59, 109, 255, 0.14) 48%, #0b0c10 100%);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
   .clip-toggle {
     position: absolute;
     right: 10px;

@@ -6,6 +6,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "check:media": "node scripts/check-media.mjs",
+    "prebuild": "npm run check:media",
     "build": "astro build",
     "preview": "astro preview",
     "catalog:check": "node --experimental-strip-types scripts/build-catalog.mjs --check"

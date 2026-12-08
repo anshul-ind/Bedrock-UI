@@ -1,8 +1,12 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { designs, type Design } from '../data/designs';
 import { mediaPath } from '../lib/media';
 import { components } from './components.manifest';
 import { glowcapPrompt } from './story';
 import { pricing } from './pricing';
+
+const publicExists = (webPath?: string) => Boolean(webPath && existsSync(join(process.cwd(), 'public', webPath.replace(/^\//, ''))));
 
 export const CARD_TEXT = 'headline' as const;
 
@@ -19,6 +23,7 @@ export type CatalogItem = {
   tier: CatalogTier;
   isNew?: boolean;
   trending?: boolean;
+  draft?: boolean;
   addedAt?: string;
   previewMode?: 'fit' | 'fill';
   mediaFit?: 'cover' | 'contain';
@@ -268,31 +273,38 @@ const newMediaSpecs: Array<{
   },
 ];
 
-const newMediaItems: CatalogItem[] = newMediaSpecs.map((spec) => {
-  const tier = tierForSlug(spec.slug);
-  return {
-    id: `sutrix:${spec.slug}`,
-    slug: spec.slug,
-    name: spec.name,
-    description: spec.description,
-    category: spec.category,
-    kind: spec.kind,
-    source: 'sutrix',
-    tier,
-    isNew: true,
-    trending: true,
-    addedAt: spec.addedAt,
-    previewMode: 'fill',
-    mediaFit: 'cover',
-    bg: '#07080b',
-    madeFor: ['React', 'HTML'],
-    tags: [spec.category, 'VIDEO', 'LOOP', 'DARK'].map((t) => t.toUpperCase()),
-    license: 'Personal & client use',
-    video: mediaPath(spec.mediaKind, spec.file),
-    poster: mediaPath('posters', spec.poster),
-    keywords: [spec.name, spec.category, spec.slug, tier, 'new'].map((w) => w.toLowerCase()),
-  };
-});
+const newMediaItems: CatalogItem[] = newMediaSpecs
+  .map((spec) => {
+    const tier = tierForSlug(spec.slug);
+    const video = mediaPath(spec.mediaKind, spec.file);
+    const posterCandidate = mediaPath('posters', spec.poster);
+    const hasVideo = publicExists(video);
+    const hasPoster = publicExists(posterCandidate);
+    return {
+      id: `sutrix:${spec.slug}`,
+      slug: spec.slug,
+      name: spec.name,
+      description: spec.description,
+      category: spec.category,
+      kind: spec.kind,
+      source: 'sutrix' as const,
+      tier,
+      isNew: true,
+      trending: true,
+      draft: !hasVideo,
+      addedAt: spec.addedAt,
+      previewMode: 'fill' as const,
+      mediaFit: 'cover' as const,
+      bg: '#07080b',
+      madeFor: ['React', 'HTML'],
+      tags: [spec.category, 'VIDEO', 'LOOP', 'DARK'].map((t) => t.toUpperCase()),
+      license: 'Personal & client use',
+      video: hasVideo ? video : undefined,
+      poster: hasPoster ? posterCandidate : undefined,
+      keywords: [spec.name, spec.category, spec.slug, tier, 'new'].map((w) => w.toLowerCase()),
+    };
+  })
+  .filter((item) => !item.draft);
 
 const existingItems: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a, b) => {
   const group = categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
