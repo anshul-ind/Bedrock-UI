@@ -4,7 +4,7 @@
   gap: 48px;
   width: min(1230px, calc(100% - 48px));
   margin: 0 auto;
-  padding: var(--faq-pad-top) 0 var(--faq-pad-bottom);
+  padding: var(--faq-pad-top, clamp(72px, 10vh, 120px)) 0 var(--faq-pad-bottom, clamp(72px, 10vh, 120px));
 }
 
 .intro {
