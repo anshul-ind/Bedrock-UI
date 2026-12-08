@@ -1,0 +1,160 @@
+---
+import '../../styles/global.css';
+import Stage from '../../components/Stage.astro';
+import { catalog } from '../../content/catalog';
+import { codeFor } from '../../data/designs';
+
+export function getStaticPaths() {
+  return catalog.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const designCode = item.design ? codeFor([item.design.slug]) : { css: '', js: '' };
+const isBleed = item.category === 'Backgrounds' || item.category === 'Templates';
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{item.name} · Preview</title>
+    {designCode.css && <style is:inline set:html={designCode.css} />}
+  </head>
+  <body data-stage-theme="dark" data-bleed={isBleed ? '1' : '0'}>
+    <main class="pv-root" id="pv-root">
+      {item.design ? (
+        <Stage design={item.design} id="pv-stage" />
+      ) : item.video ? (
+        <video
+          src={`${item.video}#t=0.1`}
+          poster={item.poster || undefined}
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+        />
+      ) : item.poster ? (
+        <img src={item.poster} alt={item.name} />
+      ) : null}
+    </main>
+
+    {designCode.js && <script is:inline set:html={designCode.js} />}
+    <script is:inline>
+      const body = document.body;
+      const stage = document.getElementById('pv-stage');
+      const fitBlock = () => {
+        const fitBox = stage?.querySelector('.stage-fit');
+        if (stage?.dataset.fit && fitBox) {
+          fitBox.style.width = `${stage.dataset.fit}px`;
+          const scale = Math.min(1, document.documentElement.clientWidth / Number(stage.dataset.fit));
+          fitBox.style.transformOrigin = 'top left';
+          fitBox.style.transform = `scale(${scale})`;
+          stage.style.height = `${fitBox.offsetHeight * scale}px`;
+        }
+      };
+      const applyState = (msg) => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.theme === 'light' || msg.theme === 'dark') {
+          body.setAttribute('data-stage-theme', msg.theme);
+          document.documentElement.setAttribute('data-theme', msg.theme);
+          stage?.setAttribute('data-theme', msg.theme);
+        }
+        if (msg.size && stage) {
+          stage.style.fontSize = `${msg.size}px`;
+        }
+        if ('color' in msg && stage) {
+          if (!msg.color) stage.style.removeProperty('--dh-accent');
+          else stage.style.setProperty('--dh-accent', msg.color);
+        }
+        if (msg.reload) {
+          const v = document.querySelector('video');
+          if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+          else if (stage) {
+            const h = stage.innerHTML;
+            stage.innerHTML = '';
+            requestAnimationFrame(() => { stage.innerHTML = h; fitBlock(); });
+          }
+        }
+        fitBlock();
+      };
+      const params = new URLSearchParams(location.search);
+      applyState({
+        theme: params.get('theme') || 'dark',
+        size: params.get('size') || undefined,
+        color: params.get('color') ?? undefined,
+      });
+      window.addEventListener('message', (e) => applyState(e.data));
+      window.addEventListener('resize', fitBlock);
+      fitBlock();
+    </script>
+
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background: var(--stage-bg, #0b0c10);
+        transition: background-color 250ms ease;
+      }
+      body[data-stage-theme='dark'] {
+        --stage-bg: #0b0c10;
+        --stage-ink: #f4f5f7;
+        --c-surface: #ffffff;
+        --c-ink: #0b0c10;
+        --c-line: rgba(11, 12, 16, 0.14);
+        --dh-bg: #0b0c10;
+        --dh-fg: #f4f5f7;
+        --dh-raised: #ffffff;
+        --dh-well: #14161c;
+        --dh-edge: rgba(255, 255, 255, 0.14);
+      }
+      body[data-stage-theme='light'] {
+        --stage-bg: #f4f3ee;
+        --stage-ink: #0b0c10;
+        --c-surface: #101114;
+        --c-ink: #ffffff;
+        --c-line: rgba(255, 255, 255, 0.16);
+        --dh-bg: #f4f3ee;
+        --dh-fg: #0b0c10;
+        --dh-raised: #101114;
+        --dh-well: #e6e4dd;
+        --dh-edge: rgba(11, 12, 16, 0.14);
+      }
+      .pv-root {
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .pv-root :global(.stage) {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+        aspect-ratio: auto;
+        width: 100%;
+        max-width: 100%;
+      }
+      body[data-bleed='1'] { overflow: hidden; }
+      body[data-bleed='1'] .pv-root { padding: 0; display: block; width: 100%; height: 100%; }
+      body[data-bleed='1'] .pv-root :global(.stage),
+      body[data-bleed='1'] .pv-root :global(.stage-fit),
+      body[data-bleed='1'] .pv-root :global(canvas),
+      body[data-bleed='1'] video,
+      body[data-bleed='1'] img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+  </body>
+</html>

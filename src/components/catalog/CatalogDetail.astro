@@ -1,9 +1,9 @@
 ---
-import Stage from '../Stage.astro';
 import ExpandIcon from '../icons/ExpandIcon.astro';
 import CatalogSidebar from './CatalogSidebar.astro';
 import { categories } from '../../content/categories';
 import { catalog, itemHref, type CatalogItem } from '../../content/catalog';
+import { ACCESS_RULES } from '../../lib/access';
 import { filesFor } from '../../data/handoff';
 
 interface Props {
@@ -21,6 +21,7 @@ const previous = pool[(index - 1 + pool.length) % pool.length];
 const next = pool[(index + 1) % pool.length];
 
 const previewMode = item.category === 'Backgrounds' || item.category === 'Templates' ? 'bleed' : 'framed';
+const promptLocked = ACCESS_RULES[item.tier].prompt === 'pro';
 const rawFiles = item.design ? filesFor({ ...item.design, pro: false }) : { react: [], html: [] };
 const metaOf = (group: typeof rawFiles.react) => group.map((f) => ({ name: f.name, lines: f.code.split('\n').length }));
 const reactMeta = metaOf(rawFiles.react);
@@ -29,7 +30,7 @@ const home = item.kind === 'background' ? '/backgrounds' : '/components';
 const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 ---
 
-<main class="detail" data-slug={item.slug} data-has-prompt={item.hasPrompt ? '1' : '0'} data-has-code={item.hasCode ? '1' : '0'}>
+<main class="detail" data-slug={item.slug} data-tier={item.tier} data-prompt-locked={promptLocked ? '1' : '0'} data-has-prompt={item.hasPrompt ? '1' : '0'} data-has-code={item.hasCode ? '1' : '0'}>
   <p class="crumb">
     <a href={home}>{homeLabel}</a>
     {item.kind === 'background' ? ' / ' : ` / ${item.category} / `}
@@ -42,19 +43,19 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       <div class="stage-bar">
         <div class="seg" role="tablist" aria-label="View">
           <button type="button" data-tab="preview" aria-selected="true">Preview</button>
-          {item.hasCode && <button type="button" data-tab="code" aria-selected="false">Code</button>}
-          {item.hasPrompt && <button type="button" data-tab="prompt" aria-selected="false">Prompt</button>}
+          <button type="button" data-tab="code" aria-selected="false">Code</button>
+          <button type="button" data-tab="prompt" aria-selected="false">Prompt</button>
         </div>
         <div class="bar-right">
           {item.supportsDevices && (
             <div class="seg device-seg" role="group" aria-label="Device width">
-              <button type="button" data-device="1280" aria-pressed="true" aria-label="Desktop width" title="Desktop">
+              <button type="button" data-device="1280" aria-pressed="true" aria-label="Desktop width" title="Desktop (1280px)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
               </button>
-              <button type="button" data-device="820" aria-pressed="false" aria-label="Tablet width" title="Tablet">
+              <button type="button" data-device="768" aria-pressed="false" aria-label="Tablet width" title="Tablet (768px)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/></svg>
               </button>
-              <button type="button" data-device="390" aria-pressed="false" aria-label="Mobile width" title="Mobile">
+              <button type="button" data-device="390" aria-pressed="false" aria-label="Mobile width" title="Mobile (390px)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
               </button>
             </div>
@@ -71,57 +72,41 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
         </div>
       </div>
 
-      <div class="preview-body" data-panel="preview">
+      <div class="preview-body" data-panel="preview" id="preview-body">
         <div class="device-frame" id="device-frame">
-          {item.design ? (
-            <div id="live" data-fit-frame="detail">
-              <Stage design={item.design} id="live-stage" />
-            </div>
-          ) : (
-            <div class="still">
-              {item.video ? (
-                <video
-                  src={`${item.video}#t=0.1`}
-                  poster={item.poster || undefined}
-                  autoplay
-                  muted
-                  loop
-                  playsinline
-                  preload="auto"
-                />
-              ) : (
-                <img src={item.poster} alt={item.name} />
-              )}
-            </div>
-          )}
+          <iframe
+            id="preview-iframe"
+            src={`/preview/${item.slug}?theme=dark`}
+            title={`${item.name} live preview`}
+            loading="eager"
+          ></iframe>
         </div>
         <button type="button" class="reload-btn" id="stage-reload" aria-label="Reload preview" title="Reload preview">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
       </div>
 
-      {item.hasCode && (
-        <div class="tab-body" data-panel="code" hidden>
-          <div id="code-locked">
-            <ul class="meta">
-              {reactMeta.map((file) => <li>{file.name} · {file.lines} lines</li>)}
-              {htmlMeta.map((file) => <li>{file.name} · {file.lines} lines</li>)}
-            </ul>
-            <p class="locked">Verbatim source code is part of Pro. <a href={`/pricing?from=${item.slug}`}>Get Pro</a></p>
-          </div>
-          <div id="code-unlocked" hidden></div>
+      <div class="tab-body" data-panel="code" hidden>
+        <div id="code-locked">
+          <p class="lock-title">Source code is part of Pro.</p>
+          <a class="pro-cta" href={`/pricing?from=${item.slug}`}>See plans</a>
         </div>
-      )}
+        <div id="code-unlocked" hidden></div>
+      </div>
 
-      {item.hasPrompt && (
-        <div class="tab-body" data-panel="prompt" hidden>
+      <div class="tab-body" data-panel="prompt" hidden>
+        <div id="prompt-locked" hidden={!promptLocked}>
+          <p class="lock-title">This prompt is part of Pro.</p>
+          <a class="pro-cta" href={`/pricing?from=${item.slug}`}>See plans</a>
+        </div>
+        <div id="prompt-unlocked" hidden={promptLocked}>
           <div class="prompt-head">
             <span>Rebuild prompt</span>
             <button type="button" class="copy-inline" id="copy-prompt-inline">Copy prompt</button>
           </div>
           <pre class="prompt-pre" id="prompt-viewer">Loading prompt…</pre>
         </div>
-      )}
+      </div>
     </section>
 
     <aside class="side-panel">
@@ -166,25 +151,35 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
         </div>
       )}
 
-      {(item.hasPrompt || item.hasCode) && (
-        <div class="action-stack">
-          {item.hasPrompt && (
-            <button type="button" class="pill-primary" id="copy-prompt" data-label="Copy prompt">
-              Copy prompt
-            </button>
-          )}
-          {item.hasCode && (
-            <button type="button" class="pill-secondary" id="copy-code" data-label="Copy code">
-              <span class="lock-icon" id="code-lock-icon" aria-hidden="true">🔒</span>
-              <span id="copy-code-label">Copy code</span>
-              <em class="pro-tag" id="code-pro-tag">Pro</em>
-            </button>
-          )}
-          <p class="action-note" id="action-note">
-            Previewing and the prompt are free. Code is part of Pro. <a href="/sign-in" id="note-signin">Sign in</a>
-          </p>
-        </div>
-      )}
+      <div class="action-stack">
+        <button
+          type="button"
+          class={promptLocked ? 'pill-secondary' : 'pill-primary'}
+          id="copy-prompt"
+          data-label="Copy prompt"
+          aria-disabled={promptLocked ? 'true' : undefined}
+          title={promptLocked ? 'Part of Pro' : 'Copy rebuild prompt'}
+        >
+          {promptLocked && <span class="lock-icon" id="prompt-lock-icon" aria-hidden="true">🔒</span>}
+          <span>Copy prompt</span>
+          {promptLocked && <em class="pro-tag" id="prompt-pro-tag">Pro</em>}
+        </button>
+        <button
+          type="button"
+          class="pill-secondary"
+          id="copy-code"
+          data-label="Copy code"
+          aria-disabled="true"
+          title="Part of Pro"
+        >
+          <span class="lock-icon" id="code-lock-icon" aria-hidden="true">🔒</span>
+          <span id="copy-code-label">Copy code</span>
+          <em class="pro-tag" id="code-pro-tag">Pro</em>
+        </button>
+        <p class="action-note" id="action-note">
+          {promptLocked ? 'Code and prompt are part of Pro.' : 'Previewing and the prompt are free. Code is part of Pro.'} <a href="/sign-in" id="note-signin">Sign in</a>
+        </p>
+      </div>
 
       <dl class="details">
         <div><dt>Category</dt><dd>{item.category}</dd></div>
@@ -201,23 +196,41 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     </aside>
   </div>
 
-  {(item.hasPrompt || item.hasCode) && (
-    <div class="mobile-bar">
-      {item.hasPrompt && (
-        <button type="button" class="pill-primary" id="mob-copy-prompt">Copy prompt</button>
-      )}
-      {item.hasCode && (
-        <button type="button" class="pill-secondary" id="mob-copy-code">🔒 Copy code</button>
-      )}
-    </div>
-  )}
+  <div class="mobile-bar">
+    <button type="button" class={promptLocked ? 'pill-secondary' : 'pill-primary'} id="mob-copy-prompt">
+      {promptLocked ? '🔒 Copy prompt' : 'Copy prompt'}
+    </button>
+    <button type="button" class="pill-secondary" id="mob-copy-code">🔒 Copy code</button>
+  </div>
 </main>
 
-<script define:vars={{ slug: item.slug, hasPrompt: item.hasPrompt, hasCode: item.hasCode }}>
+<script define:vars={{ slug: item.slug, hasPrompt: item.hasPrompt, hasCode: item.hasCode, promptLocked }}>
   const previewCard = document.querySelector('#preview');
-  const stage = document.querySelector('#live .stage');
+  const previewBody = document.querySelector('#preview-body');
   const deviceFrame = document.querySelector('#device-frame');
+  const iframe = document.querySelector('#preview-iframe');
   const promptViewer = document.querySelector('#prompt-viewer');
+
+  const postToIframe = (msg) => {
+    iframe?.contentWindow?.postMessage(msg, '*');
+  };
+
+  // Device frame sizing (1280 / 768 / 390) with scale-down fit when wider than stage
+  let currentDevice = 1280;
+  const layoutDevice = () => {
+    if (!previewBody || !deviceFrame || !iframe) return;
+    const stageW = previewBody.clientWidth;
+    const stageH = previewBody.clientHeight;
+    if (!stageW || !stageH) return;
+    const targetW = currentDevice;
+    const scale = Math.min(1, stageW / targetW);
+    deviceFrame.style.width = `${targetW}px`;
+    deviceFrame.style.height = `${Math.round(stageH / scale)}px`;
+    deviceFrame.style.transformOrigin = 'top center';
+    deviceFrame.style.transform = `scale(${scale})`;
+  };
+  if (previewBody) new ResizeObserver(layoutDevice).observe(previewBody);
+  layoutDevice();
 
   // Clipboard helper with execCommand fallback
   const copyText = async (text) => {
@@ -250,11 +263,11 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     }, 1800);
   };
 
-  // Stage Dark/Light theme (scoped to stage only)
+  // Stage Dark/Light theme (scoped to stage + iframe)
   const applyStageTheme = (theme) => {
     const val = theme === 'light' ? 'light' : 'dark';
     previewCard?.setAttribute('data-stage-theme', val);
-    stage?.setAttribute('data-theme', val);
+    postToIframe({ theme: val });
     document.querySelectorAll('button[data-theme]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === val));
     });
@@ -263,6 +276,9 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   const urlTheme = new URLSearchParams(location.search).get('theme');
   const savedTheme = (() => { try { return localStorage.getItem('stage-theme'); } catch { return null; } })();
   applyStageTheme(urlTheme || savedTheme || 'dark');
+  iframe?.addEventListener('load', () => {
+    postToIframe({ theme: previewCard?.getAttribute('data-stage-theme') || 'dark' });
+  });
 
   document.querySelectorAll('button[data-theme]').forEach((btn) => {
     btn.addEventListener('click', () => applyStageTheme(btn.getAttribute('data-theme')));
@@ -271,10 +287,9 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   // Device width toggle
   document.querySelectorAll('button[data-device]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const w = btn.getAttribute('data-device') || '1280';
-      if (deviceFrame) deviceFrame.style.maxWidth = w === '1280' ? '100%' : `${w}px`;
+      currentDevice = Number(btn.getAttribute('data-device') || 1280);
+      layoutDevice();
       document.querySelectorAll('button[data-device]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      setTimeout(fit, 220);
     });
   });
 
@@ -303,36 +318,23 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     });
   });
 
-  // Size & Colour controls
+  // Size & Colour controls (forwarded to iframe)
   document.querySelectorAll('button[data-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (stage) stage.style.fontSize = `${btn.getAttribute('data-size')}px`;
-      const frame = document.querySelector('[data-fit-frame]');
-      if (frame) frame.dataset.sizeScale = String(Number(btn.getAttribute('data-size')) / 16);
+      postToIframe({ size: btn.getAttribute('data-size') });
       document.querySelectorAll('button[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      fit();
     });
   });
   document.querySelectorAll('button[data-color]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const val = btn.getAttribute('data-color') || '';
-      if (stage) {
-        if (!val) stage.style.removeProperty('--dh-accent');
-        else stage.style.setProperty('--dh-accent', val);
-      }
+      postToIframe({ color: btn.getAttribute('data-color') || '' });
       document.querySelectorAll('button[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     });
   });
 
   // Reload & Full screen
   document.querySelector('#stage-reload')?.addEventListener('click', () => {
-    const vid = previewCard?.querySelector('video');
-    if (vid) { vid.currentTime = 0; void vid.play().catch(() => {}); }
-    else if (stage) {
-      const html = stage.innerHTML;
-      stage.innerHTML = '';
-      requestAnimationFrame(() => { stage.innerHTML = html; fit(); });
-    }
+    postToIframe({ reload: true });
   });
   document.querySelector('#full')?.addEventListener('click', () => {
     if (previewCard && document.fullscreenElement) document.exitFullscreen();
@@ -360,8 +362,19 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     setTimeout(() => btn.classList.remove('ok'), 1400);
   });
 
-  // Copy prompt (free for everyone)
+  // Copy prompt (free items: everyone; Pro items: Pro users)
+  let isPro = false;
+  let codeCache = null;
+
   const handleCopyPrompt = async (btn) => {
+    if (promptLocked && !isPro) {
+      location.href = `/pricing?from=${slug}`;
+      return;
+    }
+    if (!hasPrompt) {
+      btn.textContent = 'Not available yet';
+      return;
+    }
     const text = await loadPrompt();
     if (text) await flashBtn(btn, text, 'Copy prompt');
   };
@@ -369,9 +382,6 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   document.querySelector('#copy-prompt-inline')?.addEventListener('click', (e) => handleCopyPrompt(e.currentTarget));
   document.querySelector('#mob-copy-prompt')?.addEventListener('click', (e) => handleCopyPrompt(e.currentTarget));
 
-  // Entitlement check for Copy code + Code tab
-  let isPro = false;
-  let codeCache = null;
   const checkAuth = async () => {
     const sess = await fetch('/api/auth/get-session', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const signedIn = Boolean(sess?.user);
@@ -383,6 +393,19 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     if (isPro) {
       document.querySelector('#code-lock-icon')?.setAttribute('hidden', '');
       document.querySelector('#code-pro-tag')?.setAttribute('hidden', '');
+      document.querySelector('#copy-code')?.removeAttribute('aria-disabled');
+      document.querySelector('#prompt-lock-icon')?.setAttribute('hidden', '');
+      document.querySelector('#prompt-pro-tag')?.setAttribute('hidden', '');
+      document.querySelector('#copy-prompt')?.removeAttribute('aria-disabled');
+      const pLocked = document.querySelector('#prompt-locked');
+      const pUnlocked = document.querySelector('#prompt-unlocked');
+      if (pLocked) pLocked.hidden = true;
+      if (pUnlocked) pUnlocked.hidden = false;
+      const cpBtn = document.querySelector('#copy-prompt');
+      if (!hasPrompt && cpBtn) { cpBtn.textContent = 'Not available yet'; cpBtn.disabled = true; }
+      const ccBtn = document.querySelector('#copy-code');
+      const ccLabel = document.querySelector('#copy-code-label');
+      if (!hasCode && ccBtn && ccLabel) { ccLabel.textContent = 'Not available yet'; ccBtn.disabled = true; }
       const proText = document.querySelector('#pro-box-text');
       const proCta = document.querySelector('#pro-box-cta');
       if (proText) proText.textContent = 'Included in your plan.';
@@ -421,6 +444,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       location.href = `/pricing?from=${slug}`;
       return;
     }
+    if (!hasCode) return;
     if (!codeCache) {
       const res = await fetch(`/api/code/${slug}`, { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!res?.ok) { location.href = `/pricing?from=${slug}`; return; }
@@ -431,28 +455,6 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   };
   document.querySelector('#copy-code')?.addEventListener('click', (e) => handleCopyCode(e.currentTarget));
   document.querySelector('#mob-copy-code')?.addEventListener('click', (e) => handleCopyCode(e.currentTarget));
-
-  // Stage fit (framed only, never scale up)
-  const fit = () => {
-    if (previewCard?.getAttribute('data-preview') === 'bleed') return;
-    const frame = document.querySelector('[data-fit-frame="detail"]');
-    const fitBox = stage?.querySelector<HTMLElement>('.stage-fit');
-    if (stage?.dataset.fit && fitBox) {
-      fitBox.style.width = `${stage.dataset.fit}px`;
-    }
-    const target = fitBox || stage?.firstElementChild as HTMLElement | null;
-    if (!frame || !target) return;
-    const width = target.scrollWidth || target.offsetWidth;
-    const height = target.scrollHeight || target.offsetHeight;
-    if (!width || !height) return;
-    const base = Math.min(frame.clientWidth / width, frame.clientHeight / height, 1);
-    const extra = Number(frame.dataset.sizeScale || 1);
-    target.style.transformOrigin = 'center center';
-    target.style.transform = `scale(${base * extra})`;
-  };
-  const frame = document.querySelector('[data-fit-frame="detail"]');
-  if (frame) new ResizeObserver(fit).observe(frame);
-  fit();
 </script>
 
 <style>
@@ -555,8 +557,18 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     width: 100%;
     height: 100%;
     margin: 0 auto;
-    transition: max-width 220ms ease;
+    transition: width 200ms ease, transform 200ms ease;
     position: relative;
+  }
+  .device-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--stage-bg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .device-frame { transition: none; }
   }
   #live { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; }
   #live :global(.stage) {
