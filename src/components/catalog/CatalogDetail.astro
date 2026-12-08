@@ -9,6 +9,8 @@ import { filesFor } from '../../data/handoff';
 interface Props {
   item: CatalogItem;
   list: CatalogItem[];
+  access?: string;
+  entitled?: boolean;
 }
 const { item, list } = Astro.props;
 // Prev/next follow exact sidebar order: categories.ts order, then alphabetical by name.
