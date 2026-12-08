@@ -6631,6 +6631,238 @@ export function DitherSignInEmail({ link = "https://example.com/sign-in?token=ab
 
 export default DitherSignInEmail;`,
   },
+  {
+    slug: 'googly-eyes-button',
+    name: 'Googly eyes button',
+    group: 'Actions',
+    description: 'Black pill with two white eye circles and pupils that track the cursor and blink on click.',
+    hasAccent: false,
+    html: `<button class="sx-eyes-btn" type="button"><span>Get in touch</span><span class="sx-eyes" aria-hidden="true"><i class="sx-eye"><i class="sx-pupil"></i></i><i class="sx-eye"><i class="sx-pupil"></i></i></span></button>`,
+    css: `.sx-eyes-btn{display:inline-flex;align-items:center;gap:36px;height:54px;padding:0 10px 0 26px;border:0;border-radius:999px;background:#000;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 28px -10px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sx-eyes-btn:hover{transform:translateY(-2px)}.sx-eyes-btn:active{transform:scale(.97)}
+.sx-eyes-btn:focus-visible{outline:2px solid #6b5bd6;outline-offset:3px}
+.sx-eyes{display:flex;gap:4px}
+.sx-eye{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .12s ease-out}
+.sx-pupil{width:14px;height:14px;border-radius:50%;background:#000;transition:transform .08s linear}
+.sx-eyes-btn.blink .sx-eye{transform:scaleY(.08)}`,
+    js: `(() => {
+  const btns = document.querySelectorAll('.sx-eyes-btn');
+  if (!btns.length) return;
+  addEventListener('pointermove', (e) => {
+    btns.forEach((b) => {
+      b.querySelectorAll('.sx-eye').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const m = Math.min(7, d / 12);
+        const p = el.firstElementChild;
+        if (p) p.style.transform = 'translate(' + (dx / d) * m + 'px,' + (dy / d) * m + 'px)';
+      });
+    });
+  });
+  btns.forEach((b) => {
+    if (b.dataset.bound) return;
+    b.dataset.bound = '1';
+    b.addEventListener('click', () => {
+      b.classList.add('blink');
+      setTimeout(() => b.classList.remove('blink'), 140);
+    });
+  });
+})();`,
+    react: `import { useEffect, useRef, useState } from "react";
+import "./googly-eyes-button.css";
+
+export function GooglyEyesButton({ children = "Get in touch", ...props }) {
+  const [blink, setBlink] = useState(false);
+  const root = useRef(null);
+  useEffect(() => {
+    const onMove = (e) => {
+      root.current?.querySelectorAll(".sx-eye").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const m = Math.min(7, d / 12);
+        el.firstElementChild.style.transform = \`translate(\${(dx / d) * m}px,\${(dy / d) * m}px)\`;
+      });
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+  return (
+    <button
+      ref={root}
+      className={\`sx-eyes-btn\${blink ? " blink" : ""}\`}
+      type="button"
+      onClick={() => { setBlink(true); setTimeout(() => setBlink(false), 140); }}
+      {...props}
+    >
+      <span>{children}</span>
+      <span className="sx-eyes" aria-hidden="true">
+        <i className="sx-eye"><i className="sx-pupil" /></i>
+        <i className="sx-eye"><i className="sx-pupil" /></i>
+      </span>
+    </button>
+  );
+}`,
+  },
+  {
+    slug: 'gloss-button',
+    name: 'Gloss button',
+    group: 'Actions',
+    description: 'Lavender-to-peach pill with a glossy top highlight and cursor-tracking radial glow.',
+    hasAccent: false,
+    html: `<button class="sx-gloss" type="button"><span>Gloss label</span></button>`,
+    css: `.sx-gloss{--mx:50%;--my:50%;position:relative;height:54px;padding:0 40px;border:0;border-radius:999px;overflow:hidden;cursor:pointer;font:600 15px system-ui,sans-serif;color:#5b4f69;background:linear-gradient(115deg,#cdbfe3 0%,#e4d1d9 55%,#f1d9bf 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -6px 12px rgba(120,90,140,.18),0 12px 26px -10px rgba(110,80,130,.45);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.sx-gloss::before{content:"";position:absolute;inset:0;background:radial-gradient(120px 80px at var(--mx) var(--my),rgba(255,255,255,.75),transparent 70%);opacity:0;transition:opacity .3s}
+.sx-gloss::after{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0))}
+.sx-gloss:hover{transform:translateY(-2px)}.sx-gloss:hover::before{opacity:1}.sx-gloss:active{transform:scale(.97)}
+.sx-gloss span{position:relative;z-index:1}
+.sx-gloss:focus-visible{outline:2px solid #6b5bd6;outline-offset:3px}`,
+    js: `document.querySelectorAll('.sx-gloss').forEach((b) => {
+  if (b.dataset.bound) return;
+  b.dataset.bound = '1';
+  b.addEventListener('pointermove', (e) => {
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', e.clientX - r.left + 'px');
+    b.style.setProperty('--my', e.clientY - r.top + 'px');
+  });
+});`,
+    react: `import "./gloss-button.css";
+
+export function GlossButton({ children = "Gloss label", ...props }) {
+  return (
+    <button
+      className="sx-gloss"
+      type="button"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", \`\${e.clientX - r.left}px\`);
+        e.currentTarget.style.setProperty("--my", \`\${e.clientY - r.top}px\`);
+      }}
+      {...props}
+    >
+      <span>{children}</span>
+    </button>
+  );
+}`,
+  },
+  {
+    slug: 'neumorphic-download-button',
+    name: 'Neumorphic download button',
+    group: 'Actions',
+    description: 'Soft off-white pill with dual shadows and an animated 1.8s circular download progress ring.',
+    hasAccent: false,
+    html: `<button class="sx-nm" type="button"><span class="sx-nm-ico"><svg class="sx-nm-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21"/></svg><svg class="sx-nm-icon" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></span><span class="sx-nm-text">Download</span></button>`,
+    css: `.sx-nm{--p:0;position:relative;display:inline-flex;align-items:center;gap:16px;height:60px;padding:0 30px 0 10px;border:0;border-radius:999px;background:#efefea;color:#2a2a2a;font:500 15px system-ui,sans-serif;cursor:pointer;box-shadow:-7px -7px 16px rgba(255,255,255,.95),8px 8px 18px rgba(0,0,0,.13);transition:box-shadow .25s,transform .25s}
+.sx-nm:hover{transform:translateY(-1px)}
+.sx-nm:active,.sx-nm.busy{box-shadow:inset -4px -4px 10px rgba(255,255,255,.9),inset 5px 5px 12px rgba(0,0,0,.13)}
+.sx-nm-ico{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#efefea;box-shadow:inset 2px 2px 5px rgba(0,0,0,.1),inset -2px -2px 5px #fff}
+.sx-nm-ico svg{width:18px;height:18px;stroke:#7a7a75;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sx-nm-ring{position:absolute;inset:-2px;width:44px;height:44px;transform:rotate(-90deg)}.sx-nm-ring circle{fill:none;stroke:#6b8f71;stroke-width:3;stroke-linecap:round;stroke-dasharray:132;stroke-dashoffset:calc(132 - 132*var(--p))}
+.sx-nm.done .sx-nm-ico svg{stroke:#4f7a57}
+.sx-nm:focus-visible{outline:2px solid #6b5bd6;outline-offset:4px}`,
+    js: `document.querySelectorAll('.sx-nm').forEach((b) => {
+  if (b.dataset.bound) return;
+  b.dataset.bound = '1';
+  const t = b.querySelector('.sx-nm-text');
+  const i = b.querySelector('.sx-nm-icon');
+  let on = false;
+  b.addEventListener('click', () => {
+    if (on || !t || !i) return;
+    on = true;
+    b.classList.add('busy');
+    t.textContent = 'Downloading';
+    const s = performance.now();
+    (function f(n) {
+      const p = Math.min(1, (n - s) / 1800);
+      b.style.setProperty('--p', String(p));
+      if (p < 1) return requestAnimationFrame(f);
+      b.classList.replace('busy', 'done');
+      t.textContent = 'Saved';
+      i.innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+      setTimeout(() => {
+        b.classList.remove('done');
+        b.style.setProperty('--p', '0');
+        t.textContent = 'Download';
+        i.innerHTML = '<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>';
+        on = false;
+      }, 1600);
+    })(s);
+  });
+});`,
+    react: `import { useState } from "react";
+import "./neumorphic-download-button.css";
+
+export function NeumorphicDownloadButton({ label = "Download", ...props }) {
+  const [state, setState] = useState("idle");
+  const [p, setP] = useState(0);
+  const start = () => {
+    if (state !== "idle") return;
+    setState("busy");
+    const s = performance.now();
+    const step = (n) => {
+      const next = Math.min(1, (n - s) / 1800);
+      setP(next);
+      if (next < 1) requestAnimationFrame(step);
+      else {
+        setState("done");
+        setTimeout(() => { setState("idle"); setP(0); }, 1600);
+      }
+    };
+    requestAnimationFrame(step);
+  };
+  return (
+    <button className={\`sx-nm \${state !== "idle" ? state : ""}\`} style={{ "--p": p }} type="button" onClick={start} {...props}>
+      <span className="sx-nm-ico">
+        <svg className="sx-nm-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" /></svg>
+        <svg className="sx-nm-icon" viewBox="0 0 24 24">
+          <path d={state === "done" ? "M5 12.5l4.5 4.5L19 7.5" : "M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"} />
+        </svg>
+      </span>
+      <span className="sx-nm-text">{state === "busy" ? "Downloading" : state === "done" ? "Saved" : label}</span>
+    </button>
+  );
+}`,
+  },
+  {
+    slug: 'chrome-border-button',
+    name: 'Chrome border button',
+    group: 'Actions',
+    description: 'White pill with a rotating 2px conic-gradient metallic border that speeds up on hover.',
+    hasAccent: false,
+    html: `<button class="sx-chrome" type="button">Chrome label</button>`,
+    css: `@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.sx-chrome{--a:0deg;position:relative;height:54px;padding:0 38px;border:2px solid transparent;border-radius:999px;font:600 15px system-ui,sans-serif;color:#222;cursor:pointer;background:linear-gradient(#fffefb,#fffefb) padding-box,conic-gradient(from var(--a),#2b2b2b,#d9d9d9,#fff,#8e8e8e,#e04a6f,#f5b04a,#7aa7ff,#2b2b2b) border-box;animation:sx-spin 5s linear infinite;box-shadow:0 14px 28px -12px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes sx-spin{to{--a:360deg}}
+.sx-chrome:hover{animation-duration:1.8s;transform:translateY(-2px)}.sx-chrome:active{transform:scale(.97)}
+.sx-chrome:focus-visible{outline:2px solid #6b5bd6;outline-offset:4px}`,
+    react: `import "./chrome-border-button.css";
+
+export function ChromeBorderButton({ children = "Chrome label", ...props }) {
+  return <button className="sx-chrome" type="button" {...props}>{children}</button>;
+}`,
+  },
+  {
+    slug: 'shimmer-button',
+    name: 'Shimmer button',
+    group: 'Actions',
+    description: 'Near-black pill with a skewed light sweep crossing every 2.8s; hover doubles the speed.',
+    hasAccent: false,
+    html: `<button class="sx-shimmer" type="button"><span>Shimmer label</span></button>`,
+    css: `.sx-shimmer{position:relative;overflow:hidden;height:54px;padding:0 40px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:#101114;color:#e9ecff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 30px -12px rgba(16,17,20,.6);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sx-shimmer::before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-70%;background:linear-gradient(100deg,transparent,rgba(190,205,255,.55),transparent);transform:skewX(-18deg);animation:sx-sweep 2.8s ease-in-out infinite}
+@keyframes sx-sweep{0%{left:-70%}60%,100%{left:130%}}
+.sx-shimmer:hover{transform:translateY(-2px)}.sx-shimmer:hover::before{animation-duration:1.4s}.sx-shimmer:active{transform:scale(.97)}
+.sx-shimmer span{position:relative}
+.sx-shimmer:focus-visible{outline:2px solid #8aa0ff;outline-offset:4px}`,
+    react: `import "./shimmer-button.css";
+
+export function ShimmerButton({ children = "Shimmer label", ...props }) {
+  return <button className="sx-shimmer" type="button" {...props}><span>{children}</span></button>;
+}`,
+  },
 ];
 
 // Pro designs are kept in src/private, which the public repository leaves out.

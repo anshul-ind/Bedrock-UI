@@ -168,9 +168,9 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
 const newMediaSpecs: Array<{
   slug: string;
   name: string;
-  category: 'Backgrounds' | 'Templates';
-  kind: 'background' | 'template';
-  mediaKind: 'shaders' | 'templates';
+  category: 'Backgrounds' | 'Templates' | 'Blocks';
+  kind: 'background' | 'template' | 'component';
+  mediaKind: 'shaders' | 'templates' | 'root';
   file: string;
   poster: string;
   description: string;
@@ -286,12 +286,43 @@ const newMediaSpecs: Array<{
     description: 'AI search optimization landing page template with bold statement hero.',
     addedAt: '2026-12-07T08:30:00Z',
   },
+  // Additional unique component & template videos discovered in public/media/
+  ...(['arc-wave-v2.mp4', 'cairn-v1.mp4', 'clutch-v1.mp4', 'depth-carousel-v1.mp4', 'morph-pill-card-v1.mp4', 'myriad-v1.mp4', 'petal-dissolve-v1.mp4', 'portfolio-pavement.mp4', 'signal-v2.mp4', 'slide-to-confirm-v1.mp4', 'tilted-wall-v1.mp4', 'time-stack-v1.mp4'] as const).map((file, i) => {
+    const slug = file.replace(/\.(mp4|webm)$/, '').replace(/-v\d+$/, '');
+    const name = slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+    return {
+      slug,
+      name,
+      category: 'Blocks' as const,
+      kind: 'component' as const,
+      mediaKind: 'root' as const,
+      file,
+      poster: `${slug}.jpg`,
+      description: `${name} animated UI showcase clip.`,
+      addedAt: `2026-12-06T12:${String(50 - i).padStart(2, '0')}:00Z`,
+    };
+  }),
+  ...(['cortex.webm', 'either.mp4', 'fabrica.mp4', 'heliotrope.mp4', 'hushfall.mp4', 'mire-v2.mp4', 'otis.mp4', 'pouterby.mp4', 'rhea.mp4', 'saanjh.mp4', 'sable.mp4', 'solano.mp4', 'sprig.mp4', 'swayline.mp4', 'whisker-ops.mp4'] as const).map((file, i) => {
+    const slug = 'template-' + file.replace(/\.(mp4|webm)$/, '').replace(/-v\d+$/, '');
+    const name = file.replace(/\.(mp4|webm)$/, '').replace(/-v\d+$/, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+    return {
+      slug,
+      name,
+      category: 'Templates' as const,
+      kind: 'template' as const,
+      mediaKind: 'templates' as const,
+      file,
+      poster: `${slug}.jpg`,
+      description: `${name} website template preview.`,
+      addedAt: `2026-12-05T12:${String(50 - i).padStart(2, '0')}:00Z`,
+    };
+  }),
 ];
 
 const newMediaItems: CatalogItem[] = newMediaSpecs
   .map((spec) => {
     const tier = tierForSlug(spec.slug);
-    const video = mediaPath(spec.mediaKind, spec.file);
+    const video = spec.mediaKind === 'root' ? `/media/${spec.file}` : mediaPath(spec.mediaKind, spec.file);
     const posterCandidate = mediaPath('posters', spec.poster);
     const hasVideo = publicExists(video);
     const hasPoster = publicExists(posterCandidate);
@@ -304,8 +335,8 @@ const newMediaItems: CatalogItem[] = newMediaSpecs
       kind: spec.kind,
       source: 'sutrix' as const,
       tier,
-      isNew: true,
-      trending: true,
+      isNew: spec.addedAt.startsWith('2026-12-07'),
+      trending: spec.addedAt.startsWith('2026-12-07'),
       draft: !hasVideo,
       addedAt: spec.addedAt,
       hasSource: false,
