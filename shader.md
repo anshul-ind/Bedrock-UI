@@ -1,6 +1,6 @@
 # shader.md: Cursor Designer Prompt (Dark Shader Hero)
 
-The aurora and orb shaders in this file are replaced by the black dotted shader in `ShaderBackground.astro`. There is no mode switcher. The headline, subtext, CTA, and video frame stay. The frame shadow is a dark shadow, not a blue underglow.
+The hero background is the ribbon shader in `ShaderBackground.astro`: one slow blurred S-curve of coral, cream, violet, and blue on near-black, plus film grain. Desktop centre is `cx = 0.30` and `gain = 1`. Mobile centre is `0.50` and gain `0.60`. Reduced motion holds `t = 4`. There is no dotted field. The headline, subtext, CTA, and video frame stay.
 
 Copy everything under "THE PROMPT" into Cursor. Keep this file in the repo root so Cursor can reference it with `@shader.md`.
 

@@ -1,4 +1,4 @@
-export type LibraryKind = 'component' | 'background' | 'svg' | 'email';
+export type LibraryKind = 'component' | 'background' | 'svg' | 'email' | 'template';
 
 export type Category = {
   id: string;
@@ -16,6 +16,7 @@ export const categories: Category[] = [
   { id: 'blocks', label: 'Blocks', kinds: ['component'], description: 'Larger sections such as heroes and footers.' },
   { id: 'cards', label: 'Cards & Tickets', kinds: ['component'], description: 'Cards, tickets, and similar objects.' },
   { id: 'emails', label: 'Emails', kinds: ['email'], description: 'Email layouts.' },
+  { id: 'templates', label: 'Templates', kinds: ['template'], description: 'Full-page website templates.' },
   { id: 'backgrounds', label: 'Backgrounds', kinds: ['background'], description: 'Animated backgrounds behind a headline.' },
 ];
 

@@ -1,30 +1,42 @@
 ---
 import Stage from '../Stage.astro';
-import CatalogCard from './CatalogCard.astro';
-import Button from '../ui/Button.astro';
-import ExpandIcon from '../icons/ExpandIcon.astro';
-import CloseIcon from '../icons/CloseIcon.astro';
-import { DEFAULT_CANVAS, itemHref, moreLike, type CatalogItem } from '../../content/catalog';
+import { itemHref, planLine, type CatalogItem } from '../../content/catalog';
 import { filesFor } from '../../data/handoff';
-import type { AccessState } from '../../lib/access';
+import { site } from '../../content/site';
+import { getEntitlement } from '../../lib/entitlement';
 
 interface Props {
   item: CatalogItem;
   list: CatalogItem[];
-  access: AccessState;
-  entitled: boolean;
 }
-const { item, list, access, entitled } = Astro.props;
+const { item, list } = Astro.props;
 const index = list.findIndex((entry) => entry.slug === item.slug);
 const previous = list[(index - 1 + list.length) % list.length];
 const next = list[(index + 1) % list.length];
 const isProItem = item.tier === 'pro';
-const pro = entitled;
-const canCopyCode = !isProItem || pro;
-const canCopyPrompt = pro;
-const canvas = item.canvas ?? DEFAULT_CANVAS;
-const canViewCode = canCopyCode;
-const rawFiles = item.design ? filesFor({ ...item.design, pro: false }) : { react: [], html: [] };
+const previewMode = item.category === 'Backgrounds' || item.category === 'Templates' ? 'bleed' : 'framed';
+const pro = getEntitlement();
+// TODO(payments): gate premium here
+const canViewCode = !isProItem || pro;
+const videoFiles = item.video
+  ? {
+      react: [
+        {
+          name: `${item.slug}.tsx`,
+          lang: 'jsx' as const,
+          code: `import { LoopVideo } from '@/components/media/LoopVideo';\n\nexport function ${item.slug.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase())}() {\n  return (\n    <LoopVideo\n      src="${item.video}"\n      poster="${item.poster ?? ''}"\n      className="h-full w-full object-cover"\n    />\n  );\n}`,
+        },
+      ],
+      html: [
+        {
+          name: `${item.slug}.html`,
+          lang: 'html' as const,
+          code: `<video src="${item.video}" poster="${item.poster ?? ''}" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>`,
+        },
+      ],
+    }
+  : { react: [], html: [] };
+const rawFiles = item.design ? filesFor({ ...item.design, pro: false }) : videoFiles;
 const metaOf = (group: typeof rawFiles.react) => group.map((f) => ({ name: f.name, lines: f.code.split('\n').length }));
 const reactMeta = metaOf(rawFiles.react);
 const htmlMeta = metaOf(rawFiles.html);
@@ -37,85 +49,33 @@ const tabs = [
 const home = item.kind === 'background' ? '/backgrounds' : '/components';
 const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 const codeText = canViewCode ? visibleFiles.react.map((file) => file.code).join('\n\n') : '';
-const crumbCategory = item.category === homeLabel ? '' : item.category;
-const related = moreLike(item, list);
-const detailRows: { label: string; value: string; href?: string }[] = [
-  { label: 'Group', value: item.category },
-  { label: 'Made for', value: item.madeFor.join(', ') },
-  { label: 'Licence', value: item.license, href: '/terms#license' },
-].filter((row) => row.value);
-const skipTags = new Set([item.category, item.kind, ...item.madeFor].map((tag) => tag.toLowerCase()));
-const tags = item.tags
-  .map((tag) => tag.toLowerCase())
-  .filter((tag) => !skipTags.has(tag))
-  .slice(0, 3)
-  .map((tag) => tag.charAt(0).toUpperCase() + tag.slice(1));
-const accessCopy = {
-  'signed-out': { title: 'Part of Pro', line: 'Any plan unlocks this and every Pro component.', action: 'See plans', href: '' },
-  'no-plan': { title: 'Part of Pro', line: 'Your account has no plan yet. Any plan unlocks everything.', action: 'Get Pro', href: '' },
-  pro: { title: 'Included in your plan', line: 'Included in your plan.', action: 'Copy prompt', href: '' },
-  free: { title: 'Free', line: 'Free to use. The code is below.', action: 'Copy code', href: '' },
-}[access];
-accessCopy.href = `/pricing?from=${encodeURIComponent(item.slug)}`;
-const locked = access === 'signed-out' || access === 'no-plan';
 ---
 
 <main class="detail">
-  <header class="intro">
-    <p class="crumb">
-      <a href={home}>{homeLabel}</a>
-      {crumbCategory ? ` / ${crumbCategory} / ` : ' / '}
-      <span>{item.name}</span>
-    </p>
-    <div class="chips">
-      {isProItem && <span class="chip chip-pro">Pro</span>}
-      <span class="chip">{item.category}</span>
-      <span class="chip">{item.license}</span>
-    </div>
-    <h1>{item.name}</h1>
-    <p class="lede">{item.description}</p>
-  </header>
   <div class="layout">
     <article>
-      <div class="stage-card" id="preview">
+      <p class="crumb">
+        <a href={home}>{homeLabel}</a>
+        {item.kind === 'background' ? ' / ' : ` / ${item.category} / `}
+        <span>{item.name}</span>
+      </p>
+      <div class="stage-card" id="preview" data-preview={previewMode}>
         <div class="stage-bar">
-          <div class="stage-tools">
-            <button type="button" id="full"><ExpandIcon /> Full screen</button>
-            <button type="button" class="circle-btn" id="fav-btn" aria-pressed="false" aria-label="Save to favorites" title="Favorite">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" />
-              </svg>
-            </button>
-            <button type="button" class="circle-btn" id="link-btn" aria-label="Copy page link" title="Copy link">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-              </svg>
-            </button>
-            <button type="button" id="stage-close" hidden aria-label="Close full screen"><CloseIcon /></button>
-          </div>
+          <button type="button" id="full">Full screen</button>
           <div class="seg" role="group" aria-label="Theme">
             <button type="button" data-theme="light">Light</button>
             <button type="button" data-theme="dark" aria-pressed="true">Dark</button>
           </div>
         </div>
-        <div class="stage-media" data-media-fit={item.mediaFit} style={`background:${item.bg}`}>
-          {item.svg ? (
-            <div class="svg-sizes">
-              <img src={item.svg} width="96" height="96" alt="" />
-              <img src={item.svg} width="48" height="48" alt="" />
-              <img src={item.svg} width="24" height="24" alt="" />
-            </div>
-          ) : item.design ? (
-            <div class="design-sheet" data-canvas-w={canvas.w} data-canvas-h={canvas.h} style={`width:${canvas.w}px;height:${canvas.h}px`}>
-              <div id="live" data-preview={item.previewMode}>
-                <Stage design={item.design} id="live-stage" />
-              </div>
+        <div class="preview-body">
+          {item.design ? (
+            <div id="live" data-fit-frame="detail">
+              <Stage design={item.design} id="live-stage" />
             </div>
           ) : (
             <div class="still">
               {item.video ? (
-                <video src={item.video} poster={item.poster} muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback data-detail-video></video>
+                <video src={item.video} poster={item.poster} autoplay muted loop playsinline preload="auto" />
               ) : (
                 <img src={item.poster} alt="" />
               )}
@@ -124,13 +84,48 @@ const locked = access === 'signed-out' || access === 'no-plan';
         </div>
       </div>
 
-      {tags.length > 0 && (
+      <section class="intro-block">
+        <div class="chips">
+          <span class="chip">{item.category}</span>
+          <span class="chip">{item.license}</span>
+          {isProItem && <span class="chip chip-pro">Pro</span>}
+        </div>
+        <header class="title">
+          <div>
+            <h1>{item.name}</h1>
+            <p>{item.description}</p>
+          </div>
+        </header>
+        <div class="actions">
+          {isProItem && !pro ? (
+            <a class="primary unlock-btn" href="/pricing">Unlock with Pro →</a>
+          ) : (
+            <>
+              {codeText && <button type="button" class="primary" data-copy={codeText} data-label="Copy code">Copy code</button>}
+              <button type="button" id="copy-prompt" data-label="Copy prompt" title="Copies the rebuild prompt for an AI coding agent">
+                Copy prompt {pro ? null : <em class="badge">Pro</em>}
+              </button>
+            </>
+          )}
+          <button type="button" class="circle-btn" id="fav-btn" aria-pressed="false" aria-label="Save to favorites" title="Favorite">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z" />
+            </svg>
+          </button>
+          <button type="button" class="circle-btn" id="link-btn" aria-label="Copy page link" title="Copy link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </button>
+        </div>
+        <p class="helper">{isProItem ? 'Included with Monthly, Yearly, and Lifetime plans.' : 'Free for personal and client use.'}</p>
         <ul class="tags" aria-label="Tags">
-          {tags.map((tag) => <li>{tag}</li>)}
+          {item.tags.map((tag) => <li>{tag}</li>)}
         </ul>
-      )}
+      </section>
 
-      {canCopyPrompt && <section class="workflow" aria-label="From prompt to live site">
+      <section class="workflow" aria-label="From prompt to live site">
         <p class="eyebrow">FROM PROMPT TO LIVE SITE</p>
         <div class="steps-grid">
           <article>
@@ -149,7 +144,7 @@ const locked = access === 'signed-out' || access === 'no-plan';
             <p>Tweak the copy, wire your data, and ship a site that actually moves — the same day.</p>
           </article>
         </div>
-      </section>}
+      </section>
 
       {item.design && (
         <section class="panel">
@@ -175,27 +170,25 @@ const locked = access === 'signed-out' || access === 'no-plan';
         </section>
       )}
 
-      {tabs.length > 0 && canViewCode && (
+      {tabs.length > 0 && (
         <section class="panel code">
           <header>
             <h2>Code</h2>
             <div class="seg" role="tablist">
-              {canCopyPrompt && <button type="button" data-tab="prompt" aria-selected="true">Prompt</button>}
-              {tabs.map((tab, tabIndex) => (
-                <button type="button" data-tab={tab.id} aria-selected={String(!canCopyPrompt && tabIndex === 0)}>{tab.label}</button>
+              <button type="button" data-tab="prompt" aria-selected="true">Prompt</button>
+              {tabs.map((tab) => (
+                <button type="button" data-tab={tab.id} aria-selected="false">{tab.label}</button>
               ))}
             </div>
           </header>
-          {canCopyPrompt && (
-            <div data-panel="prompt">
-              <ul class="meta">
-                {reactMeta.map((file) => <li>{file.name} · {file.lines} lines</li>)}
-              </ul>
-              <p class="note">You have Pro. Copy prompt loads the full text from the server.</p>
-            </div>
-          )}
-          {tabs.map((tab, tabIndex) => (
-            <div data-panel={tab.id} hidden={canCopyPrompt || tabIndex !== 0}>
+          <div data-panel="prompt">
+            <ul class="meta">
+              {reactMeta.map((file) => <li>{file.name} · {file.lines} lines</li>)}
+            </ul>
+            {pro ? <p class="note">You have Pro. Copy prompt loads the full text from the server.</p> : <p class="locked">The prompt stays on the server. <a href="/pricing">Unlock with Pro</a></p>}
+          </div>
+          {tabs.map((tab) => (
+            <div data-panel={tab.id} hidden>
               {tab.id === 'figma' && <p class="note">Open the Figma file from the library when it is linked. This page does not embed it.</p>}
               {tab.id !== 'figma' && !canViewCode && (
                 <>
@@ -218,106 +211,43 @@ const locked = access === 'signed-out' || access === 'no-plan';
     </article>
 
     <aside>
-      <section class="panel access" data-access-card>
-        {isProItem && (
-          <p class="access-kicker">
-            {locked && <svg class="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>}
-            <span class="chip chip-pro">Pro</span>
-          </p>
-        )}
-        <h2>{accessCopy.title}</h2>
-        <p>{accessCopy.line}</p>
-        {access === 'pro' ? (
-          <Button id="access-copy" label="Copy prompt" copyKind="prompt">Copy prompt</Button>
-        ) : item.svg ? (
-          <>
-            <Button id="access-copy" label="Copy SVG" copyKind="svg">Copy SVG</Button>
-            <button type="button" class="text-link" id="copy-jsx" data-label="Copy JSX" data-copy-kind="jsx">Copy JSX</button>
-          </>
-        ) : access === 'free' ? (
-          <Button id="access-copy" label="Copy code" copyKind="code">Copy code</Button>
-        ) : (
-          <Button href={accessCopy.href} label={accessCopy.action}>{accessCopy.action}</Button>
-        )}
+      <section class="panel">
         <dl>
-          {detailRows.map((row) => (
-            <div>
-              <dt>{row.label}</dt>
-              <dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd>
-            </div>
-          ))}
+          <div><dt>Group</dt><dd>{item.category}</dd></div>
+          <div><dt>Made for</dt><dd>{item.madeFor.join(', ')}</dd></div>
+          <div><dt>Price</dt><dd>{isProItem ? 'Pro' : 'Free'}</dd></div>
+          <div><dt>Licence</dt><dd><a href="/terms">Terms</a></dd></div>
         </dl>
-        <a class="sponsor-link" href="/sponsor">Sponsor this library →</a>
+      </section>
+      <section class="panel upsell">
+        {pro ? <h2>You have Pro</h2> : (
+          <>
+            <h2>Premium</h2>
+            <p>{planLine}.</p>
+            <a href="/pricing">See plans</a>
+          </>
+        )}
+      </section>
+      <section class="panel">
+        <header class="sponsor-head"><h2>Sponsors</h2><span>OPEN</span></header>
+        <a class="slot" href="/sponsor"><span>+</span><span><strong>Your product here</strong><small>Seen on every component page</small></span></a>
+        <a class="slot" href="/sponsor"><span>+</span><span><strong>Your product here</strong><small>Seen on every component page</small></span></a>
+        <a class="become" href={`mailto:${site.supportEmail}`}>Become a sponsor</a>
       </section>
     </aside>
   </div>
-  {related.length === 3 && (
-    <section class="more">
-      <header>
-        <h2>More like this</h2>
-        <a href={home}>All {homeLabel.toLowerCase()}</a>
-      </header>
-      <ul>
-        {related.map((entry) => (
-          <li><CatalogCard item={entry} /></li>
-        ))}
-      </ul>
-    </section>
-  )}
 </main>
 
 <nav class="dock" aria-label="Component">
-  <a href={home} title="Back to the list" aria-label="Back to the list">
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
-  </a>
+  <a href={home} title="Back to the list">Menu</a>
   <a href={`${home}#catalog-search`} title="Search">Search <kbd>/</kbd></a>
   <a href={itemHref(previous)} aria-label="Previous component" title="Previous">‹</a>
   <a href={itemHref(next)} aria-label="Next component" title="Next">›</a>
   <button type="button" id="cycle" title="Cycle React, HTML, and Figma">React <kbd>F</kbd></button>
-  {canCopyCode && <button type="button" id="copy-key" title="Copy the code">Copy <kbd>C</kbd></button>}
+  <button type="button" id="copy-key" title="Copy the code">Copy <kbd>C</kbd></button>
 </nav>
 
-<script define:vars={{ home, previousHref: itemHref(previous), nextHref: itemHref(next), slug: item.slug, svgUrl: item.svg ?? '' }}>
-  const detailVideo = document.querySelector('[data-detail-video]');
-  if (detailVideo) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    detailVideo.muted = true;
-    detailVideo.controls = false;
-    detailVideo.disablePictureInPicture = true;
-    const playDetail = () => {
-      if (document.hidden || reduced.matches) return;
-      detailVideo.muted = true;
-      detailVideo.play().catch(() => {});
-    };
-    if (reduced.matches) {
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'clip-toggle';
-      toggle.textContent = 'Play';
-      toggle.addEventListener('click', () => {
-        if (detailVideo.paused) {
-          detailVideo.muted = true;
-          detailVideo.play().then(() => { toggle.textContent = 'Pause'; }).catch(() => {});
-        } else {
-          detailVideo.pause();
-          toggle.textContent = 'Play';
-        }
-      });
-      detailVideo.parentElement?.append(toggle);
-    }
-    const clipWatch = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (reduced.matches) return;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) playDetail();
-        else detailVideo.pause();
-      });
-    }, { threshold: [0, 0.6, 1] });
-    clipWatch.observe(detailVideo);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) detailVideo.pause();
-      else if (!reduced.matches) playDetail();
-    });
-  }
+<script define:vars={{ home, previousHref: itemHref(previous), nextHref: itemHref(next), slug: item.slug }}>
   const stage = document.querySelector('#live .stage');
   if (stage) stage.setAttribute('data-theme', 'dark');
   const setPressed = (selector, match) => {
@@ -372,41 +302,10 @@ const locked = access === 'signed-out' || access === 'no-plan';
   document.querySelectorAll('[data-copy]').forEach((button) => {
     button.addEventListener('click', () => flash(button, button.getAttribute('data-copy') || ''));
   });
-  const preview = document.querySelector('#preview');
-  const closeStage = document.querySelector('#stage-close');
-  const leaveFallback = () => {
-    preview?.classList.remove('stage-fallback');
-    if (closeStage) closeStage.hidden = true;
-    document.body.style.overflow = '';
-  };
-  document.querySelector('#full')?.addEventListener('click', async () => {
-    if (!preview) return;
-    if (document.fullscreenElement) {
-      await document.exitFullscreen().catch(() => {});
-      return;
-    }
-    if (preview.classList.contains('stage-fallback')) {
-      leaveFallback();
-      return;
-    }
-    const openFallback = () => {
-      preview.classList.add('stage-fallback');
-      if (closeStage) closeStage.hidden = false;
-      document.body.style.overflow = 'hidden';
-    };
-    if (!preview.requestFullscreen) {
-      openFallback();
-      return;
-    }
-    try {
-      await preview.requestFullscreen();
-    } catch {
-      openFallback();
-    }
-  });
-  closeStage?.addEventListener('click', leaveFallback);
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) leaveFallback();
+  document.querySelector('#full')?.addEventListener('click', () => {
+    const node = document.querySelector('#preview');
+    if (node && document.fullscreenElement) document.exitFullscreen();
+    else node?.requestFullscreen?.();
   });
   document.querySelector('#copy-key')?.addEventListener('click', () => {
     document.querySelector('[data-label="Copy code"]')?.click();
@@ -429,33 +328,6 @@ const locked = access === 'signed-out' || access === 'no-plan';
       setTimeout(() => btn.classList.remove('ok'), 1200);
     }).catch(() => {});
   });
-  document.querySelectorAll('#access-copy, #copy-jsx').forEach((button) => button.addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    const kind = button.getAttribute('data-copy-kind');
-    if (kind === 'svg' || kind === 'jsx') {
-      const response = await fetch(svgUrl);
-      if (!response.ok) {
-        button.textContent = 'Copy failed';
-        return;
-      }
-      const source = await response.text();
-      const jsx = `export function Icon() {\n  return (\n    ${source}\n  );\n}\n`;
-      flash(button, kind === 'jsx' ? jsx : source);
-      return;
-    }
-    const response = await fetch(kind === 'code' ? `/api/component/${slug}` : `/api/prompt/${slug}`, { credentials: 'same-origin' });
-    if (!response.ok) {
-      if (kind === 'prompt') location.href = '/pricing';
-      else button.textContent = 'Copy failed';
-      return;
-    }
-    const body = await response.json();
-    const files = body.files?.react || [];
-    const text = kind === 'code' ? files.map((file) => file.code).join('\n\n') : (body.prompt || '');
-    flash(button, text);
-  }));
-  const cards = document.querySelectorAll('[data-access-card]');
-  if (cards.length !== 1) console.error('Expected one access card, found ' + cards.length);
   document.querySelector('#copy-prompt')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const response = await fetch(`/api/prompt/${slug}`);
@@ -466,21 +338,38 @@ const locked = access === 'signed-out' || access === 'no-plan';
     const body = await response.json();
     flash(button, body.prompt || '');
   });
-  const scaleSheets = () => {
-    document.querySelectorAll('[data-canvas-w]').forEach((sheet) => {
-      const box = sheet.parentElement;
-      const w = Number(sheet.getAttribute('data-canvas-w'));
-      const h = Number(sheet.getAttribute('data-canvas-h'));
-      if (!box || !w || !h) return;
-      const s = box.clientWidth / w;
-      const x = (box.clientWidth - w * s) / 2;
-      const y = (box.clientHeight - h * s) / 2;
-      sheet.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-    });
+  const fit = () => {
+    const preview = document.querySelector('#preview');
+    if (preview?.getAttribute('data-preview') === 'bleed') return;
+    const frame = document.querySelector('[data-fit-frame="detail"]');
+    const stage = frame?.querySelector('.stage');
+    const target = stage?.querySelector('.stage-fit') || stage?.firstElementChild;
+    if (!frame || !target) return;
+    const width = target.scrollWidth || target.offsetWidth;
+    const height = target.scrollHeight || target.offsetHeight;
+    if (!width || !height) return;
+    const base = Math.min(frame.clientWidth / width, frame.clientHeight / height, 1);
+    const extra = Number(frame.dataset.sizeScale || 1);
+    target.style.transformOrigin = 'center center';
+    target.style.transform = `scale(${base * extra})`;
   };
-  const sheet = document.querySelector('[data-canvas-w]');
-  if (sheet?.parentElement) new ResizeObserver(scaleSheets).observe(sheet.parentElement);
-  scaleSheets();
+  const frame = document.querySelector('[data-fit-frame="detail"]');
+  if (frame) new ResizeObserver(fit).observe(frame);
+  fit();
+  const previewCard = document.querySelector('#preview[data-preview="bleed"] .preview-body');
+  if (previewCard) {
+    new ResizeObserver(() => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      previewCard.querySelectorAll('canvas').forEach((c) => {
+        const w = Math.max(1, Math.floor(previewCard.clientWidth * dpr));
+        const h = Math.max(1, Math.floor(previewCard.clientHeight * dpr));
+        if (c.width !== w || c.height !== h) {
+          c.width = w;
+          c.height = h;
+        }
+      });
+    }).observe(previewCard);
+  }
   document.querySelector('#cycle')?.addEventListener('click', () => {
     const tabs = [...document.querySelectorAll('button[data-tab]')];
     const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
@@ -494,10 +383,7 @@ const locked = access === 'signed-out' || access === 'no-plan';
       event.preventDefault();
       location.href = `${home}#catalog-search`;
     } else if (event.key.toLowerCase() === 'f') document.querySelector('#cycle')?.click();
-    else if (event.key.toLowerCase() === 'c' && !event.metaKey && !event.ctrlKey) {
-      const copyKey = document.querySelector('#copy-key');
-      if (copyKey) copyKey.click();
-    }
+    else if (event.key.toLowerCase() === 'c' && !event.metaKey && !event.ctrlKey) document.querySelector('#copy-key')?.click();
     else if (event.key === 'ArrowLeft') location.href = previousHref;
     else if (event.key === 'ArrowRight') location.href = nextHref;
   });
@@ -505,28 +391,13 @@ const locked = access === 'signed-out' || access === 'no-plan';
 
 <style>
   .detail { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 0 0 calc(72px + 32px); }
-  .intro { margin-bottom: 36px; }
-  .intro h1 {
-    margin: 0;
-    font: 600 clamp(40px, 4.4vw, 56px)/1.05 'Inter Tight', system-ui, sans-serif;
-    letter-spacing: -0.025em;
-  }
-  .lede { max-width: 56ch; margin: 14px 0 0; color: var(--mute); font-size: 16px; font-weight: 400; line-height: 1.6; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
-  .crumb { margin: 0 0 20px; color: var(--dim); font-size: 13px; font-weight: 400; }
-  .crumb a { color: var(--dim); text-decoration: none; }
-  .crumb span { color: var(--mute); font-weight: 500; }
-  .access { display: grid; gap: 12px; align-content: start; }
-  .access h2 { margin: 0; border: 0; padding: 0; font-size: 18px; font-weight: 600; }
-  .access p { margin: 0; color: var(--mute); font-size: 14px; font-weight: 400; line-height: 1.5; }
-  .access-kicker { display: flex; align-items: center; gap: 8px; }
-  .lock { color: var(--ink); }
-  .text-link { padding: 0; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; }
-  .more { margin-top: 48px; }
-  .more header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
-  .more h2 { margin: 0; font-size: 22px; }
-  .more header a { color: var(--mute); font-size: 14px; }
-  .more ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+  .crumb { margin: 0; }
+  .crumb, .crumb a { color: var(--mute); font-size: 13px; text-decoration: none; }
+  .crumb span { color: var(--ink); }
+  .title { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-top: 16px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+  .title p { max-width: 62ch; margin: 6px 0 0; color: var(--mute); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
   button, .upsell a, .become, .unlock-btn {
     padding: 9px 16px; border: 1px solid var(--line-strong); border-radius: 999px;
@@ -538,17 +409,17 @@ const locked = access === 'signed-out' || access === 'no-plan';
   }
   .circle-btn[aria-pressed='true'] { color: #f5c542; border-color: rgba(245, 197, 66, 0.5); }
   .intro-block { margin-top: 22px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    display: inline-flex; align-items: center; height: 28px; padding: 0 12px;
-    border: 1px solid var(--line); border-radius: 999px;
-    color: var(--mute); font-size: 12px; font-weight: 500;
+    padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--mute); font-size: 12px;
   }
   .chip-pro { border-color: rgba(245, 197, 66, 0.35); color: #f5c542; }
   .helper { margin: 12px 0 0; color: var(--dim); font-size: 13px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
   .tags li {
-    padding: 4px 8px; border: 0; color: var(--dim); font: 400 11px/1.4 'Inter Tight', system-ui, sans-serif;
+    padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--mute); font: 500 11px/1 ui-monospace, monospace; letter-spacing: 0.04em;
   }
   .workflow { margin-top: 28px; }
   .workflow .eyebrow { margin: 0 0 12px; color: var(--dim); font: 500 11px/1 ui-monospace, monospace; letter-spacing: 0.14em; }
@@ -558,99 +429,36 @@ const locked = access === 'signed-out' || access === 'no-plan';
   .steps-grid h3 { margin: 10px 0 6px; font-size: 15px; font-weight: 600; }
   .steps-grid p { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.5; }
   button.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-ring); }
-  .stage-card, .panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 28px; background: #0f0f0f; }
-  .stage-card { position: relative; margin-top: 0; overflow: hidden; }
-  .stage-tools { display: flex; align-items: center; gap: 8px; }
-  #full { display: inline-flex; align-items: center; gap: 8px; }
-  #stage-close { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
-  .stage-media {
-    container-type: inline-size;
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    isolation: isolate;
-    contain: paint;
-    background: #07080b;
-  }
-  #preview:fullscreen,
-  #preview:-webkit-full-screen,
-  #preview.stage-fallback {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    border-radius: 0;
-    background: #07080b;
-  }
-  #preview:fullscreen .stage-media,
-  #preview:-webkit-full-screen .stage-media,
-  #preview.stage-fallback .stage-media {
-    flex: 1;
-    aspect-ratio: auto;
-    min-height: 0;
-  }
+  .stage-card, .panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 22px; background: #0f0f0f; overflow: hidden; }
   .stage-bar, .code header, .row, .sponsor-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; }
+  .stage-bar { position: relative; z-index: 2; }
   .seg { display: flex; gap: 4px; }
   .seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: #fff; color: #07080b; }
-  .panel h2 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 600; }
-  .code h2, .panel > h2 { font-size: 18px; font-weight: 600; }
-  .code header, .panel > h2 { padding: 16px 16px 12px; }
-  aside .panel h2 { padding: 0 0 12px; }
-  .row { min-height: 56px; border-top: 1px solid var(--line); }
-  #live, .still {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    isolation: isolate;
-    contain: paint;
-  }
-  #live { display: grid; place-items: center; }
-  #live[data-preview='fill'] :global(.stage),
-  #live[data-preview='fill'] :global(.stage-fit),
-  #live[data-preview='fill'] :global(.stage-fit > *) {
-    position: absolute;
-    inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    transform: none !important;
-  }
-  #live[data-preview='fill'] :global(canvas),
-  .still video, .still img {
+  .preview-body { position: relative; height: 520px; overflow: hidden; }
+  .still img, .still video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .stage-card[data-preview='bleed'] #live,
+  .stage-card[data-preview='bleed'] .still,
+  .stage-card[data-preview='bleed'] :global(.stage),
+  .stage-card[data-preview='bleed'] :global(.stage-fit),
+  .stage-card[data-preview='bleed'] :global(canvas),
+  .stage-card[data-preview='bleed'] video {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     max-height: none;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
     object-fit: cover;
   }
-  .stage-media[data-media-fit='contain'] video,
-  .stage-media[data-media-fit='contain'] img { object-fit: contain; }
-  #live { position: relative; width: 100%; height: 100%; }
-  .svg-sizes { display: flex; gap: 32px; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--ink); }
-  .svg-sizes img { display: block; }
-  .stage-media :global(h1) { font-size: 5.5cqw !important; }
-  .stage-media :global(p) { font-size: 1.6cqw !important; }
-  .clip-toggle {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 2;
-    padding: 6px 10px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(10, 12, 16, 0.8);
-    color: var(--ink);
-    font: inherit;
-    font-size: 12px;
-  }
+  .panel h2 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .code header, .panel > h2 { padding: 16px 16px 12px; }
+  aside .panel h2 { padding: 0 0 12px; }
+  .row { min-height: 56px; border-top: 1px solid var(--line); }
+  #live { display: grid; place-items: center; height: 100%; overflow: hidden; }
   .badge { margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: #fff; color: #07080b; font-size: 10px; font-style: normal; }
   .locked { margin: 0; padding: 16px; color: transparent; text-shadow: 0 0 8px rgba(255,255,255,.7); }
   .meta { margin: 0; padding: 16px; color: var(--mute); }
@@ -667,22 +475,13 @@ const locked = access === 'signed-out' || access === 'no-plan';
   .code details { border-top: 1px solid var(--line); }
   .code summary { padding: 10px 14px; cursor: pointer; }
   .note { padding: 0 14px 14px; color: var(--mute); }
-  aside { position: sticky; top: 96px; }
-  aside .panel { margin: 0; padding: 24px; border-radius: 28px; background: rgba(15, 15, 15, 0.95); }
-  .access dl { margin-top: 4px; border-top: 1px solid var(--line); }
+  aside { position: sticky; top: 96px; display: grid; gap: 12px; }
+  aside .panel { margin: 0; padding: 14px; }
   dl { margin: 0; }
-  dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 40px; border-bottom: 1px solid var(--line); }
-  dt { color: var(--dim); font-weight: 400; }
-  dd { margin: 0; color: var(--ink); font-weight: 500; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--dim); }
+  dd { margin: 0; }
   dd a { color: var(--ink); }
-  .sponsor-link {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-    color: var(--dim);
-    font-size: 13px;
-    text-decoration: none;
-  }
   .upsell p { color: var(--mute); font-size: 14px; }
   .slot { display: flex; gap: 10px; align-items: center; margin-top: 8px; color: inherit; text-decoration: none; }
   .slot > span:first-child {
@@ -697,12 +496,9 @@ const locked = access === 'signed-out' || access === 'no-plan';
   }
   .dock a, .dock button { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; }
   .dock kbd { min-width: 18px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: #161616; color: var(--mute); font: 11px ui-monospace, monospace; text-align: center; }
-  @media (max-width: 767px) {
-    .dock { display: none; }
-    .stage-media { min-height: 340px; }
-  }
+  @media (max-width: 767px) { .dock { display: none; } .preview-body { height: 360px; } }
   @media (max-width: 900px) {
-    .layout, .steps-grid, .more ul { grid-template-columns: 1fr; display: grid; }
+    .layout, .title, .steps-grid { grid-template-columns: 1fr; display: grid; }
     aside { position: static; }
   }
 </style>

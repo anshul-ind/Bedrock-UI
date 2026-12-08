@@ -1,10 +1,7 @@
 ---
 import '../styles/site.css';
 import Nav from '../components/landing/Nav.astro';
-import FaqSection from '../components/site/FaqSection';
-import CtaSection from '../components/site/CtaSection.astro';
 import Footer from '../components/site/Footer.astro';
-import { pageEnd } from '../config/page-end';
 
 interface Props {
   title: string;
@@ -16,7 +13,6 @@ const fonts =
   'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const chrome = pageEnd(path);
 ---
 
 <!doctype html>
@@ -41,22 +37,14 @@ const chrome = pageEnd(path);
     <div class="top">
       <Nav active={path} />
     </div>
-    <div class={bleed ? 'bleed' : chrome.bare ? 'auth-shell' : 'under-nav'}>
+    <div class={bleed ? 'bleed' : 'under-nav'}>
       <slot />
     </div>
-    {chrome.faq && <FaqSection client:load />}
-    {chrome.cta && <CtaSection />}
-    {chrome.footer && <Footer />}
+    <Footer />
   </body>
 </html>
 
 <style>
   .top { height: 0; }
   .under-nav { padding-top: calc(var(--nav-offset) + clamp(20px, 3.5vh, 36px)); }
-  .auth-shell {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    padding: calc(var(--nav-offset) + 24px) 20px 32px;
-  }
 </style>

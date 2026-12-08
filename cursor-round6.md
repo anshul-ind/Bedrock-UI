@@ -1,23 +1,28 @@
-# Round 6
+# cursor-round6.md: Readable Cards + Ribbon Hero Shader
 
-This file wins over `design.md`, `cursor-round5.md`, and earlier prompts where they disagree.
+This file wins over earlier files, including the previous round 6 notes. It replaces the black dotted hero shader with the ribbon shader, and it changes how listing cards size their previews. Detail pages are not touched.
 
-Overrides from earlier rounds:
+## Confirmed
 
-- Sign-in is Google and email/password, not Google only.
-- `/faq` ends with the footer. There is no CTA on that page.
-- A detail page has one access card, not three or four.
-- Listing sample type is `4cqw` with a visible `1.5cqw` subtitle.
-- Search rows have no leading letter or image. A thumbnail shows only on hover or keyboard selection.
+| # | Finding |
+|---|---|
+| H1 | Live-markup cards were specks because the preview sat in an 880px sheet that only scaled down. |
+| H2 | Background headlines were `cqw` type inside that same scaled sheet, so the type was scaled twice. |
+| H3 | The detail stage stays as it is. |
+| H4 | The reference is one slow blurred ribbon on near-black, with film grain. |
+| H5 | Palette: cream-pink core, coral, violet, periwinkle, indigo, and a dim green at the base. |
+| H6 | The four-corner mark is the Full screen icon, not the shader. |
 
-Amendments applied with the plan:
+## Cards
 
-1. Better Auth is 1.7.29. `account.accountLinking.disableImplicitLinking` is true. A Google login that matches an existing password account shows: "This email already has an account. Sign in with your original method."
-2. `[hidden] { display: none !important }` is global. Detail routes are `prerender = false` and send `Cache-Control: private, no-store`.
-3. Paid-kit files under `public/blocks` stay gitignored. They are not referenced by the current design HTML.
-4. `docs/catalog-audit.md` has a checked-by column. The script does not claim pixel checks.
-5. No posters were captured. A still-broken card would be unpublished instead.
-6. Nearest category means the closest entry in `src/content/categories.ts`, with the earlier entry winning a tie.
-7. Rewritten descriptions are listed in the round report for approval.
-8. The expand icon is only on Full screen. The overlay uses a close icon.
-9. The clip name is `docs/inbox/20261206-1351-22_4062894.mp4`. It was not in the repo, so it was not added. It stays unpublished when it is added.
+Fill cards (canvas or other full-bleed visuals) cover the card. The headline is HTML outside any scaled element: `clamp(18px, 7.5cqw, 28px)`, weight 700, two lines. The subtitle stays hidden. `CARD_TEXT` stays `"headline"` or `"none"`.
+
+Fit cards with no video or poster scale once:
+
+`k = clamp(min(frameW * 0.62 / contentW, frameH * 0.62 / contentH), 0.25, 3)`
+
+Video and poster cards use `object-fit: cover`.
+
+## Hero
+
+`ShaderBackground.astro` draws the ribbon. Desktop `cx` is `0.30` and gain is `1`. Below 768px, `cx` is `0.50` and gain is `0.60`. Reduced motion draws `t = 4`. Without WebGL, two blurred gradients sit on `var(--bg)` under an SVG noise layer at 6% opacity. Reference frames are in `docs/reference/`.

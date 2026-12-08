@@ -42,3 +42,5 @@
 - [x] `npm run build` passes.
 - [x] No `scrolltide` or `snapblocks` in `src/` or `public/`.
 - [x] Sitemap includes the new public routes. Sign-in stays out, matching the existing sitemap rule.
+- [x] Backgrounds & Templates use full-bleed `cover` preview mode; `CtaSection` is landing-only, `FaqSection` is `/` and `/faq` only, and `Footer` is global across all routes.
+- [x] Added 10 new shader & template media entries via `mediaPath()`, Trending row on `/components`, newest-first sorting, and `tier: 'pro'` badges.

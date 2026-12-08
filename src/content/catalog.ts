@@ -1,4 +1,5 @@
 import { designs, type Design } from '../data/designs';
+import { mediaPath } from '../lib/media';
 import { components } from './components.manifest';
 import { glowcapPrompt } from './story';
 import { pricing } from './pricing';
@@ -6,7 +7,7 @@ import { pricing } from './pricing';
 export const CARD_TEXT = 'headline' as const;
 
 export type CatalogTier = 'free' | 'pro';
-export type CatalogKind = 'component' | 'background' | 'email';
+export type CatalogKind = 'component' | 'background' | 'email' | 'template';
 export type CatalogItem = {
   id: string;
   slug: string;
@@ -16,6 +17,9 @@ export type CatalogItem = {
   kind: CatalogKind;
   source: 'template' | 'sutrix';
   tier: CatalogTier;
+  isNew?: boolean;
+  trending?: boolean;
+  addedAt?: string;
   previewMode?: 'fit' | 'fill';
   mediaFit?: 'cover' | 'contain';
   bg?: string;
@@ -48,13 +52,19 @@ export const proSlugs = new Set<string>([
   'volta',
   'swish',
   'selvedge',
+  'blue-ember-lines',
+  'ember-flow',
+  'sunset-haze',
+  'template-heliora-solar',
+  'template-sorrel-health',
+  'template-ai-search',
 ]);
 
 export function tierForSlug(slug: string, explicitPro?: boolean): CatalogTier {
   return explicitPro || proSlugs.has(slug) ? 'pro' : 'free';
 }
 
-export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Cards & Tickets', 'Emails', 'Backgrounds'];
+export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Cards & Tickets', 'Emails', 'Templates', 'Backgrounds'];
 
 /** Sutrix stills and videos, filed by what the picture actually is. tier free is CONFIRM. */
 const sutrixCategory: Record<string, string> = {
@@ -135,12 +145,167 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
   };
 });
 
-export const catalog: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a, b) => {
+const newMediaSpecs: Array<{
+  slug: string;
+  name: string;
+  category: 'Backgrounds' | 'Templates';
+  kind: 'background' | 'template';
+  mediaKind: 'shaders' | 'templates';
+  file: string;
+  poster: string;
+  description: string;
+  addedAt: string;
+}> = [
+  {
+    slug: 'aurora-green-glow',
+    name: 'Aurora Glow',
+    category: 'Backgrounds',
+    kind: 'background',
+    mediaKind: 'shaders',
+    file: 'shader-01-green-aurora.mp4',
+    poster: 'shader-01-green-aurora.jpg',
+    description: 'A looping emerald aurora shader background for dark hero sections.',
+    addedAt: '2026-12-07T10:00:00Z',
+  },
+  {
+    slug: 'blue-ember-lines',
+    name: 'Blue Ember Lines',
+    category: 'Backgrounds',
+    kind: 'background',
+    mediaKind: 'shaders',
+    file: 'shader-02-blue-orange-lines.mp4',
+    poster: 'shader-02-blue-orange-lines.jpg',
+    description: 'Flowing cobalt and ember lines over a deep dark canvas.',
+    addedAt: '2026-12-07T09:50:00Z',
+  },
+  {
+    slug: 'spectrum-peak',
+    name: 'Spectrum Peak',
+    category: 'Backgrounds',
+    kind: 'background',
+    mediaKind: 'shaders',
+    file: 'shader-03-blue-red-peak.mp4',
+    poster: 'shader-03-blue-red-peak.jpg',
+    description: 'A blue-to-crimson luminous crest shader background.',
+    addedAt: '2026-12-07T09:40:00Z',
+  },
+  {
+    slug: 'ember-flow',
+    name: 'Ember Flow',
+    category: 'Backgrounds',
+    kind: 'background',
+    mediaKind: 'shaders',
+    file: 'shader-04-ember-flow.mp4',
+    poster: 'shader-04-ember-flow.jpg',
+    description: 'Warm drifting ember ribbons on an obsidian backdrop.',
+    addedAt: '2026-12-07T09:30:00Z',
+  },
+  {
+    slug: 'sunset-haze',
+    name: 'Sunset Haze',
+    category: 'Backgrounds',
+    kind: 'background',
+    mediaKind: 'shaders',
+    file: 'shader-05-sunset-haze.mp4',
+    poster: 'shader-05-sunset-haze.jpg',
+    description: 'Soft horizon haze with subtle atmospheric grain.',
+    addedAt: '2026-12-07T09:20:00Z',
+  },
+  {
+    slug: 'template-heliora-solar',
+    name: 'Heliora: Solar Landing',
+    category: 'Templates',
+    kind: 'template',
+    mediaKind: 'templates',
+    file: 'template-01-heliora-solar.mp4',
+    poster: 'template-01-heliora-solar.jpg',
+    description: 'Clean energy landing page template with editorial hero and metrics.',
+    addedAt: '2026-12-07T09:10:00Z',
+  },
+  {
+    slug: 'template-duely-invoicing',
+    name: 'Duely: Invoicing SaaS',
+    category: 'Templates',
+    kind: 'template',
+    mediaKind: 'templates',
+    file: 'template-02-duely-invoicing.mp4',
+    poster: 'template-02-duely-invoicing.jpg',
+    description: 'Modern invoicing SaaS marketing template with interactive billing preview.',
+    addedAt: '2026-12-07T09:00:00Z',
+  },
+  {
+    slug: 'template-sorrel-health',
+    name: 'Sorrel: Healthcare AI',
+    category: 'Templates',
+    kind: 'template',
+    mediaKind: 'templates',
+    file: 'template-03-sorrel-health.mp4',
+    poster: 'template-03-sorrel-health.jpg',
+    description: 'Clinical AI landing page template with calm typography and trust sections.',
+    addedAt: '2026-12-07T08:50:00Z',
+  },
+  {
+    slug: 'template-auth-ai',
+    name: 'Auth: AI Insight',
+    category: 'Templates',
+    kind: 'template',
+    mediaKind: 'templates',
+    file: 'template-04-auth-ai.mp4',
+    poster: 'template-04-auth-ai.jpg',
+    description: 'AI analytics product template with dark bento cards and live telemetry.',
+    addedAt: '2026-12-07T08:40:00Z',
+  },
+  {
+    slug: 'template-ai-search',
+    name: 'AI Search: "Be the answer"',
+    category: 'Templates',
+    kind: 'template',
+    mediaKind: 'templates',
+    file: 'template-05-ai-search.mp4',
+    poster: 'template-05-ai-search.jpg',
+    description: 'AI search optimization landing page template with bold statement hero.',
+    addedAt: '2026-12-07T08:30:00Z',
+  },
+];
+
+const newMediaItems: CatalogItem[] = newMediaSpecs.map((spec) => {
+  const tier = tierForSlug(spec.slug);
+  return {
+    id: `sutrix:${spec.slug}`,
+    slug: spec.slug,
+    name: spec.name,
+    description: spec.description,
+    category: spec.category,
+    kind: spec.kind,
+    source: 'sutrix',
+    tier,
+    isNew: true,
+    trending: true,
+    addedAt: spec.addedAt,
+    previewMode: 'fill',
+    mediaFit: 'cover',
+    bg: '#07080b',
+    madeFor: ['React', 'HTML'],
+    tags: [spec.category, 'VIDEO', 'LOOP', 'DARK'].map((t) => t.toUpperCase()),
+    license: 'Personal & client use',
+    video: mediaPath(spec.mediaKind, spec.file),
+    poster: mediaPath('posters', spec.poster),
+    keywords: [spec.name, spec.category, spec.slug, tier, 'new'].map((w) => w.toLowerCase()),
+  };
+});
+
+const existingItems: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a, b) => {
   const group = categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category);
   if (group !== 0) return group;
   return a.name.localeCompare(b.name);
 });
 
+export const catalog: CatalogItem[] = [
+  ...newMediaItems.sort((a, b) => (b.addedAt ?? '').localeCompare(a.addedAt ?? '')),
+  ...existingItems,
+];
+
+export const trendingCatalog = catalog.filter((item) => item.trending);
 export const componentCatalog = catalog.filter((item) => item.kind !== 'background');
 export const backgroundCatalog = catalog.filter((item) => item.kind === 'background');
 

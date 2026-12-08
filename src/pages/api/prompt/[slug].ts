@@ -2,21 +2,12 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { APIRoute } from 'astro';
 import { agentText, catalog } from '../../../content/catalog';
-import { auth, ensureAuthReady } from '../../../lib/auth.server';
-import { entitlementFor } from '../../../lib/billing';
+import { getEntitlement } from '../../../lib/entitlement';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ params, request }) => {
-  await ensureAuthReady();
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session?.user) {
-    return new Response(JSON.stringify({ ok: false, error: 'Sign in required.' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-  if (!entitlementFor(session.user.id).pro) {
+export const GET: APIRoute = async ({ params }) => {
+  if (!getEntitlement()) {
     return new Response(JSON.stringify({ ok: false, error: 'Pro subscription required.' }), {
       status: 403,
       headers: { 'Content-Type': 'application/json' },

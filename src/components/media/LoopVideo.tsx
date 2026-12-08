@@ -16,11 +16,12 @@ export function LoopVideo({ src, poster, className }: Props) {
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
           if (playing.size >= MAX_PLAYING && !playing.has(video)) return;
           playing.add(video);
           video.play().catch(() => {
@@ -31,7 +32,7 @@ export function LoopVideo({ src, poster, className }: Props) {
           video.pause();
         }
       },
-      { threshold: [0, 0.35, 0.6] },
+      { threshold: [0, 0.3, 0.6] },
     );
     observer.observe(video);
     return () => {

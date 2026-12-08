@@ -2,9 +2,7 @@
 import '../styles/global.css';
 import '../styles/site.css';
 import Nav from '../components/landing/Nav.astro';
-import CtaSection from '../components/site/CtaSection.astro';
 import Footer from '../components/site/Footer.astro';
-import { pageEnd } from '../config/page-end';
 import { codeFor } from '../data/designs';
 
 interface Props {
@@ -15,7 +13,6 @@ interface Props {
 const { title, description, previewSlugs = [] } = Astro.props;
 const designCode = previewSlugs.length ? codeFor(previewSlugs) : { css: '', js: '' };
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const chrome = pageEnd(path);
 const fonts =
   'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap';
 const sleep = `(function () {
@@ -49,8 +46,9 @@ const sleep = `(function () {
     <div class="under-nav">
       <slot />
     </div>
-    {chrome.cta && <CtaSection />}
-    {chrome.footer && <Footer />}
+    <div class="catalog-footer">
+      <Footer />
+    </div>
     <script is:inline set:html={sleep} />
     {designCode.js && <script is:inline set:html={designCode.js} />}
   </body>
@@ -59,5 +57,6 @@ const sleep = `(function () {
 <style>
   .top { height: 0; }
   .under-nav { padding-top: calc(var(--nav-offset) + clamp(20px, 3.5vh, 36px)); }
+  .catalog-footer { padding-bottom: 72px; }
   body { background: var(--bg); color: var(--ink); }
 </style>

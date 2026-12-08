@@ -75,7 +75,11 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     const measurements = nodes.map((node) => {
       const frame = node.parentElement;
       const stage = node.querySelector<HTMLElement>('.stage');
-      const box = stage?.querySelector<HTMLElement>('.stage-fit') || stage || node;
+      const fitBox = stage?.querySelector<HTMLElement>('.stage-fit');
+      if (stage?.dataset.fit && fitBox) {
+        fitBox.style.width = `${stage.dataset.fit}px`;
+      }
+      const box = fitBox || stage || node;
       if (!frame || !box) return null;
       const frameW = frame.clientWidth;
       const frameH = frame.clientHeight;
@@ -180,7 +184,8 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     transition: transform 200ms ease, border-color 200ms ease;
   }
   .catalog-card:hover .stage-wrap { border-color: var(--line-strong); transform: translateY(-2px); }
-  .catalog-card .stage-wrap :global(.stage) {
+  .catalog-card .stage-wrap :global(.stage),
+  .catalog-card .stage-wrap :global(.stage[data-theme]) {
     background: transparent;
     border: 0;
     border-radius: 0;
