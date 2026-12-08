@@ -25,6 +25,11 @@ export type CatalogItem = {
   trending?: boolean;
   draft?: boolean;
   addedAt?: string;
+  hasSource: boolean;
+  hasPrompt: boolean;
+  hasCode: boolean;
+  supportsTheme: boolean;
+  supportsDevices: boolean;
   previewMode?: 'fit' | 'fill';
   mediaFit?: 'cover' | 'contain';
   bg?: string;
@@ -117,6 +122,11 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     kind,
     source: 'template',
     tier,
+    hasSource: true,
+    hasPrompt: true,
+    hasCode: true,
+    supportsTheme: true,
+    supportsDevices: kind !== 'background',
     previewMode: kind === 'background' ? 'fill' : 'fit',
     bg: '#07080b',
     madeFor,
@@ -141,6 +151,11 @@ const sutrixItems: CatalogItem[] = components.map((item) => {
     kind: 'component',
     source: 'sutrix',
     tier,
+    hasSource: false,
+    hasPrompt: item.slug === 'glowcap',
+    hasCode: false,
+    supportsTheme: false,
+    supportsDevices: false,
     madeFor,
     tags: [category, item.category, ...madeFor, 'DARK'].map((t) => t.toUpperCase()),
     license: 'Personal & client use',
@@ -293,6 +308,11 @@ const newMediaItems: CatalogItem[] = newMediaSpecs
       trending: true,
       draft: !hasVideo,
       addedAt: spec.addedAt,
+      hasSource: false,
+      hasPrompt: false,
+      hasCode: false,
+      supportsTheme: false,
+      supportsDevices: false,
       previewMode: 'fill' as const,
       mediaFit: 'cover' as const,
       bg: '#07080b',

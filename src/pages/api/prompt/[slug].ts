@@ -1,36 +1,25 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { APIRoute } from 'astro';
-import { agentText, catalog } from '../../../content/catalog';
-import { getEntitlement } from '../../../lib/entitlement';
+import { catalog } from '../../../content/catalog';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ params }) => {
-  if (!getEntitlement()) {
-    return new Response(JSON.stringify({ ok: false, error: 'Pro subscription required.' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
   const slug = String(params.slug ?? '').replace(/[^a-z0-9-]/gi, '');
-  try {
-    const prompt = await readFile(join(process.cwd(), 'content', 'prompts', `${slug}.md`), 'utf8');
-    return new Response(JSON.stringify({ ok: true, prompt }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch {
-    const item = catalog.find((entry) => entry.slug === slug);
-    if (!item) {
-      return new Response(JSON.stringify({ ok: false }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-    return new Response(JSON.stringify({ ok: true, prompt: agentText(item) }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  const item = catalog.find((entry) => entry.slug === slug);
+  if (!item || !item.hasPrompt) {
+    return Response.json({ ok: false, error: 'Prompt not available for this item.' }, { status: 404 });
   }
+  const candidates = [
+    join(process.cwd(), 'public', 'prompts', `${slug}.md`),
+    join(process.cwd(), 'content', 'prompts', `${slug}.md`),
+  ];
+  for (const file of candidates) {
+    try {
+      const prompt = await readFile(file, 'utf8');
+      return Response.json({ ok: true, prompt });
+    } catch {}
+  }
+  return Response.json({ ok: false, error: 'Prompt file not found.' }, { status: 404 });
 };

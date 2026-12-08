@@ -10,8 +10,6 @@ interface Props {
 }
 const { title, lede, items, mode } = Astro.props;
 const groups = categoriesOf(items);
-const proCount = items.filter((item) => item.tier === 'pro').length;
-const freeCount = items.length - proCount;
 const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
 ---
 
@@ -34,16 +32,11 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
     <div>
       <header>
         <div>
-          <p class="eyebrow">{items.length} {noun} · {freeCount} free · {proCount} pro</p>
+          <p class="eyebrow">{items.length} {noun} · prompts free · code Pro</p>
           <h1>{title}</h1>
           <p>{lede}</p>
         </div>
         <div class="tools">
-          <div class="tier-seg" role="group" aria-label="Filter by tier">
-            <button type="button" data-tier="" aria-pressed="true">All</button>
-            <button type="button" data-tier="free" aria-pressed="false">Free</button>
-            <button type="button" data-tier="pro" aria-pressed="false">Pro</button>
-          </div>
           <label>
             <input id="catalog-search" type="search" placeholder="Search" aria-label="Search" />
           </label>
@@ -77,20 +70,17 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
   const search = document.querySelector<HTMLInputElement>('#catalog-search');
   const cards = [...document.querySelectorAll<HTMLElement>('#catalog-grid li')];
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('aside button')];
-  const tierButtons = [...document.querySelectorAll<HTMLButtonElement>('.tier-seg button')];
   const empty = document.querySelector<HTMLElement>('#catalog-empty');
   const trendingSection = document.querySelector<HTMLElement>('#trending-section');
   let group = '';
-  let tier = '';
   const apply = () => {
     const words = search?.value.trim().toLowerCase() ?? '';
-    if (trendingSection) trendingSection.hidden = Boolean(group || tier || words);
+    if (trendingSection) trendingSection.hidden = Boolean(group || words);
     let shown = 0;
     cards.forEach((card) => {
       const matchesGroup = !group || card.dataset.group === group;
-      const matchesTier = !tier || card.dataset.tier === tier;
       const matchesWords = !words || (card.dataset.name ?? '').includes(words);
-      card.hidden = !(matchesGroup && matchesTier && matchesWords);
+      card.hidden = !(matchesGroup && matchesWords);
       if (!card.hidden) shown += 1;
     });
     if (empty) empty.hidden = shown > 0;
@@ -99,13 +89,6 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
     button.addEventListener('click', () => {
       group = button.dataset.group ?? '';
       buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      apply();
-    });
-  });
-  tierButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      tier = button.dataset.tier ?? '';
-      tierButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       apply();
     });
   });

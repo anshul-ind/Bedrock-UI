@@ -50,13 +50,6 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     {live && mode === 'fill' && CARD_TEXT === 'headline' && headline && (
       <span class="card-headline">{headline}</span>
     )}
-    {item.tier === 'pro' && (
-      <span class="pro-crown" aria-label="Pro component" title="Pro">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#f5c542" aria-hidden="true">
-          <path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z" />
-        </svg>
-      </span>
-    )}
   </div>
   <span class="card-meta">
     <strong title={item.name}>{item.name}</strong>
