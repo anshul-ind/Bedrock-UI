@@ -1,0 +1,301 @@
+---
+import { categories } from '../../content/categories';
+import { catalog, itemHref, type CatalogItem } from '../../content/catalog';
+
+interface Props {
+  activeSlug: string;
+  activeCategory: string;
+  activeName: string;
+}
+const { activeSlug, activeCategory, activeName } = Astro.props;
+
+const groups = categories
+  .map((cat) => {
+    const items = catalog
+      .filter((item) => item.category === cat.label)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { id: cat.id, label: cat.label, items };
+  })
+  .filter((g) => g.items.length > 0);
+
+const totalCount = groups.reduce((sum, g) => sum + g.items.length, 0);
+---
+
+<div class="sb-mobile-bar">
+  <button type="button" class="sb-drawer-btn" id="sb-open" aria-expanded="false" aria-controls="catalog-sidebar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    <span>Browse components</span>
+    <small>{activeCategory} · {activeName}</small>
+  </button>
+</div>
+
+<div class="sb-backdrop" id="sb-backdrop" hidden></div>
+
+<aside class="sb scroll-thin" id="catalog-sidebar" data-active-cat={activeCategory}>
+  <div class="sb-search-wrap">
+    <input
+      type="search"
+      id="sb-search"
+      placeholder={`Search ${totalCount} components…`}
+      aria-label="Search components"
+      autocomplete="off"
+    />
+  </div>
+  <nav aria-label="Components" class="sb-nav">
+    {groups.map((group) => {
+      const expanded = group.label === activeCategory;
+      return (
+        <div class="sb-group" data-group={group.label}>
+          <button
+            type="button"
+            class="sb-heading"
+            aria-expanded={expanded ? 'true' : 'false'}
+            data-group-btn={group.label}
+          >
+            <span class="sb-dot" aria-hidden="true"></span>
+            <span>{group.label}</span>
+          </button>
+          <ul class="sb-list" hidden={!expanded}>
+            {group.items.map((entry: CatalogItem) => {
+              const isCurrent = entry.slug === activeSlug;
+              return (
+                <li data-name={entry.name.toLowerCase()}>
+                  <a
+                    href={itemHref(entry)}
+                    class="sb-link"
+                    aria-current={isCurrent ? 'page' : undefined}
+                  >
+                    <span class="sb-link-label">{entry.name}</span>
+                    {entry.tier === 'pro' && (
+                      <svg class="sb-crown" width="12" height="12" viewBox="0 0 24 24" fill="#f5c542" aria-label="Pro" role="img">
+                        <path d="M3 18h18v2H3v-2zm0-2l2-9 5 4 2-6 2 6 5-4 2 9H3z" />
+                      </svg>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      );
+    })}
+  </nav>
+</aside>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>('#catalog-sidebar');
+  const searchInput = document.querySelector<HTMLInputElement>('#sb-search');
+  const openBtn = document.querySelector<HTMLButtonElement>('#sb-open');
+  const backdrop = document.querySelector<HTMLElement>('#sb-backdrop');
+  const activeCat = sidebar?.dataset.activeCat ?? '';
+
+  // Restore expanded state from sessionStorage (always keeping active category open)
+  const STORAGE_KEY = 'sutrix-sidebar-groups';
+  const loadOpen = (): Set<string> => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) return new Set([...JSON.parse(raw), activeCat]);
+    } catch {}
+    return new Set([activeCat]);
+  };
+  const openSet = loadOpen();
+  const syncGroups = () => {
+    sidebar?.querySelectorAll<HTMLElement>('.sb-group').forEach((grp) => {
+      const label = grp.dataset.group ?? '';
+      const btn = grp.querySelector<HTMLButtonElement>('[data-group-btn]');
+      const list = grp.querySelector<HTMLElement>('.sb-list');
+      const isOpen = openSet.has(label);
+      btn?.setAttribute('aria-expanded', String(isOpen));
+      if (list) list.hidden = !isOpen;
+    });
+  };
+  syncGroups();
+
+  sidebar?.querySelectorAll<HTMLButtonElement>('[data-group-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const label = btn.dataset.groupBtn ?? '';
+      if (openSet.has(label)) openSet.delete(label);
+      else openSet.add(label);
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...openSet])); } catch {}
+      syncGroups();
+    });
+  });
+
+  // Live search filter
+  const applyFilter = () => {
+    const q = searchInput?.value.trim().toLowerCase() ?? '';
+    sidebar?.querySelectorAll<HTMLElement>('.sb-group').forEach((grp) => {
+      const label = grp.dataset.group ?? '';
+      const btn = grp.querySelector<HTMLButtonElement>('[data-group-btn]');
+      const list = grp.querySelector<HTMLElement>('.sb-list');
+      let matches = 0;
+      grp.querySelectorAll<HTMLElement>('.sb-list > li').forEach((li) => {
+        const hit = !q || (li.dataset.name ?? '').includes(q);
+        li.hidden = !hit;
+        if (hit) matches += 1;
+      });
+      grp.hidden = q ? matches === 0 : false;
+      const shouldOpen = q ? matches > 0 : openSet.has(label);
+      btn?.setAttribute('aria-expanded', String(shouldOpen));
+      if (list) list.hidden = !shouldOpen;
+    });
+  };
+  searchInput?.addEventListener('input', applyFilter);
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && searchInput.value) {
+      e.stopPropagation();
+      searchInput.value = '';
+      applyFilter();
+    }
+  });
+
+  // Scroll active item into view inside sidebar only (no page jump)
+  const activeLink = sidebar?.querySelector<HTMLElement>('.sb-link[aria-current="page"]');
+  if (activeLink && sidebar) {
+    const sbRect = sidebar.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (linkRect.top < sbRect.top || linkRect.bottom > sbRect.bottom) {
+      sidebar.scrollTop += linkRect.top - sbRect.top - sbRect.height / 2 + linkRect.height / 2;
+    }
+  }
+
+  // Mobile/tablet drawer (< 1024px)
+  const closeDrawer = () => {
+    sidebar?.classList.remove('is-open');
+    if (backdrop) backdrop.hidden = true;
+    openBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+  const openDrawer = () => {
+    sidebar?.classList.add('is-open');
+    if (backdrop) backdrop.hidden = false;
+    openBtn?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  };
+  openBtn?.addEventListener('click', () => (sidebar?.classList.contains('is-open') ? closeDrawer() : openDrawer()));
+  backdrop?.addEventListener('click', closeDrawer);
+  sidebar?.querySelectorAll('.sb-link').forEach((a) => a.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar?.classList.contains('is-open')) closeDrawer();
+  });
+</script>
+
+<style>
+  .sb-mobile-bar, .sb-backdrop { display: none; }
+  .sb {
+    width: 240px;
+    position: sticky;
+    top: calc(var(--nav-offset) + 24px);
+    max-height: calc(100vh - var(--nav-offset) - 48px);
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+  .sb-search-wrap { position: sticky; top: 0; z-index: 2; padding-bottom: 12px; background: var(--bg); }
+  .sb-search-wrap input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #0f0f0f;
+    color: var(--ink);
+    font: 400 13px/1 'Inter Tight', system-ui, sans-serif;
+  }
+  .sb-search-wrap input:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+  .sb-nav { display: grid; gap: 10px; }
+  .sb-group[hidden] { display: none; }
+  .sb-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--dim);
+    font: 600 11px/1 ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sb-heading:hover { color: var(--mute); }
+  .sb-heading:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); border-radius: 6px; }
+  .sb-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--dim);
+    flex-shrink: 0;
+  }
+  .sb-list {
+    margin: 2px 0 6px 6px;
+    padding: 0 0 0 10px;
+    list-style: none;
+    border-left: 1px solid var(--line);
+    display: grid;
+    gap: 2px;
+  }
+  .sb-list[hidden] { display: none; }
+  .sb-list > li[hidden] { display: none; }
+  .sb-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 10px;
+    color: var(--mute);
+    font: 400 14px/1 'Inter Tight', system-ui, sans-serif;
+    text-decoration: none;
+  }
+  .sb-link:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+  .sb-link[aria-current='page'] { color: var(--ink); font-weight: 500; background: rgba(255, 255, 255, 0.08); }
+  .sb-link:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 1px; }
+  .sb-link-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-crown { flex-shrink: 0; }
+
+  @media (max-width: 1023px) {
+    .sb-mobile-bar { display: block; margin-bottom: 14px; }
+    .sb-drawer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #0f0f0f;
+      color: var(--ink);
+      font: 500 13px/1 'Inter Tight', system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .sb-drawer-btn small { color: var(--mute); font-weight: 400; }
+    .sb-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      display: block;
+      background: rgba(0, 0, 0, 0.65);
+    }
+    .sb-backdrop[hidden] { display: none; }
+    .sb {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 49;
+      width: min(290px, 84vw);
+      max-height: none;
+      padding: 18px 14px 32px;
+      background: #0b0c10;
+      border-right: 1px solid var(--line);
+      transform: translateX(-100%);
+      transition: transform 200ms ease;
+    }
+    .sb.is-open { transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sb { transition: none; }
+  }
+</style>

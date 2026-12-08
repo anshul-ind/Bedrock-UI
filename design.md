@@ -105,6 +105,13 @@ Tailwind mapping (if the repo uses Tailwind): `line`, `line-strong`, `fg`, `mute
 Shippable files are in `public/media/`: lowercase `ui-1.jpg` through `ui-11.jpg`, the ten mp4s, and first-frame posters in `public/media/posters/`. The reference recording is not in `public/` and its filename is in `.gitignore`. Videos are muted, looped, `playsInline`, `preload="metadata"`, and only play while on screen.
 
 ## 7. Accessibility baseline
+- One `h1` per page, then `h2` per section. Pinned sections still read in logical DOM order.
+- Decorative canvases, tiles, and stage visuals: `aria-hidden="true"`; the meaning must exist in real text.
+- `:focus-visible { outline: 2px solid var(--neon); outline-offset: 3px }` on dark; on the white section use `--paper-ink`.
+- Text contrast of at least 4.5:1 in both themes.
+
+## 8. Detail sidebar
+`CatalogSidebar` (`240px` sticky, `top: calc(var(--nav-offset) + 24px)`, `max-height: calc(100vh - var(--nav-offset) - 48px)`) groups published items by `categories.ts` order (alphabetical within each group, live search, `sessionStorage` group expand state). Desktop `1280px+` uses 3 columns (`240px | minmax(0,1fr) | 320px` inside `1360px`); `1024–1279px` moves `.side-panel` below the stage; `< 1024px` opens as a drawer via "Browse components".
 
 - One `h1` per page, then `h2` per section. Pinned sections still read in logical DOM order.
 - Decorative canvases, tiles, and stage visuals: `aria-hidden="true"`; the meaning must exist in real text.

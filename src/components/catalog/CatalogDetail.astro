@@ -1,7 +1,9 @@
 ---
 import Stage from '../Stage.astro';
 import ExpandIcon from '../icons/ExpandIcon.astro';
-import { itemHref, type CatalogItem } from '../../content/catalog';
+import CatalogSidebar from './CatalogSidebar.astro';
+import { categories } from '../../content/categories';
+import { catalog, itemHref, type CatalogItem } from '../../content/catalog';
 import { filesFor } from '../../data/handoff';
 
 interface Props {
@@ -9,8 +11,11 @@ interface Props {
   list: CatalogItem[];
 }
 const { item, list } = Astro.props;
-const sameCategory = list.filter((entry) => entry.category === item.category);
-const pool = sameCategory.length > 1 ? sameCategory : list;
+// Prev/next follow exact sidebar order: categories.ts order, then alphabetical by name.
+const sidebarOrdered = categories.flatMap((cat) =>
+  catalog.filter((entry) => entry.category === cat.label).sort((a, b) => a.name.localeCompare(b.name)),
+);
+const pool = sidebarOrdered.length > 1 ? sidebarOrdered : list;
 const index = pool.findIndex((entry) => entry.slug === item.slug);
 const previous = pool[(index - 1 + pool.length) % pool.length];
 const next = pool[(index + 1) % pool.length];
@@ -32,6 +37,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   </p>
 
   <div class="layout">
+    <CatalogSidebar activeSlug={item.slug} activeCategory={item.category} activeName={item.name} />
     <section class="stage-card" id="preview" data-preview={previewMode} data-stage-theme="dark">
       <div class="stage-bar">
         <div class="seg" role="tablist" aria-label="View">
@@ -447,7 +453,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 
 <style>
   .detail {
-    width: min(1240px, calc(100% - 40px));
+    width: min(1360px, calc(100% - 40px));
     margin: 0 auto;
     padding: 0 0 96px;
   }
@@ -456,7 +462,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   .crumb span { color: var(--ink); }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: 240px minmax(0, 1fr) 320px;
     gap: 24px;
     align-items: start;
   }
@@ -681,9 +687,13 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 
   .mobile-bar { display: none; }
 
-  @media (max-width: 1099px) {
+  @media (max-width: 1279px) {
+    .layout { grid-template-columns: 240px minmax(0, 1fr); }
+    .side-panel { position: static; grid-column: 2; }
+  }
+  @media (max-width: 1023px) {
     .layout { grid-template-columns: 1fr; }
-    .side-panel { position: static; }
+    .side-panel { grid-column: auto; }
   }
   @media (max-width: 767px) {
     .detail { padding-bottom: 140px; }
