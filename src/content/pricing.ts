@@ -23,7 +23,7 @@ export const pricing = {
   eyebrow: 'Pricing',
   titleLead: 'One library.',
   titleAccent: 'Pick your pace.',
-  sub: 'Every component and its rebuild prompt is on every plan. The wider 3D collection is included with Yearly and Lifetime.',
+  sub: 'Prompts are free for everyone. Pro unlocks verbatim source code, component downloads, and updates.',
   plans: [
     {
       id: 'monthly',
@@ -71,13 +71,12 @@ export const pricing = {
 /** CONFIRM: does Sutrix really offer this? Amounts and flags are from the reference, not a Sutrix contract. */
 export const pricingFeatures: PricingFeature[] = [
   { label: 'Fair use: 10 premium templates copy / week', monthly: 'limit', yearly: 'hide', lifetime: 'hide' },
-  { label: 'Unlimited premium templates', monthly: 'hide', yearly: 'yes', lifetime: 'yes', bold: true },
+  { label: 'Full verbatim source code (Copy code)', monthly: 'yes', yearly: 'yes', lifetime: 'yes', bold: true },
+  { label: 'Template HTML/CSS & project downloads', monthly: 'no', yearly: 'yes', lifetime: 'yes' },
   { label: '3D templates, components & scenes', monthly: 'no', yearly: 'yes', lifetime: 'yes' },
   { label: 'UI screens — full app dashboards & consoles', monthly: 'no', yearly: 'yes', lifetime: 'yes' },
   { label: 'Animated shader backgrounds — MP4, stills & code', monthly: 'no', yearly: 'yes', lifetime: 'yes', tag: 'NEW' },
   { label: 'MCP for Claude, Cursor & Codex', monthly: 'no', yearly: 'yes', lifetime: 'yes', tag: 'NEW' },
-  { label: 'Every template in the core library', monthly: 'yes', yearly: 'yes', lifetime: 'yes' },
-  { label: 'Full source code included', monthly: 'yes', yearly: 'yes', lifetime: 'yes' },
   { label: 'Personal & client use license', monthly: 'yes', yearly: 'yes', lifetime: 'yes' },
   { label: 'New templates every week', monthly: 'yes', yearly: 'yes', lifetime: 'yes' },
 ];

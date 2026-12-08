@@ -10,7 +10,7 @@ const plans = new Set<PaidPlan>(['monthly', 'yearly', 'lifetime']);
 
 export const POST: APIRoute = async ({ request }) => {
   if (!paymentsEnabled()) {
-    return Response.json({ error: 'Payments are currently paused.' }, { status: 503 });
+    return Response.json({ error: "Checkout isn't configured." }, { status: 503 });
   }
   await ensureAuthReady();
   const session = await auth.api.getSession({ headers: request.headers });
@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const productId = productIdFor(plan);
   if (!productId || !process.env.DODO_PAYMENTS_API_KEY) {
-    return Response.json({ error: 'Checkout is not configured.' }, { status: 503 });
+    return Response.json({ error: "Checkout isn't configured." }, { status: 503 });
   }
   const from = safeFrom(body?.from);
   const base = appBase();

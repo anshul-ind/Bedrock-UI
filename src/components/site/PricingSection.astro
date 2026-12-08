@@ -25,9 +25,6 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
       </a>
     )}
   </header>
-  {paused && (
-    <p class="paused-note">Paid plans are opening soon. Everything marked Free is available now.</p>
-  )}
   <div class="grid">
     {pricing.plans.map((plan) => (
       <article class:list={['card', plan.tone, plan.id]} aria-label={plan.name}>
@@ -49,19 +46,7 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
           {plan.billed && <p class="billed">{plan.billed}</p>}
           <p class="fine">{plan.fine}</p>
         </div>
-        {paused ? (
-          <button
-            type="button"
-            class="go is-paused"
-            disabled
-            aria-disabled="true"
-            title="Paid plans open soon. Free components are available now."
-          >
-            Coming soon
-          </button>
-        ) : (
-          <button type="button" class="go" data-plan={plan.id}>Get started →</button>
-        )}
+        <button type="button" class="go" data-plan={plan.id}>Get Pro →</button>
         <p class="plan-error" data-error-for={plan.id} hidden></p>
         <ul>
           {pricingFeatures.map((feature) => {
@@ -83,11 +68,10 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
 <p class="checkout-note" id="checkout-cancelled" hidden>Checkout was cancelled. You can choose a plan again.</p>
 
 <script define:vars={{ from, paused }}>
-  if (!paused) {
-    const buttons = [...document.querySelectorAll('[data-plan]')];
-    const cancelled = document.querySelector('#checkout-cancelled');
-    const params = new URLSearchParams(location.search);
-    if (params.get('checkout') === 'cancelled' && cancelled) cancelled.hidden = false;
+  const buttons = [...document.querySelectorAll('[data-plan]')];
+  const cancelled = document.querySelector('#checkout-cancelled');
+  const params = new URLSearchParams(location.search);
+  if (params.get('checkout') === 'cancelled' && cancelled) cancelled.hidden = false;
 
   const signInHref = (plan) => {
     const next = new URLSearchParams({ next: '/pricing', plan });
@@ -103,6 +87,10 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
   };
 
   const startCheckout = async (plan, button) => {
+    if (paused) {
+      setError(plan, "Checkout isn't configured.");
+      return;
+    }
     button.disabled = true;
     const previous = button.textContent;
     button.textContent = 'Starting checkout…';
@@ -172,7 +160,6 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
       }
     })
     .catch(() => {});
-  }
 </script>
 
 <style>
