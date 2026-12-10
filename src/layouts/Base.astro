@@ -147,8 +147,13 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
     {site.analyticsId && <script is:inline set:html={analyticsScript} />}
     <script is:inline>
       try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
-      } catch {}
+        const saved = localStorage.getItem('theme');
+        const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
     </script>
     <style is:inline>
       @view-transition { navigation: auto; }

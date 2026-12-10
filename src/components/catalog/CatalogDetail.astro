@@ -1,6 +1,7 @@
 ---
 import ExpandIcon from '../icons/ExpandIcon.astro';
 import CatalogSidebar from './CatalogSidebar.astro';
+import CatalogCard from './CatalogCard.astro';
 import { categories } from '../../content/categories';
 import { catalog, itemHref, type CatalogItem } from '../../content/catalog';
 import { ACCESS_RULES } from '../../lib/access';
@@ -22,6 +23,23 @@ const index = pool.findIndex((entry) => entry.slug === item.slug);
 const previous = pool[(index - 1 + pool.length) % pool.length];
 const next = pool[(index + 1) % pool.length];
 
+const itemTags = new Set(item.tags.map((tag) => tag.toLowerCase()));
+const seen = new Set([item.slug]);
+const sameCategory = pool.filter((entry) => entry.slug !== item.slug && entry.category === item.category);
+const sharedTags = pool.filter((entry) =>
+  !seen.has(entry.slug)
+  && entry.category !== item.category
+  && entry.tags.some((tag) => itemTags.has(tag.toLowerCase()))
+);
+const others = pool.filter((entry) =>
+  !seen.has(entry.slug)
+  && entry.category !== item.category
+  && !sharedTags.includes(entry)
+);
+const related = [...sameCategory, ...sharedTags, ...others]
+  .filter((entry, position, entries) => entries.findIndex((candidate) => candidate.slug === entry.slug) === position)
+  .slice(0, 9);
+
 const previewMode = item.category === 'Backgrounds' || item.category === 'Templates' ? 'bleed' : 'framed';
 const promptLocked = ACCESS_RULES[item.tier].prompt === 'pro';
 const rawFiles = item.design ? filesFor({ ...item.design, pro: false }) : { react: [], html: [] };
@@ -35,8 +53,14 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 <main class="detail" data-slug={item.slug} data-tier={item.tier} data-prompt-locked={promptLocked ? '1' : '0'} data-has-prompt={item.hasPrompt ? '1' : '0'} data-has-code={item.hasCode ? '1' : '0'}>
   <p class="crumb">
     <a href={home}>{homeLabel}</a>
-    {item.kind === 'background' ? ' / ' : ` / ${item.category} / `}
-    <span>{item.name}</span>
+    {' / '}
+    {item.kind === 'background' ? (
+      <a href={`/backgrounds?category=${encodeURIComponent(item.category)}`}>{item.category}</a>
+    ) : (
+      <a href={`/components?category=${encodeURIComponent(item.category)}`}>{item.category}</a>
+    )}
+    {' / '}
+    <span aria-current="page">{item.name}</span>
   </p>
 
   <div class="layout">
@@ -89,7 +113,11 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       </div>
 
       <div class="tab-body" data-panel="code" hidden>
-        <div id="code-locked">
+        <div id="code-locked" class="locked-state">
+          <svg class="locked-lock-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+          </svg>
           <p class="lock-title">Source code is part of Pro.</p>
           <a class="pro-cta" href={`/pricing?from=${item.slug}`}>See plans</a>
         </div>
@@ -198,6 +226,15 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     </aside>
   </div>
 
+  {related.length > 0 && (
+    <section class="more-like" aria-labelledby="more-like-title">
+      <h2 id="more-like-title">More like this</h2>
+      <div class="more-grid">
+        {related.map((relatedItem) => <CatalogCard item={relatedItem} />)}
+      </div>
+    </section>
+  )}
+
   <div class="mobile-bar">
     <button type="button" class={promptLocked ? 'pill-secondary' : 'pill-primary'} id="mob-copy-prompt">
       {promptLocked ? '🔒 Copy prompt' : 'Copy prompt'}
@@ -217,6 +254,18 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     iframe?.contentWindow?.postMessage(msg, '*');
   };
 
+  let liveAccent = '';
+  let liveVars = {
+    '--c-bg': '#0b0c10',
+    '--c-accent': '',
+    '--c-ink': '#f4f5f7',
+  };
+  const varsForTheme = (theme) => ({
+    '--c-bg': theme === 'light' ? '#f4f3ee' : '#0b0c10',
+    '--c-accent': liveAccent,
+    '--c-ink': theme === 'light' ? '#0b0c10' : '#f4f5f7',
+  });
+
   // Device preview sizing. The stage remains one uninterrupted card; device controls
   // only constrain the viewport width inside that card.
   let currentDevice = 1280;
@@ -226,21 +275,23 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     const stageH = previewBody.clientHeight;
     if (!stageW || !stageH) return;
 
-    if (currentDevice >= stageW) {
-      deviceFrame.style.left = '0';
-      deviceFrame.style.top = '0';
-      deviceFrame.style.width = '100%';
-      deviceFrame.style.height = '100%';
-      deviceFrame.style.transform = 'none';
-      return;
+    const padX = stageW < 600 ? 16 : 28;
+    const padY = stageW < 600 ? 16 : 28;
+    const maxW = Math.max(1, stageW - padX * 2);
+    const maxH = Math.max(1, stageH - padY * 2);
+    let frameW = Math.min(currentDevice, maxW);
+    let frameH = frameW * 10 / 16;
+
+    if (frameH > maxH) {
+      frameH = maxH;
+      frameW = frameH * 16 / 10;
     }
 
-    const scale = Math.min(1, stageW / currentDevice);
     deviceFrame.style.left = '50%';
     deviceFrame.style.top = '50%';
-    deviceFrame.style.width = `${currentDevice}px`;
-    deviceFrame.style.height = `${stageH / scale}px`;
-    deviceFrame.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    deviceFrame.style.width = `${frameW}px`;
+    deviceFrame.style.height = `${frameH}px`;
+    deviceFrame.style.transform = 'translate(-50%, -50%)';
   };
   if (previewBody) new ResizeObserver(layoutDevice).observe(previewBody);
   layoutDevice();
@@ -281,6 +332,8 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     const val = theme === 'light' ? 'light' : 'dark';
     previewCard?.setAttribute('data-stage-theme', val);
     postToIframe({ theme: val });
+    liveVars = varsForTheme(val);
+    postToIframe({ type: 'vars', vars: liveVars });
     document.querySelectorAll('button[data-theme]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === val));
     });
@@ -291,6 +344,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   applyStageTheme(urlTheme || savedTheme || 'dark');
   iframe?.addEventListener('load', () => {
     postToIframe({ theme: previewCard?.getAttribute('data-stage-theme') || 'dark' });
+    postToIframe({ type: 'vars', vars: liveVars });
   });
 
   document.querySelectorAll('button[data-theme]').forEach((btn) => {
@@ -340,7 +394,11 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   });
   document.querySelectorAll('button[data-color]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      postToIframe({ color: btn.getAttribute('data-color') || '' });
+      const color = btn.getAttribute('data-color') || '';
+      liveAccent = color;
+      liveVars = varsForTheme(previewCard?.getAttribute('data-stage-theme') || 'dark');
+      postToIframe({ type: 'vars', vars: liveVars });
+      postToIframe({ color });
       document.querySelectorAll('button[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     });
   });
@@ -471,6 +529,10 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 </script>
 
 <style>
+  .detail,
+  .detail * {
+    box-sizing: border-box;
+  }
   .detail {
     width: min(1360px, calc(100% - 40px));
     margin: 0 auto;
@@ -484,6 +546,9 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     grid-template-columns: 220px minmax(0, 1fr) 280px;
     gap: 24px;
     align-items: start;
+  }
+  .layout > * {
+    min-width: 0;
   }
 
   /* Scoped Stage Dark/Light Tokens */
@@ -528,7 +593,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     background: #0b0c10;
   }
   .bar-right { display: flex; align-items: center; gap: 8px; }
-  .seg { display: inline-flex; gap: 4px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .seg button {
     height: 36px;
     padding: 0 14px;
@@ -560,7 +625,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 
   .preview-body {
     position: relative;
-    height: clamp(420px, 72vh, 760px);
+    height: clamp(420px, 62vh, 640px);
     background: var(--stage-bg);
     transition: background-color 250ms ease;
     overflow: hidden;
@@ -568,6 +633,11 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   .device-frame {
     position: absolute;
     margin: 0;
+    aspect-ratio: 16 / 10;
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 12px;
+    overflow: hidden;
     transition: width 200ms ease, height 200ms ease, transform 200ms ease;
     transform-origin: center;
   }
@@ -576,6 +646,8 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     width: 100%;
     height: 100%;
     border: 0;
+    border-radius: inherit;
+    object-fit: contain;
     background: var(--stage-bg);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -624,6 +696,17 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   }
 
   .tab-body { padding: 20px; min-height: 420px; max-height: 760px; overflow: auto; }
+  .locked-state {
+    min-height: 380px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .locked-lock-icon { color: var(--mute); }
+  .lock-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 600; }
+
   .meta { margin: 0 0 12px; padding-left: 18px; color: var(--mute); font: 400 13px/1.6 ui-monospace, monospace; }
   .locked { margin: 0; color: var(--mute); font-size: 14px; filter: blur(0px); }
   .locked a { color: var(--ink); }
@@ -670,8 +753,8 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   }
 
   .controls { display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
-  .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
-  .swatches { display: flex; gap: 8px; }
+  .ctrl-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
   .swatches button {
     width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
@@ -717,6 +800,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   @media (max-width: 1179px) {
     .layout { grid-template-columns: 1fr; }
     .side-panel { position: static; grid-column: auto; }
+    .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 767px) {
     .detail { padding-bottom: 140px; }
@@ -727,5 +811,55 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       background: rgba(11, 12, 16, 0.92); backdrop-filter: blur(14px);
     }
     .mobile-bar .pill-primary, .mobile-bar .pill-secondary { height: 42px; font-size: 13px; }
+    .more-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 1280px) {
+    .layout {
+      grid-template-columns: 240px minmax(0, 1fr) minmax(320px, 340px);
+    }
+  }
+
+  .side-panel h1,
+  .side-panel .cat-label,
+  .side-panel .desc,
+  .side-panel .action-note,
+  .side-panel .details,
+  .side-panel .details dt,
+  .side-panel .details dd,
+  .side-panel .pro-box p,
+  .side-panel .sponsor-row {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .side-panel .action-stack > button,
+  .mobile-bar button {
+    width: 100%;
+  }
+
+  .more-like {
+    margin-top: 48px;
+  }
+  .more-like h2 {
+    margin: 0 0 18px;
+    font: 700 22px/1.2 'Inter Tight', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 991px) {
+    .more-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 639px) {
+    .more-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

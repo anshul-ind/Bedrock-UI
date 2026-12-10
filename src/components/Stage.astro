@@ -28,10 +28,19 @@ const html = lazy ? design.html.replace(/<img(?![^>]*\bloading=)/g, '<img loadin
       data-h="720"
       data-fit={design.fit ?? 1200}
       data-fit-height={full ? '' : undefined}
+      style="--c-bg: var(--dh-bg); --c-accent: var(--dh-accent, var(--dh-fg)); --c-ink: var(--dh-fg);"
     >
       <div class="stage-fit" set:html={html} />
     </div>
   ) : (
-    <div class="stage" id={id} data-theme="auto" data-w="480" data-h="320" set:html={html} />
+    <div
+      class="stage"
+      id={id}
+      data-theme="auto"
+      data-w="480"
+      data-h="320"
+      style="--c-bg: var(--dh-bg); --c-accent: var(--dh-accent, var(--dh-fg)); --c-ink: var(--dh-fg);"
+      set:html={html}
+    />
   )
 }

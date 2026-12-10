@@ -1,4 +1,6 @@
-:root {
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
   --bg: #07080b;
   --ink: #f4f5f7;
   --mute: #9aa0ab;
@@ -23,6 +25,26 @@
   --faq-pad-bottom: clamp(72px, 10vh, 120px);
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f7f8;
+  --ink: #16171a;
+  --mute: #62656d;
+  --line: rgba(10, 12, 16, 0.10);
+  --line-strong: rgba(10, 12, 16, 0.18);
+  --neon: #16895c;
+  --blue: #315fd7;
+  --dim: #777b84;
+  --paper: #ffffff;
+  --paper-ink: #0b0b0e;
+  --paper-mute: #55585f;
+  --ink-on-paper: #141414;
+  --ok-bg: #e9f7ef;
+  --ok-fg: #16764a;
+  --ok-ring: rgba(22, 135, 89, 0.28);
+  --surface: #ffffff;
+}
+
 .text-gradient {
   background-image: var(--grad-accent);
   -webkit-background-clip: text;
@@ -38,11 +60,11 @@
 
 html {
   background: var(--bg);
-  color-scheme: dark;
+  color-scheme: inherit;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-offset) + 16px);
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-color: var(--line-strong) transparent;
   scrollbar-gutter: stable;
 }
 

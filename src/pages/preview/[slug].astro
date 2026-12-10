@@ -103,10 +103,23 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
       };
       const applyState = (msg) => {
         if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'vars' && msg.vars && typeof msg.vars === 'object') {
+          Object.entries(msg.vars).forEach(([name, value]) => {
+            if (name === '--c-bg' || name === '--c-accent' || name === '--c-ink') {
+              if (typeof value === 'string' && value) document.documentElement.style.setProperty(name, value);
+              else document.documentElement.style.removeProperty(name);
+            }
+          });
+        }
         if (msg.theme === 'light' || msg.theme === 'dark') {
           body.setAttribute('data-stage-theme', msg.theme);
           document.documentElement.setAttribute('data-theme', msg.theme);
           stage?.setAttribute('data-theme', msg.theme);
+        }
+        if (msg.type === 'vars' && msg.vars && typeof msg.vars === 'object') {
+          Object.entries(msg.vars).forEach(([name, value]) => {
+            if (typeof value === 'string') document.documentElement.style.setProperty(name, value);
+          });
         }
         if (msg.size && stage) {
           stage.style.fontSize = `${msg.size}px`;
@@ -187,6 +200,12 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
         box-shadow: none;
         border-radius: 0;
         aspect-ratio: auto;
+      }
+      .pv-root video,
+      .pv-root img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       body[data-bleed='1'] { overflow: hidden; }
       body[data-bleed='1'] .pv-root { padding: 0; }

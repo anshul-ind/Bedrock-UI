@@ -23,6 +23,9 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     data-card-text={CARD_TEXT}
     style={mode === 'fill' && item.bg ? `background:${item.bg}` : undefined}
   >
+    {(item.video || item.poster) && (
+      <div class="media-skeleton" aria-hidden="true"></div>
+    )}
     {item.video ? (
       <video
         src={`${item.video}#t=0.1`}
@@ -31,13 +34,14 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
         loop
         playsInline
         preload="metadata"
+        decoding="async"
         disablePictureInPicture
         disableRemotePlayback
         data-clip
         data-slug={item.slug}
       ></video>
     ) : item.poster ? (
-      <img src={item.poster} alt="" loading="lazy" data-slug={item.slug} />
+      <img src={item.poster} alt="" loading="lazy" decoding="async" data-slug={item.slug} />
     ) : live && mode === 'fill' ? (
       <div class="fill-visual">
         <Stage design={item.design!} lazy />
@@ -170,20 +174,26 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     if (document.hidden) clips.forEach(stopClip);
   });
 
-  // Safety net: if media fails to load, show deterministic gradient + title instead of black.
+  // Safety net: if media fails to load, retain a deterministic shimmer instead of a black/title fallback.
   document.querySelectorAll<HTMLVideoElement | HTMLImageElement>('.catalog-card video, .catalog-card img').forEach((el) => {
+    const wrap = el.closest('.stage-wrap');
+    const ready = () => {
+      wrap?.querySelector('.media-skeleton')?.remove();
+    };
+    if (el instanceof HTMLImageElement) {
+      if (el.complete) ready();
+      else el.addEventListener('load', ready, { once: true });
+    } else {
+      el.addEventListener('loadedmetadata', ready, { once: true });
+    }
     el.addEventListener('error', () => {
       const wrap = el.closest('.stage-wrap');
-      const card = el.closest('.catalog-card');
-      const title = card?.querySelector('.card-meta strong')?.textContent || el.dataset.slug || 'Preview';
-      if (import.meta.env.DEV) {
-        console.warn('[media-error]', el.dataset.slug, el.getAttribute('src'));
-      }
       if (!wrap || wrap.querySelector('.media-fallback')) return;
       el.remove();
+      wrap.querySelector('.media-skeleton')?.remove();
       const fb = document.createElement('div');
       fb.className = 'media-fallback';
-      fb.textContent = title;
+      fb.setAttribute('aria-hidden', 'true');
       wrap.append(fb);
     });
   });
@@ -294,14 +304,21 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
   .stage-wrap :global(.media-fallback) {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 16px;
-    background: radial-gradient(circle at 30% 25%, rgba(125, 255, 178, 0.14), rgba(59, 109, 255, 0.14) 48%, #0b0c10 100%);
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
+    background: linear-gradient(100deg, #0b0c10 20%, #171920 38%, #0b0c10 56%);
+    background-size: 200% 100%;
+    animation: media-shimmer 1.25s linear infinite;
+  }
+  .stage-wrap :global(.media-skeleton) {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(100deg, #0b0c10 20%, #171920 38%, #0b0c10 56%);
+    background-size: 200% 100%;
+    animation: media-shimmer 1.25s linear infinite;
+  }
+  @keyframes media-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
   .clip-toggle {
     position: absolute;

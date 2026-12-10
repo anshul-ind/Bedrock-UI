@@ -1,5 +1,16 @@
 .wrap {
-  width: min(448px, calc(100% - 32px));
+  width: min(440px, calc(100% - 32px));
+  min-height: clamp(520px, 58vh, 720px);
+  margin: 64px auto 96px;
+  display: grid;
+  place-items: start center;
+}
+
+@media (max-width: 767px) {
+  .wrap {
+    margin: 32px auto 64px;
+    min-height: 480px;
+  }
 }
 
 .card {
@@ -9,7 +20,7 @@
   padding: 32px;
   border: 1px solid var(--line);
   border-radius: 28px;
-  background: #131313;
+  background: var(--surface);
   box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.8);
 }
 
@@ -29,7 +40,7 @@
 }
 
 .plan {
-  text-transform: capitalize;
+  text-transform: none;
 }
 
 .google,
@@ -71,7 +82,7 @@
 .card input {
   padding: 0 16px;
   border: 1px solid var(--line);
-  background: #0f0f0f;
+  background: var(--bg);
   color: var(--ink);
 }
 

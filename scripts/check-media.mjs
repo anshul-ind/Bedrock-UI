@@ -57,7 +57,11 @@ for (const block of manifestText.split(/\{\s*slug:/).slice(1)) {
   const poster = block.match(/poster:\s*'([^']+)'/)?.[1];
   if (slug) {
     if (video) entries.push({ slug, field: 'video', path: video, draft: false });
-    if (poster) entries.push({ slug, field: 'poster', path: poster, hasVideo: Boolean(video), draft: false });
+    if (poster) {
+      entries.push({ slug, field: 'poster', path: poster, hasVideo: Boolean(video), draft: false });
+    } else if (video) {
+      entries.push({ slug, field: 'poster', path: '(missing poster)', hasVideo: true, draft: false });
+    }
   }
 }
 
@@ -75,6 +79,8 @@ for (const block of newMediaSection.split(/\{\s*slug:/).slice(1)) {
     entries.push({ slug, field: 'video', path: vPath, draft: isDraft });
     if (poster) {
       entries.push({ slug, field: 'poster', path: `/media/posters/${poster}`, hasVideo: true, draft: isDraft });
+    } else {
+      entries.push({ slug, field: 'poster', path: '(missing poster)', hasVideo: true, draft: isDraft });
     }
   }
 }
@@ -89,7 +95,9 @@ for (const entry of entries) {
   let suggestion = '';
   const ext = extname(entry.path).toLowerCase();
 
-  if (!['.mp4', '.webm', '.jpg', '.jpeg', '.png', '.webp', '.svg'].includes(ext)) {
+  if (entry.path === '(missing poster)') {
+    status = 'MISSING';
+  } else if (!['.mp4', '.webm', '.jpg', '.jpeg', '.png', '.webp', '.svg'].includes(ext)) {
     status = 'BAD-EXT';
   } else if (!existsSync(diskPath)) {
     status = 'MISSING';

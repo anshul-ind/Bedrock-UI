@@ -16,13 +16,24 @@ const oauthError = Astro.url.searchParams.get('error') ?? undefined;
 ---
 
 <Site title="Sign in · Bedrock UI" description="Sign in to Bedrock UI with Google or email.">
-  <AuthCard
-    client:load
-    mode="signin"
-    plan={plan ?? undefined}
-    callbackURL={callbackURL}
-    notice={notice}
-    resetEnabled={passwordResetConfigured()}
-    oauthError={oauthError}
-  />
+  <main class="signin-page">
+    <AuthCard
+      client:load
+      mode="signin"
+      plan={plan ?? undefined}
+      callbackURL={callbackURL}
+      notice={notice}
+      resetEnabled={passwordResetConfigured()}
+      oauthError={oauthError}
+    />
+  </main>
 </Site>
+
+<style>
+  .signin-page {
+    display: grid;
+    place-items: start center;
+    min-height: calc(100vh - 180px);
+    padding: 24px 16px clamp(64px, 8vh, 96px);
+  }
+</style>

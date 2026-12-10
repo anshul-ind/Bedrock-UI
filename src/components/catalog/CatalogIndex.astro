@@ -11,13 +11,14 @@ interface Props {
 const { title, lede, items, mode } = Astro.props;
 const groups = categoriesOf(items);
 const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
+const allCount = items.length;
 ---
 
 <main class="catalog">
   <div class="frame">
     <aside>
       <nav aria-label="Categories">
-        <button type="button" data-group="" aria-pressed="true">All <span>{items.length}</span></button>
+        <button type="button" data-group="" aria-pressed="true">All <span>{allCount}</span></button>
         {groups.map((group) => (
           <button type="button" data-group={group.name} aria-pressed="false">
             {group.name} <span>{group.count}</span>
@@ -32,7 +33,7 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
     <div>
       <header>
         <div>
-          <p class="eyebrow">{items.length} {noun} · prompts free · code Pro</p>
+          <p class="eyebrow">{allCount} {noun} · prompts free · code Pro</p>
           <h1>{title}</h1>
           <p>{lede}</p>
         </div>
@@ -72,7 +73,13 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('aside button')];
   const empty = document.querySelector<HTMLElement>('#catalog-empty');
   const trendingSection = document.querySelector<HTMLElement>('#trending-section');
-  let group = '';
+  let group = new URL(location.href).searchParams.get('category') ?? '';
+  const syncUrl = (category: string) => {
+    const url = new URL(location.href);
+    if (category) url.searchParams.set('category', category);
+    else url.searchParams.delete('category');
+    history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  };
   const apply = () => {
     const words = search?.value.trim().toLowerCase() ?? '';
     if (trendingSection) trendingSection.hidden = Boolean(group || words);
@@ -89,10 +96,32 @@ const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
     button.addEventListener('click', () => {
       group = button.dataset.group ?? '';
       buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      syncUrl(group);
       apply();
     });
   });
+  const matchingButton = buttons.find((button) => button.dataset.group === group);
+  if (matchingButton) {
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === matchingButton)));
+  } else if (group) {
+    group = '';
+    syncUrl(group);
+  }
+  apply();
   search?.addEventListener('input', apply);
+
+  const prefetched = new Set<string>();
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="/components"]').forEach((link) => {
+    link.addEventListener('pointerenter', () => {
+      const href = link.getAttribute('href');
+      if (!href || prefetched.has(href)) return;
+      prefetched.add(href);
+      const prefetch = document.createElement('link');
+      prefetch.rel = 'prefetch';
+      prefetch.href = href;
+      document.head.append(prefetch);
+    }, { once: true });
+  });
 </script>
 
 <style>
