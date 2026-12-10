@@ -4,74 +4,25 @@ interface Props {
   size?: number;
   inverse?: boolean;
 }
-const { size = 18, inverse = false } = Astro.props;
-// Unique ids so several marks on one page do not share a clip path.
-const id = 'dh-' + Math.random().toString(36).slice(2, 8);
+const { size = 22, inverse = false } = Astro.props;
 ---
 
-<svg
+<img
   class:list={['logo', { 'logo--inverse': inverse }]}
+  src="/logo/glossy-interwoven.svg"
   width={size}
-  height={Math.round(size * 1.25)}
-  viewBox="12 2 72 90"
-  fill="none"
+  height={size}
+  alt=""
   aria-hidden="true"
->
-  <defs>
-    <linearGradient id={id + '-stem'} x1="71" y1="6" x2="71" y2="88" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#9db4ff"></stop>
-      <stop offset="1" stop-color="#2563ff"></stop>
-    </linearGradient>
-    <clipPath id={id + '-ring'}>
-      <path
-        clip-rule="evenodd"
-        d="M30 36h36a14 14 0 0 1 14 14v24a14 14 0 0 1-14 14H30a14 14 0 0 1-14-14V50a14 14 0 0 1 14-14zM40 52a6 6 0 0 0-6 6v10a6 6 0 0 0 6 6h16a6 6 0 0 0 6-6V58a6 6 0 0 0-6-6z"
-      ></path>
-    </clipPath>
-  </defs>
-  <g clip-path={`url(#${id}-ring)`}>
-    <rect class="logo-base" x="16" y="36" width="64" height="52"></rect>
-    <path class="logo-top" d="M16 36H80L62 52H34Z"></path>
-    <path class="logo-left" d="M16 36L34 52V74L16 88Z"></path>
-    <path class="logo-bottom" d="M16 88L34 74H62L80 88Z"></path>
-  </g>
-  <path
-    class="logo-stem"
-    d="M62 24L73 9Q80 1 80 14V74A14 14 0 0 1 66 88H62Z"
-    fill={inverse ? undefined : `url(#${id}-stem)`}
-  ></path>
-</svg>
+/>
 
 <style>
   .logo {
     flex-shrink: 0;
+    display: block;
+    object-fit: contain;
   }
-  .logo-base {
-    fill: var(--color-accent);
-  }
-  .logo-top {
-    fill: var(--color-accent-ink);
-  }
-  .logo-left {
-    fill: color-mix(in srgb, var(--color-accent) 70%, var(--color-accent-ink));
-  }
-  .logo-bottom {
-    fill: var(--color-accent-deep);
-  }
-  .logo--inverse .logo-base,
-  .logo--inverse .logo-stem {
-    fill: var(--color-on-accent);
-  }
-  .logo--inverse .logo-top {
-    fill: var(--color-on-accent);
-    fill-opacity: 0.82;
-  }
-  .logo--inverse .logo-left {
-    fill: var(--color-on-accent);
-    fill-opacity: 0.7;
-  }
-  .logo--inverse .logo-bottom {
-    fill: var(--color-on-accent);
-    fill-opacity: 0.55;
+  .logo--inverse {
+    filter: brightness(1.05);
   }
 </style>

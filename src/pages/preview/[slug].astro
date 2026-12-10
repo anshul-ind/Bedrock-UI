@@ -23,7 +23,7 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
     {designCode.css && <style is:inline set:html={designCode.css} />}
   </head>
   <body data-stage-theme="dark" data-bleed={isBleed ? '1' : '0'}>
-    <main class="pv-root" id="pv-root">
+    <main class="pv-root" id="pv-root" data-w={item.design?.kind === 'block' ? String(item.design.fit ?? 1200) : '480'} data-h={item.design?.kind === 'block' ? '720' : '320'}>
       {item.design ? (
         <Stage design={item.design} id="pv-stage" />
       ) : item.video ? (
@@ -44,15 +44,61 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
     {designCode.js && <script is:inline set:html={designCode.js} />}
     <script is:inline>
       const body = document.body;
+      const root = document.getElementById('pv-root');
       const stage = document.getElementById('pv-stage');
       const fitBlock = () => {
-        const fitBox = stage?.querySelector('.stage-fit');
-        if (stage?.dataset.fit && fitBox) {
-          fitBox.style.width = `${stage.dataset.fit}px`;
-          const scale = Math.min(1, document.documentElement.clientWidth / Number(stage.dataset.fit));
-          fitBox.style.transformOrigin = 'top left';
+        if (!root) return;
+        if (body.dataset.bleed === '1') {
+          if (stage) {
+            stage.style.position = 'absolute';
+            stage.style.inset = '0';
+            stage.style.width = '100%';
+            stage.style.height = '100%';
+            stage.style.transform = 'none';
+          }
+          return;
+        }
+
+        if (!stage) {
+          root.style.display = 'grid';
+          root.style.placeItems = 'center';
+          return;
+        }
+
+        const fitBox = stage.querySelector('.stage-fit');
+        if (stage.classList.contains('stage--block') && fitBox) {
+          const designW = Number(stage.dataset.w || 1200);
+          const designH = Number(stage.dataset.h || 720);
+          const stageW = root.clientWidth;
+          const stageH = root.clientHeight;
+          if (!stageW || !stageH) return;
+          const scale = Math.min(stageW / designW, stageH / designH, 1);
+
+          fitBox.style.width = `${designW}px`;
+          fitBox.style.height = `${designH}px`;
+          fitBox.style.transformOrigin = 'center';
           fitBox.style.transform = `scale(${scale})`;
-          stage.style.height = `${fitBox.offsetHeight * scale}px`;
+
+          stage.style.position = 'absolute';
+          stage.style.left = '50%';
+          stage.style.top = '50%';
+          stage.style.width = `${designW}px`;
+          stage.style.height = `${designH}px`;
+          stage.style.transform = 'translate(-50%, -50%)';
+          stage.style.transformOrigin = 'center';
+          stage.style.border = '0';
+          stage.style.borderRadius = '0';
+          stage.style.boxShadow = 'none';
+        } else {
+          root.style.display = 'grid';
+          root.style.placeItems = 'center';
+          stage.style.position = 'relative';
+          stage.style.left = 'auto';
+          stage.style.top = 'auto';
+          stage.style.transform = 'none';
+          stage.style.border = '0';
+          stage.style.borderRadius = '0';
+          stage.style.boxShadow = 'none';
         }
       };
       const applyState = (msg) => {
@@ -87,7 +133,7 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
         color: params.get('color') ?? undefined,
       });
       window.addEventListener('message', (e) => applyState(e.data));
-      window.addEventListener('resize', fitBlock);
+      if (root) new ResizeObserver(fitBlock).observe(root);
       fitBlock();
     </script>
 
@@ -97,7 +143,7 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
         padding: 0;
         width: 100%;
         height: 100%;
-        overflow: auto;
+        overflow: hidden;
         background: var(--stage-bg, #0b0c10);
         transition: background-color 250ms ease;
       }
@@ -126,11 +172,14 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
         --dh-edge: rgba(11, 12, 16, 0.14);
       }
       .pv-root {
-        min-height: 100%;
+        position: relative;
+        width: 100%;
+        height: 100%;
         display: grid;
         place-items: center;
         padding: 24px;
         box-sizing: border-box;
+        overflow: hidden;
       }
       .pv-root :global(.stage) {
         background: transparent;
@@ -138,11 +187,9 @@ const isBleed = item.category === 'Backgrounds' || item.category === 'Templates'
         box-shadow: none;
         border-radius: 0;
         aspect-ratio: auto;
-        width: 100%;
-        max-width: 100%;
       }
       body[data-bleed='1'] { overflow: hidden; }
-      body[data-bleed='1'] .pv-root { padding: 0; display: block; width: 100%; height: 100%; }
+      body[data-bleed='1'] .pv-root { padding: 0; }
       body[data-bleed='1'] .pv-root :global(.stage),
       body[data-bleed='1'] .pv-root :global(.stage-fit),
       body[data-bleed='1'] .pv-root :global(canvas),

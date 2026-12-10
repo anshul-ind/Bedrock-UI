@@ -1,7 +1,7 @@
 export const site = {
-  brand: 'Sutrix UI',
-  wordmark: 'Sutrix',
-  siteDomain: 'sutrix.example',
+  brand: 'Bedrock UI',
+  wordmark: 'Bedrock',
+  siteDomain: 'bedrock.example',
   supportEmail: import.meta.env.PUBLIC_SUPPORT_EMAIL ?? 'support@example.com',
   legalUpdated: '2 December 2026',
   socials: [

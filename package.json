@@ -5,7 +5,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --force",
+    "predev": "node scripts/prepare-dev.mjs",
     "check:media": "node scripts/check-media.mjs",
     "build:prompts": "node --experimental-strip-types scripts/build-prompts.mjs",
     "prebuild": "npm run check:media",

@@ -2,12 +2,12 @@
 interface Props {
   mark?: number;
 }
-const { mark = 28 } = Astro.props;
+const { mark = 32 } = Astro.props;
 ---
 
 <span class="logo">
-  <span class="mark" style={`width:${mark}px;height:${mark}px`} aria-hidden="true">S</span>
-  <span class="words">Sutrix <span>UI</span></span>
+  <img class="mark" src="/logo/glossy-interwoven.svg" alt="" width={mark} height={mark} />
+  <span class="words">Bedrock <span>UI</span></span>
 </span>
 
 <style>
@@ -20,12 +20,10 @@ const { mark = 28 } = Astro.props;
     letter-spacing: -0.02em;
   }
   .mark {
-    display: grid;
-    place-items: center;
-    border-radius: 8px;
-    background: #f4f5f7;
-    color: #141414;
-    font-size: 14px;
+    display: block;
+    object-fit: contain;
+    transform: scale(1.08);
+    transform-origin: center;
   }
   .words span {
     color: var(--mute);

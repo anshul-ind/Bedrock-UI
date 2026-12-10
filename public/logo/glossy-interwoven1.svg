@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 768" role="img" aria-labelledby="title desc">
+  <title id="title">Bedrock UI glossy interwoven logo</title>
+  <desc id="desc">Two glossy white and silver interlocking rounded ribbon forms on black.</desc>
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#edf0f5"/>
+      <stop offset="0.78" stop-color="#aeb7c6"/>
+      <stop offset="1" stop-color="#f9fafb"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#9da7b6"/>
+      <stop offset="0.55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dce2ea"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/>
+      <feOffset dy="10" result="offset"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="768" height="768" fill="#020305"/>
+  <g filter="url(#shadow)">
+    <!-- upper interwoven loop -->
+    <path d="M155 215C155 183 173 155 201 139L350 67C383 51 416 51 449 67L597 139C629 155 645 184 645 218V266C645 298 629 326 601 342L294 503C278 512 260 517 242 517H224C190 517 162 489 162 455V318C162 295 174 274 194 263L378 171C398 161 421 161 441 172L472 188C489 197 493 219 480 232C473 239 464 243 455 243C448 243 441 241 434 237L421 230C410 224 397 224 386 230L269 285C255 292 247 306 247 321V403C247 420 260 433 277 433H286C296 433 305 429 313 425L621 264C648 250 667 222 667 192V182C667 147 650 115 621 96L471 18C414 -11 347 -11 290 18L140 96C110 112 91 144 91 180V250C91 290 111 326 145 347L155 353Z" fill="url(#silver)"/>
+    <!-- lower loop -->
+    <path d="M612 355L462 276C442 266 418 267 398 278L184 391C155 406 137 436 137 469V512C137 548 155 581 185 600L326 683C383 718 452 718 509 683L641 604C670 587 688 556 688 522V460C688 417 660 377 612 355ZM496 438L599 499C611 506 618 518 618 532V539C618 555 609 570 594 579L505 632C480 647 449 647 424 632L326 574C310 564 301 548 301 531V489C301 471 312 455 328 447L408 405C421 398 437 398 450 405Z" fill="url(#edge)"/>
+  </g>
+</svg>

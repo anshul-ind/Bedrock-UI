@@ -3,7 +3,7 @@ import { site as brand } from '../content/site';
 export const site = {
   brand: brand.brand,
   wordmark: brand.wordmark,
-  frameLabel: 'sutrix.dev',
+  frameLabel: 'bedrock.dev',
   contactEmail: brand.supportEmail,
   nav: [
     { label: 'Components', href: '/components' },

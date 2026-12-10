@@ -217,19 +217,30 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     iframe?.contentWindow?.postMessage(msg, '*');
   };
 
-  // Device frame sizing (1280 / 768 / 390) with scale-down fit when wider than stage
+  // Device preview sizing. The stage remains one uninterrupted card; device controls
+  // only constrain the viewport width inside that card.
   let currentDevice = 1280;
   const layoutDevice = () => {
     if (!previewBody || !deviceFrame || !iframe) return;
     const stageW = previewBody.clientWidth;
     const stageH = previewBody.clientHeight;
     if (!stageW || !stageH) return;
-    const targetW = currentDevice;
-    const scale = Math.min(1, stageW / targetW);
-    deviceFrame.style.width = `${targetW}px`;
-    deviceFrame.style.height = `${Math.round(stageH / scale)}px`;
-    deviceFrame.style.transformOrigin = 'top center';
-    deviceFrame.style.transform = `scale(${scale})`;
+
+    if (currentDevice >= stageW) {
+      deviceFrame.style.left = '0';
+      deviceFrame.style.top = '0';
+      deviceFrame.style.width = '100%';
+      deviceFrame.style.height = '100%';
+      deviceFrame.style.transform = 'none';
+      return;
+    }
+
+    const scale = Math.min(1, stageW / currentDevice);
+    deviceFrame.style.left = '50%';
+    deviceFrame.style.top = '50%';
+    deviceFrame.style.width = `${currentDevice}px`;
+    deviceFrame.style.height = `${stageH / scale}px`;
+    deviceFrame.style.transform = `translate(-50%, -50%) scale(${scale})`;
   };
   if (previewBody) new ResizeObserver(layoutDevice).observe(previewBody);
   layoutDevice();
@@ -470,7 +481,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   .crumb span { color: var(--ink); }
   .layout {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr) 320px;
+    grid-template-columns: 220px minmax(0, 1fr) 280px;
     gap: 24px;
     align-items: start;
   }
@@ -549,18 +560,16 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 
   .preview-body {
     position: relative;
-    height: min(calc(100vh - var(--nav-offset) - 96px), 760px);
-    min-height: 420px;
+    height: clamp(420px, 72vh, 760px);
     background: var(--stage-bg);
     transition: background-color 250ms ease;
     overflow: hidden;
   }
   .device-frame {
-    width: 100%;
-    height: 100%;
-    margin: 0 auto;
-    transition: width 200ms ease, transform 200ms ease;
-    position: relative;
+    position: absolute;
+    margin: 0;
+    transition: width 200ms ease, height 200ms ease, transform 200ms ease;
+    transform-origin: center;
   }
   .device-frame iframe {
     display: block;
@@ -705,17 +714,12 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 
   .mobile-bar { display: none; }
 
-  @media (max-width: 1279px) {
-    .layout { grid-template-columns: 240px minmax(0, 1fr); }
-    .side-panel { position: static; grid-column: 2; }
-  }
-  @media (max-width: 1023px) {
+  @media (max-width: 1179px) {
     .layout { grid-template-columns: 1fr; }
-    .side-panel { grid-column: auto; }
+    .side-panel { position: static; grid-column: auto; }
   }
   @media (max-width: 767px) {
     .detail { padding-bottom: 140px; }
-    .preview-body { min-height: 360px; height: 360px; }
     .mobile-bar {
       position: fixed; right: 12px; bottom: 12px; left: 12px; z-index: 35;
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Bedrock-UI logo</title>
+<desc>Layered bedrock strata supporting a connected interface tile. Transparent background.</desc>
+<defs>
+ <linearGradient id="rock" x1="190" y1="160" x2="790" y2="860" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F8FAFF"/><stop offset=".34" stop-color="#AEB9CC"/><stop offset=".68" stop-color="#59677F"/><stop offset="1" stop-color="#DCE3EF"/></linearGradient>
+ <linearGradient id="top" x1="250" y1="210" x2="730" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".52" stop-color="#D5DDEA"/><stop offset="1" stop-color="#8493AA"/></linearGradient>
+ <linearGradient id="accent" x1="300" y1="620" x2="740" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7CE4FF"/><stop offset="1" stop-color="#4B8DFF"/></linearGradient>
+</defs>
+<path d="M218 330 512 160 806 330 806 425 512 595 218 425Z" fill="url(#top)" stroke="#F5F8FF" stroke-width="18" stroke-linejoin="round"/>
+<path d="M218 470 512 640 806 470 806 565 512 735 218 565Z" fill="url(#rock)" stroke="#D8E1F0" stroke-width="14" stroke-linejoin="round"/>
+<path d="M218 610 512 780 806 610 806 705 512 875 218 705Z" fill="url(#rock)" stroke="#D8E1F0" stroke-width="14" stroke-linejoin="round"/>
+<rect x="408" y="350" width="208" height="208" rx="48" fill="#111827" stroke="#F5F8FF" stroke-width="16"/>
+<rect x="448" y="390" width="128" height="128" rx="26" fill="none" stroke="url(#accent)" stroke-width="18"/>
+<path d="M448 454H576M512 390V518" stroke="url(#accent)" stroke-width="14" stroke-linecap="round"/>
+<circle cx="512" cy="454" r="24" fill="#F8FAFF"/>
+</svg>

@@ -20,10 +20,18 @@ const html = lazy ? design.html.replace(/<img(?![^>]*\bloading=)/g, '<img loadin
 
 {
   design.kind === 'block' ? (
-    <div class="stage stage--block" id={id} data-theme="auto" data-fit={design.fit ?? 1200} data-fit-height={full ? '' : undefined}>
+    <div
+      class="stage stage--block"
+      id={id}
+      data-theme="auto"
+      data-w={design.fit ?? 1200}
+      data-h="720"
+      data-fit={design.fit ?? 1200}
+      data-fit-height={full ? '' : undefined}
+    >
       <div class="stage-fit" set:html={html} />
     </div>
   ) : (
-    <div class="stage" id={id} data-theme="auto" set:html={html} />
+    <div class="stage" id={id} data-theme="auto" data-w="480" data-h="320" set:html={html} />
   )
 }

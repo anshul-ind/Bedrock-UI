@@ -12,6 +12,6 @@ const next = rawNext ? safeNext(rawNext) : '/account';
 const callbackURL = callbackPath(next, plan, from);
 ---
 
-<Site title="Create an account · Sutrix UI" description="Create a Sutrix UI account.">
+<Site title="Create an account · Bedrock UI" description="Create a Bedrock UI account.">
   <AuthCard client:load mode="signup" plan={plan ?? undefined} callbackURL={callbackURL} />
 </Site>

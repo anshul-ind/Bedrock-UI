@@ -22,7 +22,7 @@ const profile = getProfile(user.id);
 const email = user.email;
 ---
 
-<Site title="Account · Sutrix UI" description="Your Sutrix UI account.">
+<Site title="Account · Bedrock UI" description="Your Bedrock UI account.">
   <main class="account">
     <p class="eyebrow">Account</p>
     <p id="checkout-note" hidden>Payment received, activating your plan.</p>
@@ -76,7 +76,7 @@ const email = user.email;
           .then((response) => response.json())
           .catch(() => null);
         if (result?.url) window.location.href = result.url;
-        else window.location.href = result?.mailto || `mailto:${supportEmail}?subject=Cancel%20my%20Sutrix%20UI%20plan`;
+        else window.location.href = result?.mailto || `mailto:${supportEmail}?subject=Cancel%20my%20Bedrock%20UI%20plan`;
       });
     })
     .catch(() => {});
