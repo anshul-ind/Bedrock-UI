@@ -14,7 +14,7 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
   .trim();
 ---
 
-<a class="catalog-card" href={itemHref(item)} data-slug={item.slug}>
+<a class="catalog-card" href={itemHref(item)} data-slug={item.slug} data-name={item.name} data-astro-prefetch="hover">
   <div
     class="stage-wrap"
     aria-hidden="true"
@@ -28,7 +28,7 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     )}
     {item.video ? (
       <video
-        src={`${item.video}#t=0.1`}
+        src={item.poster ? `${item.video}#t=0.1` : `${item.video}#t=0.5`}
         poster={item.poster || undefined}
         muted
         loop
@@ -50,8 +50,12 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
       <div class="fit-scale" data-fit-card>
         <Stage design={item.design!} lazy />
       </div>
-    ) : null}
-    {live && mode === 'fill' && CARD_TEXT === 'headline' && headline && (
+    ) : (
+      <div class="media-fallback" data-slug={item.slug} aria-hidden="true">
+        <span>{item.name}</span>
+      </div>
+    )}
+    {mode === 'fill' && CARD_TEXT === 'headline' && headline && (
       <span class="card-headline">{headline}</span>
     )}
   </div>
@@ -116,51 +120,45 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     });
   };
 
-  const fitWatcher = new ResizeObserver(fitCards);
-  document.querySelectorAll('[data-fit-card]').forEach((node) => {
-    if (node.parentElement) fitWatcher.observe(node.parentElement);
-  });
-  fitCards();
-  document.fonts?.ready.then(fitCards);
-
-  const clips = [...document.querySelectorAll<HTMLVideoElement>('[data-clip]')];
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const playing = new Set<HTMLVideoElement>();
+  const maxPlaying = () => (window.innerWidth < 640 ? 4 : 6);
+
+  const showFallback = (wrap: Element | null, title: string, slug: string) => {
+    if (!wrap || wrap.querySelector('.media-fallback')) return;
+    wrap.querySelector('.media-skeleton')?.remove();
+    const fb = document.createElement('div');
+    fb.className = 'media-fallback';
+    fb.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = title || slug;
+    fb.append(label);
+    wrap.append(fb);
+  };
+
   const stopClip = (video: HTMLVideoElement) => {
     video.pause();
     playing.delete(video);
   };
   const startClip = (video: HTMLVideoElement) => {
-    if (motion.matches || playing.has(video) || playing.size >= 6 || document.hidden) return;
+    if (motion.matches || playing.has(video) || playing.size >= maxPlaying() || document.hidden) return;
     video.muted = true;
     video.controls = false;
     playing.add(video);
     video.play().catch(() => playing.delete(video));
   };
-  clips.forEach((video) => {
-    video.muted = true;
-    video.controls = false;
-    const card = video.closest('.stage-wrap');
-    if (!card || card.querySelector('.clip-toggle')) return;
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'clip-toggle';
-    toggle.textContent = 'Play';
-    toggle.setAttribute('aria-label', 'Play preview');
-    toggle.hidden = !motion.matches;
-    toggle.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (video.paused) {
-        video.muted = true;
-        video.play().then(() => { toggle.textContent = 'Pause'; }).catch(() => {});
-      } else {
-        video.pause();
-        toggle.textContent = 'Play';
-      }
-    });
-    card.append(toggle);
-  });
+
+  const isClipVisible = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return false;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    const visH = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    const visW = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+    return (visH * visW) / (r.width * r.height) >= 0.25;
+  };
+
+  const fitWatcher = new ResizeObserver(fitCards);
   const watcherClips = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const video = entry.target as HTMLVideoElement;
@@ -169,33 +167,108 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
       else stopClip(video);
     });
   }, { threshold: [0, 0.25, 0.6, 1] });
-  if (!motion.matches) clips.forEach((video) => watcherClips.observe(video));
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clips.forEach(stopClip);
-  });
 
-  // Safety net: if media fails to load, retain a deterministic shimmer instead of a black/title fallback.
-  document.querySelectorAll<HTMLVideoElement | HTMLImageElement>('.catalog-card video, .catalog-card img').forEach((el) => {
-    const wrap = el.closest('.stage-wrap');
-    const ready = () => {
-      wrap?.querySelector('.media-skeleton')?.remove();
-    };
-    if (el instanceof HTMLImageElement) {
-      if (el.complete) ready();
-      else el.addEventListener('load', ready, { once: true });
-    } else {
-      el.addEventListener('loadedmetadata', ready, { once: true });
-    }
-    el.addEventListener('error', () => {
-      const wrap = el.closest('.stage-wrap');
-      if (!wrap || wrap.querySelector('.media-fallback')) return;
-      el.remove();
-      wrap.querySelector('.media-skeleton')?.remove();
-      const fb = document.createElement('div');
-      fb.className = 'media-fallback';
-      fb.setAttribute('aria-hidden', 'true');
-      wrap.append(fb);
+  const initCatalog = (root: ParentNode = document) => {
+    root.querySelectorAll<HTMLElement>('.catalog-card').forEach((cardEl) => {
+      const slug = cardEl.dataset.slug ?? 'unknown';
+      const title = cardEl.dataset.name ?? slug;
+      const wrap = cardEl.querySelector<HTMLElement>('.stage-wrap');
+      try {
+        const fitNode = cardEl.querySelector<HTMLElement>('[data-fit-card]');
+        if (fitNode && !fitNode.dataset.mounted) {
+          fitNode.dataset.mounted = '1';
+          if (fitNode.parentElement) fitWatcher.observe(fitNode.parentElement);
+        }
+
+        const video = cardEl.querySelector<HTMLVideoElement>('video[data-clip]');
+        if (video && !video.dataset.mounted) {
+          video.dataset.mounted = '1';
+          video.muted = true;
+          video.controls = false;
+          if (wrap && !wrap.querySelector('.clip-toggle')) {
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'clip-toggle';
+            toggle.textContent = 'Play';
+            toggle.setAttribute('aria-label', 'Play preview');
+            toggle.hidden = !motion.matches;
+            toggle.addEventListener('click', (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              if (video.paused) {
+                video.muted = true;
+                video.play().then(() => { toggle.textContent = 'Pause'; }).catch(() => {});
+              } else {
+                video.pause();
+                toggle.textContent = 'Play';
+              }
+            });
+            wrap.append(toggle);
+          }
+          const ready = () => {
+            wrap?.querySelector('.media-skeleton')?.remove();
+          };
+          if (video.readyState >= 2) ready();
+          else {
+            video.addEventListener('loadeddata', ready, { once: true });
+            video.addEventListener('canplay', ready, { once: true });
+          }
+          video.addEventListener('error', () => {
+            console.warn('[catalog] video failed:', slug, video.src);
+            stopClip(video);
+            video.remove();
+            showFallback(wrap, title, slug);
+          });
+          if (!motion.matches) {
+            watcherClips.observe(video);
+            if (isClipVisible(video)) startClip(video);
+          }
+        }
+
+        const img = cardEl.querySelector<HTMLImageElement>('img');
+        if (img && !img.dataset.mounted) {
+          img.dataset.mounted = '1';
+          const ready = () => {
+            wrap?.querySelector('.media-skeleton')?.remove();
+          };
+          if (img.complete && img.naturalWidth > 0) ready();
+          else img.addEventListener('load', ready, { once: true });
+          img.addEventListener('error', () => {
+            console.warn('[catalog] image failed:', slug, img.src);
+            img.remove();
+            showFallback(wrap, title, slug);
+          });
+        }
+      } catch (err) {
+        console.warn('[catalog] card init failed:', slug, err);
+        showFallback(wrap, title, slug);
+      }
     });
+    fitCards();
+  };
+
+  initCatalog();
+  document.fonts?.ready.then(() => fitCards());
+  document.addEventListener('astro:page-load', () => initCatalog());
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      initCatalog();
+      document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach((v) => {
+        if (!motion.matches && isClipVisible(v)) startClip(v);
+      });
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach(stopClip);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach(stopClip);
+    } else if (!motion.matches) {
+      document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach((v) => {
+        if (isClipVisible(v)) startClip(v);
+      });
+    }
   });
 </script>
 
@@ -304,9 +377,14 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
   .stage-wrap :global(.media-fallback) {
     position: absolute;
     inset: 0;
-    background: linear-gradient(100deg, #0b0c10 20%, #171920 38%, #0b0c10 56%);
-    background-size: 200% 100%;
-    animation: media-shimmer 1.25s linear infinite;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: radial-gradient(circle at 30% 25%, #1d2332, #0d1017 75%);
+    color: var(--mute);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
   }
   .stage-wrap :global(.media-skeleton) {
     position: absolute;

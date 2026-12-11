@@ -8,6 +8,7 @@
     "dev": "astro dev --force",
     "predev": "node scripts/prepare-dev.mjs",
     "check:media": "node scripts/check-media.mjs",
+    "build:card-media": "node scripts/build-card-media.mjs",
     "build:prompts": "node --experimental-strip-types scripts/build-prompts.mjs",
     "prebuild": "npm run check:media",
     "build": "astro build",

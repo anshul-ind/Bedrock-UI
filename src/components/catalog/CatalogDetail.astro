@@ -3,7 +3,7 @@ import ExpandIcon from '../icons/ExpandIcon.astro';
 import CatalogSidebar from './CatalogSidebar.astro';
 import CatalogCard from './CatalogCard.astro';
 import { categories } from '../../content/categories';
-import { catalog, itemHref, type CatalogItem } from '../../content/catalog';
+import { catalog, itemHref, relatedFor, type CatalogItem } from '../../content/catalog';
 import { ACCESS_RULES } from '../../lib/access';
 import { filesFor } from '../../data/handoff';
 
@@ -23,22 +23,7 @@ const index = pool.findIndex((entry) => entry.slug === item.slug);
 const previous = pool[(index - 1 + pool.length) % pool.length];
 const next = pool[(index + 1) % pool.length];
 
-const itemTags = new Set(item.tags.map((tag) => tag.toLowerCase()));
-const seen = new Set([item.slug]);
-const sameCategory = pool.filter((entry) => entry.slug !== item.slug && entry.category === item.category);
-const sharedTags = pool.filter((entry) =>
-  !seen.has(entry.slug)
-  && entry.category !== item.category
-  && entry.tags.some((tag) => itemTags.has(tag.toLowerCase()))
-);
-const others = pool.filter((entry) =>
-  !seen.has(entry.slug)
-  && entry.category !== item.category
-  && !sharedTags.includes(entry)
-);
-const related = [...sameCategory, ...sharedTags, ...others]
-  .filter((entry, position, entries) => entries.findIndex((candidate) => candidate.slug === entry.slug) === position)
-  .slice(0, 9);
+const related = relatedFor(item, pool);
 
 const previewMode = item.category === 'Backgrounds' || item.category === 'Templates' ? 'bleed' : 'framed';
 const promptLocked = ACCESS_RULES[item.tier].prompt === 'pro';

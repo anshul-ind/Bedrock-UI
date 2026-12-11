@@ -113,6 +113,8 @@ const templateItems: CatalogItem[] = designs.map((design) => {
   const kind = kindFor(design.group);
   const madeFor = design.group === 'Emails' ? ['React', 'HTML'] : ['React', 'HTML', 'Figma'];
   const tier = tierForSlug(design.slug, design.pro);
+  const cardSnap = `/media/cards/${design.slug}.webp`;
+  const poster = publicExists(cardSnap) ? cardSnap : undefined;
   return {
     id: `template:${design.slug}`,
     slug: design.slug,
@@ -132,6 +134,7 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     madeFor,
     tags: [design.group, kind, ...madeFor, 'CSS'].map((t) => t.toUpperCase()),
     license: 'Personal & client use',
+    poster,
     design,
     keywords: [design.name, design.group, design.slug, tier].map((word) => word.toLowerCase()),
   };
@@ -380,6 +383,25 @@ export function categoriesOf(items: CatalogItem[]) {
 
 export function itemHref(item: CatalogItem) {
   return hrefFor(item);
+}
+
+export function relatedFor(item: CatalogItem, pool: CatalogItem[], limit = 9): CatalogItem[] {
+  const itemTags = new Set(item.tags.map((tag) => tag.toLowerCase()));
+  const seen = new Set([item.slug]);
+  const sameCategory = pool.filter((entry) => entry.slug !== item.slug && entry.category === item.category);
+  const sharedTags = pool.filter((entry) =>
+    !seen.has(entry.slug)
+    && entry.category !== item.category
+    && entry.tags.some((tag) => itemTags.has(tag.toLowerCase()))
+  );
+  const others = pool.filter((entry) =>
+    !seen.has(entry.slug)
+    && entry.category !== item.category
+    && !sharedTags.includes(entry)
+  );
+  return [...sameCategory, ...sharedTags, ...others]
+    .filter((entry, position, entries) => entries.findIndex((candidate) => candidate.slug === entry.slug) === position)
+    .slice(0, limit);
 }
 
 export function agentText(item: CatalogItem) {

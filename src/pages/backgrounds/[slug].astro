@@ -1,7 +1,7 @@
 ---
 import Catalog from '../../layouts/Catalog.astro';
 import CatalogDetail from '../../components/catalog/CatalogDetail.astro';
-import { backgroundCatalog } from '../../content/catalog';
+import { backgroundCatalog, relatedFor } from '../../content/catalog';
 import { site } from '../../config/site';
 import { accessFor } from '../../lib/access';
 
@@ -11,8 +11,10 @@ const item = backgroundCatalog.find((entry) => entry.slug === Astro.params.slug)
 if (!item) return new Response('Not found', { status: 404 });
 const access = await accessFor(Astro.request, item.tier);
 Astro.response.headers.set('Cache-Control', 'private, no-store');
+const related = relatedFor(item, backgroundCatalog);
+const slugs = [item, ...related].flatMap((entry) => (entry.design ? [entry.design.slug] : []));
 ---
 
-<Catalog title={`${item.name} · ${site.brand}`} description={item.description} previewSlugs={[item.slug]}>
+<Catalog title={`${item.name} · ${site.brand}`} description={item.description} previewSlugs={slugs}>
   <CatalogDetail item={item} list={backgroundCatalog} access={access.state} entitled={access.pro} />
 </Catalog>
