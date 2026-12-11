@@ -141,6 +141,27 @@ body {
   box-shadow: 0 0 0 4px rgba(125, 255, 178, 0.16), 0 0 30px rgba(125, 255, 178, 0.38);
 }
 
+@media (max-width: 1099px) {
+  .btn,
+  button,
+  summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  main a:not(.catalog-card) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 48px;
+  }
+}
+
 .sr {
   position: absolute;
   width: 1px;

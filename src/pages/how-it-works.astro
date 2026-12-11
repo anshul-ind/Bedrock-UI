@@ -5,7 +5,7 @@ import { docs } from '../content/docs';
 
 <Site title="How it works · Bedrock UI" description="How a Bedrock UI component moves from the library into a project.">
   <div class="docs">
-    <details class="mobile-toc" open>
+    <details class="mobile-toc">
       <summary>On this page</summary>
       <ol>
         {docs.sections.map((section) => (
@@ -176,6 +176,17 @@ import { docs } from '../content/docs';
     font: 500 12px/1 'Inter Tight', system-ui, sans-serif;
     padding: 6px 10px;
     cursor: pointer;
+  }
+  @media (max-width: 1099px) {
+    .docs > * { min-width: 0; }
+    .toc a,
+    .mobile-toc a,
+    .mobile-toc summary {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
   }
   @media (max-width: 860px) {
     .docs {

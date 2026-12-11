@@ -108,7 +108,7 @@ void main(){
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, narrow.matches ? 1.25 : 1.5);
       const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
       const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
