@@ -440,6 +440,11 @@ const searchEntries = catalog.map((item) => ({
     .drawer { display: none !important; }
   }
   @media (max-width: 1099px) {
+    .nav-left > *,
+    .nav-right > * {
+      min-height: 44px;
+      height: auto;
+    }
     .links,
     .spot,
     .plus,
