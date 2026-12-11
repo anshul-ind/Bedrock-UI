@@ -47,21 +47,45 @@ const searchEntries = catalog.map((item) => ({
       <a class="plus" href="/sponsor" aria-label="Sponsor a spot" title="Sponsor a spot">+</a>
       <a class="signin" href="/sign-in" data-auth-link>Sign in</a>
       <a class="btn nav-cta" href="/pricing" data-nav-cta>Get access →</a>
-      <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M2 4h12M2 8h12M2 12h12" />
+      <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13" />
         </svg>
       </button>
     </div>
   </div>
-  <div id="nav-sheet" class="sheet" hidden>
-    <nav aria-label="Mobile">
-      {site.nav.map((link) => (
-        <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
-      ))}
-      <a href="/sign-in" data-auth-link>Sign in</a>
-      <a href="/pricing" data-nav-cta>Get access →</a>
-    </nav>
+  <div id="nav-drawer" class="drawer" hidden data-entries={JSON.stringify(searchEntries.map((e) => ({ title: e.title, category: e.category, href: e.href })))}>
+    <div class="drawer-backdrop" data-drawer-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div class="drawer-top">
+        <a class="brand" href="/" aria-label={site.brand}>
+          <Logo mark={28} />
+        </a>
+        <button class="drawer-close" type="button" aria-label="Close menu" data-drawer-close>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" />
+          </svg>
+        </button>
+      </div>
+      <form class="drawer-search" action="/components" method="get">
+        <label class="sr" for="drawer-search-input">Search components</label>
+        <input id="drawer-search-input" name="category" type="search" placeholder="Search components…" autocomplete="off" />
+        <div class="drawer-results" id="drawer-results" hidden></div>
+      </form>
+      <nav class="drawer-links" aria-label="Mobile">
+        {site.nav.map((link) => (
+          <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>
+        ))}
+        <a class="drawer-sponsor" href="/sponsor">
+          <span class="drawer-plus" aria-hidden="true">+</span>
+          <span>Sponsor</span>
+        </a>
+      </nav>
+      <div class="drawer-actions">
+        <a class="drawer-signin" href="/sign-in" data-auth-link>Sign in</a>
+        <a class="btn drawer-cta" href="/pricing" data-nav-cta>Get access →</a>
+      </div>
+    </div>
   </div>
 </nav>
 
@@ -142,26 +166,75 @@ const searchEntries = catalog.map((item) => ({
   }
 
   const button = root?.querySelector('.menu');
-  const sheet = document.getElementById('nav-sheet');
-  if (button && sheet) {
-    const close = () => {
-      sheet.hidden = true;
+  const drawer = document.getElementById('nav-drawer');
+  if (button && drawer) {
+    const closeBtn = drawer.querySelector('.drawer-close');
+    const searchInput = document.getElementById('drawer-search-input');
+    const resultsEl = document.getElementById('drawer-results');
+    const entries = (() => {
+      try { return JSON.parse(drawer.dataset.entries || '[]'); } catch { return []; }
+    })();
+
+    const focusables = () => [...drawer.querySelectorAll('button, a[href], input:not([type="hidden"])')].filter((el) => !el.closest('[hidden]'));
+
+    const close = (restoreFocus = true) => {
+      if (drawer.hidden) return;
+      drawer.classList.remove('is-open');
+      drawer.hidden = true;
       button.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
-      button.focus();
+      if (restoreFocus) button.focus();
     };
+
     const open = () => {
-      sheet.hidden = false;
+      drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
       button.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
-      sheet.querySelector('a')?.focus();
+      (closeBtn || drawer.querySelector('a'))?.focus();
     };
-    button.addEventListener('click', () => (sheet.hidden ? open() : close()));
+
+    button.addEventListener('click', () => (drawer.hidden ? open() : close()));
+    drawer.querySelectorAll('[data-drawer-close]').forEach((el) => {
+      el.addEventListener('click', () => close());
+    });
+    drawer.querySelectorAll('a[href]').forEach((link) => {
+      link.addEventListener('click', () => close(false));
+    });
+    window.addEventListener('pagehide', () => close(false));
+    document.addEventListener('astro:before-swap', () => close(false));
+
+    if (searchInput && resultsEl) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) {
+          resultsEl.hidden = true;
+          resultsEl.innerHTML = '';
+          return;
+        }
+        const hits = entries.filter((e) => e.title.toLowerCase().includes(q) || e.category.toLowerCase().includes(q)).slice(0, 6);
+        resultsEl.innerHTML = hits.length
+          ? hits.map((h) => `<a href="${h.href}"><span>${h.title}</span><small>${h.category}</small></a>`).join('')
+          : '<p class="drawer-empty">No matches</p>';
+        resultsEl.hidden = false;
+      });
+      drawer.querySelector('.drawer-search')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const first = resultsEl.querySelector('a');
+        if (first) window.location.href = first.getAttribute('href') || '/components';
+        else window.location.href = '/components';
+      });
+    }
+
     document.addEventListener('keydown', (event) => {
-      if (sheet.hidden) return;
-      if (event.key === 'Escape') close();
+      if (drawer.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
       if (event.key !== 'Tab') return;
-      const items = [...sheet.querySelectorAll('a')];
+      const items = focusables();
       const first = items[0];
       const last = items[items.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -349,51 +422,204 @@ const searchEntries = catalog.map((item) => ({
     color: var(--dim);
   }
   .menu,
-  .sheet {
+  .drawer {
     display: none;
   }
   .menu {
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--line);
     border-radius: 50%;
-    background: transparent;
+    background: rgba(255, 255, 255, 0.04);
     color: var(--ink);
+    cursor: pointer;
   }
-  @media (min-width: 900px) {
-    .menu { display: none !important; }
+  @media (min-width: 1100px) {
+    .menu,
+    .drawer { display: none !important; }
   }
-  @media (max-width: 899px) {
+  @media (max-width: 1099px) {
     .links,
+    .spot,
+    .plus,
     .signin,
-    .nav-cta {
-      display: none;
+    .nav-cta,
+    .nav-right :global(button[aria-label='Search the library']) {
+      display: none !important;
     }
     .menu {
       display: inline-flex;
+      width: 44px;
+      height: 44px;
     }
-    .sheet {
+    .drawer {
       position: fixed;
-      inset: 72px 12px auto;
-      z-index: 41;
+      inset: 0;
+      z-index: 60;
       display: block;
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: rgba(14, 16, 22, 0.94);
-      backdrop-filter: blur(18px);
       pointer-events: auto;
     }
-    :root[data-theme='light'] .sheet {
-      background: rgba(248, 248, 250, 0.94);
-    }
-    .sheet[hidden] {
+    .drawer[hidden] {
       display: none;
     }
-    .sheet nav {
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    .drawer.is-open .drawer-backdrop {
+      opacity: 1;
+    }
+    .drawer-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: min(86vw, 340px);
+      height: 100dvh;
+      padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+      border-left: 1px solid var(--line);
+      background: rgba(11, 12, 16, 0.98);
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 240ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .drawer.is-open .drawer-panel {
+      transform: translateX(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drawer-backdrop,
+      .drawer-panel {
+        transition: none;
+      }
+    }
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+    }
+    .drawer-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .drawer-search {
+      position: relative;
       display: grid;
-      gap: 12px;
+      gap: 8px;
+    }
+    .drawer-search input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px;
+    }
+    .drawer-results {
+      display: grid;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0f1117;
+      overflow: hidden;
+    }
+    .drawer-results :global(a) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .drawer-results :global(a:last-child) {
+      border-bottom: 0;
+    }
+    .drawer-results :global(small) {
+      color: var(--dim);
+      font-size: 12px;
+    }
+    .drawer-empty {
+      margin: 0;
+      padding: 12px;
+      color: var(--mute);
+      font-size: 14px;
+    }
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-links a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+      border-bottom: 1px solid var(--line);
+      color: var(--mute);
+      font-size: 18px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .drawer-links a[aria-current='page'],
+    .drawer-links a:hover {
+      color: var(--ink);
+    }
+    .drawer-links a[aria-current='page'] {
+      font-weight: 600;
+    }
+    .drawer-plus {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .drawer-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 12px;
+    }
+    .drawer-signin,
+    .drawer-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .drawer-signin {
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.04);
     }
   }
 </style>
