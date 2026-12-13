@@ -1,5 +1,6 @@
 ---
-import '../styles/site.css';
+import '@fontsource-variable/inter';
+import '../styles/landing.css';
 
 interface Props {
   title?: string;
@@ -7,10 +8,8 @@ interface Props {
 }
 const {
   title = 'Bedrock UI',
-  description = 'A dark UI library of small, finished components and shader backgrounds. Copy one, drop it in, ship.',
+  description = 'Browse a library of UI kits, components and backgrounds. Preview them live, copy one prompt, and let your agent build it.',
 } = Astro.props;
-const fonts =
-  'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -27,19 +26,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/logo/glossy-interwoven.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fonts} />
-    <meta name="theme-color" content="#07080b" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
     <script is:inline>
       try {
-        const saved = localStorage.getItem('theme');
-        const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        const legacy = localStorage.getItem('theme');
+        let saved = localStorage.getItem('bedrock-theme');
+        if (saved !== 'light' && saved !== 'dark' && (legacy === 'light' || legacy === 'dark')) {
+          saved = legacy;
+          localStorage.setItem('bedrock-theme', legacy);
+        }
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
+        const color = document.querySelector('meta[name="theme-color"]');
+        if (color) color.setAttribute('content', theme === 'dark' ? '#0A0A0B' : '#FFFFFF');
       } catch {
-        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = 'light';
       }
     </script>
   </head>

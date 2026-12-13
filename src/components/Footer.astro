@@ -1,314 +1,132 @@
 ---
-// The site footer, the same on every page: the white page breaks up into the
-// hero's dithered blue, then the Pro pitch and the links.
-import Logo from './Logo.astro';
-import Scene from './Scene.astro';
-import { site } from '../data/site';
+// Complete footer: brand, links, copyright and the moving Bedrock word.
+import BedrockDotText from './BedrockDotText';
 
-interface Props {
-  /** The home page already draws the scene's shared parts in its hero. */
-  home?: boolean;
-}
-const { home = false } = Astro.props;
+const columns = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Components', href: '/components' },
+      { label: 'Backgrounds', href: '/backgrounds' },
+      { label: 'How it works', href: '/how-it-works' },
+    ],
+  },
+  {
+    title: 'Product',
+    links: [
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'FAQ', href: '/#faq' },
+      { label: 'Account', href: '/account' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Licence', href: '/licence' },
+      { label: 'Terms', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
+    ],
+  },
+];
+const year = new Date().getFullYear();
 ---
 
-<footer class="closing">
-  <div class="closing-fill" />
-  <Scene flipped standalone={!home} />
-  <div class="closing-pitch closing-pitch--member">
-    <span class="mono">pro.designs.here</span>
-    <h2>
-      Thank you
-      <br />
-      for supporting us.
-    </h2>
-    <p>
-      You have Pro. Your purchase is what lets us keep making these.{' '}
-      <br />
-      Your skills and licence key are in your account.
-    </p>
-    <div class="closing-actions">
-      <a class="btn btn--ink btn--lg" href="/account/">Open your account</a>
+<footer class="bedrock-footer">
+  <div class="inner">
+    <div class="brand">
+      <a href="/" class="name"><strong>Bedrock</strong> UI</a>
+      <p>New components and prompts every week.</p>
     </div>
+    {columns.map((column) => (
+      <nav aria-label={column.title}>
+        <p class="title">{column.title}</p>
+        {column.links.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+    ))}
   </div>
-  <div class="closing-pitch closing-pitch--offer">
-    <span class="mono">pro.designs.here</span>
-    <h2>
-      Want more?
-      <br />
-      Get Pro access.
-    </h2>
-    <p>
-      More designs and blocks, an MCP, and agent skills for better design.{' '}
-      <br />
-      Pre-purchase for {site.proPrice} before it goes up to {site.proFullPrice}.
-    </p>
-    <div class="closing-actions">
-      <a class="btn btn--ink btn--lg" href={site.proUrl}>
-        Pre-purchase Pro
-      </a>
-    </div>
+  <div class="bottom">
+    <span>© {year} Bedrock UI</span>
+    <a href="#top">Back to top ↑</a>
   </div>
-  <div class="closing-links">
-    <div class="closing-brand">
-      <a href="/" class="closing-wordmark">
-        <Logo size={26} inverse />
-        <span>
-          Bedrock UI
-        </span>
-      </a>
-      <p>{site.tagline}</p>
-    </div>
-    <nav aria-label="Explore">
-      <span class="mono">Explore</span>
-      <a href="/designs/">Designs</a>
-      <a href="/licence/">Licence</a>
-    </nav>
-    <nav aria-label="The label">
-      <span class="mono">The label</span>
-      <a href={site.proUrl}>Pro</a>
-      <a href={site.githubUrl}>Star on GitHub</a>
-    </nav>
-    <nav aria-label="Legal">
-      <span class="mono">Legal</span>
-      <a href="/terms/">Terms</a>
-      <a href="/privacy/">Privacy</a>
-      <button type="button" data-consent-open>Privacy choices</button>
-    </nav>
-    <div class="closing-end">
-      <div class="theme" role="group" aria-label="Appearance">
-        <button type="button" data-site-theme="light" aria-pressed="true">Light</button>
-        <button type="button" data-site-theme="dark" aria-pressed="false">Dark</button>
-      </div>
-      <span class="mono">© 2026 {site.company.name}</span>
-    </div>
-  </div>
+  <BedrockDotText client:visible />
 </footer>
 
-<script>
-  // The Light / Dark switch. The choice is saved and applied before paint by a
-  // small script in the page head.
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-site-theme]');
-  const current = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  const show = () => buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.siteTheme === current())));
-
-  buttons.forEach((button) =>
-    button.addEventListener('click', () => {
-      const theme = button.dataset.siteTheme!;
-      if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
-      else delete document.documentElement.dataset.theme;
-      try {
-        localStorage.setItem('theme', theme);
-      } catch {}
-      show();
-      document.dispatchEvent(new Event('themechange'));
-    }),
-  );
-  show();
-
-  // The blur along the bottom of the window is for content passing under it.
-  // At the end of the page there is nothing more to come, so it lifts off the footer.
-  const blur = document.querySelector<HTMLElement>('.edge-blur');
-  const end = document.querySelector('.closing-links');
-  if (blur && end) {
-    new IntersectionObserver(([entry]) => blur.classList.toggle('edge-blur--off', entry.isIntersecting), {
-      rootMargin: '0px 0px 80px 0px',
-    }).observe(end);
-  }
-</script>
-
 <style>
-  .closing-pitch.closing-pitch--member,
-  :global(:root[data-member]) .closing-pitch.closing-pitch--offer {
-    display: none;
-  }
-  :global(:root[data-member]) .closing-pitch.closing-pitch--member {
-    display: flex;
-  }
-
-  .closing-end {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 12px;
-  }
-  .theme {
-    display: flex;
-    padding: 3px;
-    border-radius: 9px;
-    background: rgb(255 255 255 / 0.12);
-    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
-  }
-  .theme button {
-    height: 24px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: rgb(255 255 255 / 0.8);
-    cursor: pointer;
-  }
-  .theme button[aria-pressed='true'] {
-    background: #fff;
-    color: #171717;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-  }
-  .theme button:focus-visible {
-    outline-color: #fff;
-  }
-  @media (pointer: coarse) {
-    .theme button {
-      height: 36px;
-      padding: 0 14px;
-    }
-  }
-  .closing {
-    position: relative;
-    /* Full width of the window, however wide the page column is. */
-    width: 100vw;
-    height: calc(830px + var(--closing-grow));
-    margin: 16px 0 0 calc(50% - 50vw);
+  .bedrock-footer {
     overflow: hidden;
-    color: var(--color-on-accent);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    background: #07080a;
+    color: #f4f5f7;
   }
-  .closing-fill {
-    position: absolute;
-    inset: calc(500px + var(--closing-grow)) 0 0;
-    background: var(--color-accent-deep);
+  .inner,
+  .bottom {
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
   }
-  .closing-pitch {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(340px + var(--closing-grow));
+  .inner {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 32px;
+    padding: 64px 0 40px;
+  }
+  .name {
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .brand p {
+    max-width: 30ch;
+    margin-top: 12px;
+    color: #9aa0ab;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  nav {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 0 20px;
-    text-align: center;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
   }
-  .closing-pitch .mono {
-    opacity: 0.75;
+  .title {
+    color: #6f7682;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
-  .closing-pitch h2 {
-    margin-top: 14px;
-    font: 500 40px/44px var(--font-sans);
-    letter-spacing: -0.04em;
+  nav a {
+    color: #b9bec7;
   }
-  .closing-pitch p {
-    margin-top: 14px;
+  nav a:hover,
+  .bottom a:hover {
+    color: #fff;
+  }
+  a:focus-visible {
+    outline: 2px solid #5b8def;
+    outline-offset: 3px;
+  }
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: #6f7682;
     font-size: 13px;
   }
-  .closing-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 28px;
-  }
-  .closing-links {
-    position: absolute;
-    /* Lined up with the page column above it. */
-    left: max(calc(var(--gutter) + 4px), calc(50% - 588px));
-    right: max(calc(var(--gutter) + 4px), calc(50% - 588px));
-    bottom: 36px;
-    display: flex;
-    align-items: flex-end;
-    gap: 72px;
-    padding-top: 28px;
-    border-top: 0.5px solid rgb(255 255 255 / 0.22);
-  }
-  .closing-brand {
-    flex: 1;
-  }
-  .closing-wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.03em;
-  }
-  .closing-wordmark :global(.logo) {
-    margin-top: -4px;
-  }
-  .closing-wordmark sup {
-    margin-left: 1px;
-    font-size: 9px;
-    opacity: 0.7;
-  }
-  .closing-brand p {
-    margin-top: 8px;
-    opacity: 0.85;
-  }
-  .closing-links nav {
-    align-self: flex-start;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .closing-links .mono {
-    opacity: 0.7;
-  }
-  .closing-links nav button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-  @media (hover: hover) {
-    .closing-links nav a:hover,
-    .closing-links nav button:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
-  /* On a phone the footer is as tall as what is in it: the pitch, then the links,
-     with room at the bottom for the toolbar that floats there. */
   @media (max-width: 720px) {
-    .closing {
-      height: auto;
-      padding-bottom: 96px;
+    .inner {
+      grid-template-columns: repeat(2, 1fr);
+      padding-top: 48px;
     }
-    .closing-pitch {
-      position: relative;
-      top: 0;
-      padding-top: 300px;
-    }
-    .closing-pitch p br {
-      display: none;
-    }
-    .closing-pitch h2 {
-      font-size: min(40px, 10vw);
-      line-height: 1.1;
-    }
-    .closing-pitch p {
-      max-width: 320px;
-      text-wrap: balance;
-    }
-    .closing-links {
-      position: relative;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 28px 40px;
-      margin: 48px calc(var(--gutter) + 4px) 0;
-    }
-    .closing-brand {
-      flex-basis: 100%;
-    }
-    .closing-end {
-      flex-basis: 100%;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 20px;
-      border-top: 0.5px solid rgb(255 255 255 / 0.22);
+    .brand {
+      grid-column: 1 / -1;
     }
   }
 </style>

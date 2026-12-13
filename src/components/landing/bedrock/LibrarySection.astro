@@ -1,0 +1,79 @@
+---
+import { site } from '../../../content/site';
+
+type Item = {
+  href: string;
+  title: string;
+  image: string;
+  video?: string;
+  chip: string;
+  pro: boolean;
+};
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<section class="band" data-library aria-labelledby="library-heading">
+  <div class="band-copy">
+    <h2 id="library-heading">Library</h2>
+    <p>A selection of templates and assets from the Bedrock UI library.</p>
+  </div>
+  <div class="card-grid">
+    {items.map((item, index) => (
+      <a class="piece" href={item.href} style={`--i:${index}`}>
+        <div class="piece-media">
+          <img src={item.image} alt="" />
+          {item.video && <video muted playsinline loop preload="none" poster={item.image} src={item.video} />}
+          <span class:list={['piece-badge', { 'is-pro': item.pro }]}>{item.pro ? 'Pro' : 'Free'}</span>
+        </div>
+        <div class="piece-body">
+          <strong>{item.title}</strong>
+          <span class="piece-meta">
+            <img class="piece-avatar" src="/logo/glossy-interwoven.svg" alt="" />
+            <span>{site.brand}</span>
+            <span class="piece-chip">{item.chip}</span>
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <a class="band-pill" href="/components">Explore all</a>
+</section>
+
+<script is:inline>
+  function bootLibrary() {
+    const section = document.querySelector('[data-library]');
+    if (!section) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const videos = () => section.querySelectorAll('video');
+    const reveal = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      section.classList.add('is-in');
+      reveal.disconnect();
+    }, { threshold: 0.15 });
+    reveal.observe(section);
+    if (reduced) {
+      section.classList.add('is-in');
+      return;
+    }
+    section.querySelectorAll('.piece').forEach((card) => {
+      const video = card.querySelector('video');
+      if (!video) return;
+      card.addEventListener('pointerenter', () => { video.play().catch(() => {}); });
+      card.addEventListener('pointerleave', () => {
+        video.pause();
+        video.currentTime = 0;
+      });
+    });
+    const pause = () => videos().forEach((video) => video.pause());
+    const watch = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); });
+    watch.observe(section);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootLibrary);
+  else bootLibrary();
+</script>

@@ -1,237 +1,84 @@
 ---
-import Site from '../layouts/Site.astro';
-import Hero from '../components/landing/Hero.astro';
-import ScrollStory from '../components/sections/ScrollStory/ScrollStory.tsx';
-import ParallaxGallery from '../components/gallery/ParallaxGallery.tsx';
-import FaqSection from '../components/site/FaqSection';
-import CtaSection from '../components/site/CtaSection.astro';
-import { site } from '../config/site';
+import Landing from '../layouts/Landing.astro';
+import LandingNav from '../components/landing/bedrock/LandingNav.astro';
+import HeroStage from '../components/landing/bedrock/HeroStage';
+import LibrarySection from '../components/landing/bedrock/LibrarySection.astro';
+import ComponentStage from '../components/landing/bedrock/ComponentStage';
+import StoryStage from '../components/landing/bedrock/StoryStage';
+import GalleryStage from '../components/landing/bedrock/GalleryStage';
+import PricingBand from '../components/landing/bedrock/PricingBand.astro';
+import LandingFaq from '../components/landing/bedrock/LandingFaq.astro';
+import LandingFooter from '../components/landing/bedrock/LandingFooter.astro';
+import { catalog, itemHref } from '../content/catalog';
+import { pricing } from '../content/pricing';
 
-/*
-OLD LANDING PAGE — commented out so it does not render or fetch.
-Fences are written as === so they do not close this frontmatter.
-Restore by moving this source back into the page.
-
-===
-import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Scene from '../components/Scene.astro';
-import Tile from '../components/Tile.astro';
-import Footer from '../components/Footer.astro';
-import Reviews from '../components/Reviews.astro';
-import { designs, pieces } from '../data/designs';
-
-// Every block, free and Pro together.
-const blocks = designs.filter((design) => design.group === 'Blocks');
-// A first few of the backgrounds; the rest are on the designs page.
-const backgrounds = designs.filter((design) => design.group === 'Backgrounds').slice(0, 8);
-import { site } from '../data/site';
-
-// The repository's star count when the site was built. The page then asks our own
-// API for the current number, so it stays right between builds.
-let stars: number | null = null;
-try {
-  const repo = site.githubUrl.replace('https://github.com/', '');
-  const response = await fetch(`https://api.github.com/repos/${repo}`, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'designs.here' },
-    signal: AbortSignal.timeout(5000),
-  });
-  if (response.ok) stars = (await response.json()).stargazers_count ?? null;
-} catch {}
-const short = (count: number) => (count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(count));
-===
-
-<Base withDesigns only={[...pieces, ...blocks, ...backgrounds].map((design) => design.slug)}>
-  <Scene />
-  <div class="wrap">
-    <Nav home />
-
-    <section class="hero">
-      <h1>
-        Good designs.
-        <br />
-        Yours to use.
-      </h1>
-      <p>
-        Beautifully crafted interfaces. Ready for your next project.{' '}
-        <br />
-        Available in React, HTML and Figma.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn--ink btn--lg" href="/designs/">Browse all designs</a>
-        <a class="btn btn--lg" href={site.githubUrl}>
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path
-              d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.7 1.600.2 2.800.1 3.200.8.8 1.300 1.900 1.300 3.100 0 4.600-2.800 5.600-5.500 5.900.5.4.9 1.100.9 2.300v3.300c0 .3.200.7.800.6A12 12 0 0 0 12 .3"
-            ></path>
-          </svg>
-          Star on GitHub
-          <span class="hero-stars" data-stars data-api={site.apiUrl} hidden={stars === null}>{stars === null ? '' : short(stars)}</span>
-        </a>
-      </div>
-      <a class="hero-free" href="/designs/dither-wave/">This background is a free design too</a>
-    </section>
-
-    <section>
-      <div class="section-head">
-        <div>
-          <h2>Designs</h2>
-          <p>Open one, try it, copy the code. No account needed.</p>
-        </div>
-        <a class="btn" href="/designs/">Browse all designs</a>
-      </div>
-      <div class="tile-grid">
-        {pieces.map((design) => <Tile design={design} />)}
-      </div>
-    </section>
-
-    <section class="blocks">
-      <div class="section-head">
-        <div>
-          <h2>Blocks</h2>
-          <p>Whole sections of a page, ready to drop in: a hero with its nav, pricing, a feature grid.</p>
-        </div>
-      </div>
-      <div class="tile-grid">
-        {blocks.map((design) => <Tile design={design} />)}
-      </div>
-    </section>
-
-    <section class="blocks">
-      <div class="section-head">
-        <div>
-          <h2>Backgrounds</h2>
-          <p>Animated backgrounds to put behind a headline: fire, folded cloth, grainy light, and quieter dots and lines.</p>
-        </div>
-        <a class="btn" href="/designs/?group=Backgrounds">All backgrounds</a>
-      </div>
-      <div class="tile-grid">
-        {backgrounds.map((design) => <Tile design={design} />)}
-      </div>
-    </section>
-
-    <Reviews />
-
-    <figure class="quote">
-      <blockquote>“Everything started looking like it came out of the same AI prompt. I got sick of it, so I made the pieces I actually wanted to use. Hope they help.”</blockquote>
-      <figcaption>
-        <img src="/founder.jpg" alt="" width="28" height="28" />
-        <span>Dylan Sofley</span>
-        <span class="faint">Founder of <a href="https://serveros.com">ServerOS</a></span>
-      </figcaption>
-    </figure>
-
-    <Footer home />
-  </div>
-</Base>
-
-<script>
-  // The current star count, from our own API.
-  const stars = document.querySelector<HTMLElement>('[data-stars]');
-  if (stars) {
-    fetch(stars.dataset.api + '/stars')
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { stars: number | null } | null) => {
-        if (typeof data?.stars !== 'number') return;
-        const count = data.stars;
-        stars.textContent = count >= 1000 ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(count);
-        stars.hidden = false;
-      })
-      .catch(() => {});
-  }
-</script>
-
-<style>
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: calc(104px + var(--scene-grow) * 0.3) 4px calc(212px + var(--scene-grow) * 0.7);
-    color: var(--color-on-accent);
-    text-align: center;
-  }
-  .hero h1 {
-    font: 500 40px/44px var(--font-sans);
-    letter-spacing: -0.04em;
-  }
-  .hero p {
-    margin-top: 16px;
-    font-size: 13px;
-  }
-  @media (max-width: 520px) {
-    .hero p {
-      max-width: 300px;
-      text-wrap: balance;
-    }
-    .hero p br {
-      display: none;
-    }
-  }
-  .hero-free {
-    margin-top: 18px;
-    font-size: 12px;
-    opacity: 0.85;
-    text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.4);
-    text-underline-offset: 3px;
-  }
-  .blocks {
-    padding-top: 72px;
-  }
-  .quote {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 104px 20px 24px;
-    text-align: center;
-  }
-  .quote blockquote {
-    font: 500 24px/30px var(--font-sans);
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-  .quote figcaption {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .quote figcaption a {
-    text-decoration: underline;
-    text-decoration-color: var(--color-edge);
-    text-underline-offset: 3px;
-  }
-  .quote img {
-    border-radius: 50%;
-    box-shadow: 0 0 0 0.5px var(--color-edge);
-  }
-  .hero-stars {
-    margin-left: 2px;
-    padding-left: 9px;
-    border-left: 0.5px solid var(--color-edge);
-    color: var(--color-ink-2);
-    font-variant-numeric: tabular-nums;
-  }
-  .hero-stars[hidden] {
-    display: none;
-  }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 28px;
-  }
-</style>
-*/
+const title = 'Bedrock UI';
+const description = 'Browse a library of UI kits, components and backgrounds. Preview them live, copy one prompt, and let your agent build it.';
+const posters = catalog.filter((item) => item.poster);
+const cards = [
+  ...posters.filter((item) => item.kind === 'template').slice(0, 10),
+  ...posters.filter((item) => item.kind === 'background').slice(0, 8),
+].slice(0, 18).map((item) => ({
+  href: itemHref(item),
+  image: item.poster as string,
+  title: item.name,
+}));
+const monthly = pricing.plans.find((plan) => plan.id === 'monthly')?.price ?? 29;
+const chipFor = (category: string) => (category === 'Templates' ? 'Template' : category === 'Backgrounds' ? 'Background' : category);
+const library = catalog
+  .filter((item) => item.kind === 'template' && item.poster)
+  .slice(0, 8)
+  .map((item) => ({
+    href: itemHref(item),
+    title: item.name,
+    image: item.poster as string,
+    video: item.video,
+    chip: chipFor(item.category),
+    pro: item.tier === 'pro',
+  }));
+const clips = ['taffy', 'swish', 'volta', 'ember-flow']
+  .map((slug) => catalog.find((item) => item.slug === slug))
+  .filter((item) => item?.poster && item.video)
+  .map((item) => ({
+    href: itemHref(item!),
+    title: item!.name,
+    poster: item!.poster as string,
+    video: item!.video as string,
+    category: item!.slug === 'ember-flow' ? 'Shader' : 'Glass',
+  }));
+const pictured = catalog.filter((item) => item.poster);
+const glass = pictured.find((item) => item.slug === 'glass-tabs');
+const results = [glass, ...pictured.filter((item) => item.slug !== 'glass-tabs' && item.kind !== 'background')]
+  .filter((item): item is NonNullable<typeof item> => Boolean(item))
+  .slice(0, 5)
+  .map((item) => ({
+    image: item.poster as string,
+    title: item.name,
+    category: item.category,
+    pro: item.tier === 'pro',
+  }));
+const tiles = pictured.filter((item) => item.kind === 'template').slice(0, 9).map((item) => item.poster as string);
+const preview = tiles[0] ?? '';
+const gallery = [
+  ...pictured.filter((item) => item.kind === 'template'),
+  ...pictured.filter((item) => item.kind === 'background'),
+].slice(0, 24).map((item) => ({
+  href: itemHref(item),
+  image: item.poster as string,
+  title: item.name,
+}));
 ---
 
-<Site title={site.brand} description="A dark UI library of small, finished components and shader backgrounds. Copy one, drop it in, ship." bleed>
-  <Hero />
-  <ScrollStory client:load />
-  <ParallaxGallery client:visible />
-  <FaqSection client:load />
-  <CtaSection />
-</Site>
+<Landing title={title} description={description}>
+  <LandingNav />
+  <main class="landing">
+    <HeroStage client:load cards={cards} price={monthly} />
+    <LibrarySection items={library} />
+    <ComponentStage client:visible clips={clips} />
+    <StoryStage client:visible results={results} tiles={tiles} preview={preview} />
+    <GalleryStage client:visible cards={gallery} />
+    <PricingBand />
+    <LandingFaq />
+  </main>
+  <LandingFooter />
+</Landing>

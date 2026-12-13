@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join, relative } from 'node:path';
 
 const root = process.cwd();
 const publicDir = join(root, 'public');
+const cardMedia = JSON.parse(readFileSync(join(root, 'src/content/card-media.manifest.json'), 'utf8'));
 
 function walkFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -57,7 +59,10 @@ for (const block of manifestText.split(/\{\s*slug:/).slice(1)) {
   const poster = block.match(/poster:\s*'([^']+)'/)?.[1];
   if (slug) {
     if (video) entries.push({ slug, field: 'video', path: video, draft: false });
-    if (poster) {
+    const cardPoster = `/media/cards/${slug}.webp`;
+    if (existsSync(join(publicDir, cardPoster.replace(/^\//, '')))) {
+      entries.push({ slug, field: 'poster', path: cardPoster, hasVideo: Boolean(video), draft: false });
+    } else if (poster) {
       entries.push({ slug, field: 'poster', path: poster, hasVideo: Boolean(video), draft: false });
     } else if (video) {
       entries.push({ slug, field: 'poster', path: '(missing poster)', hasVideo: true, draft: false });
@@ -74,14 +79,36 @@ for (const block of newMediaSection.split(/\{\s*slug:/).slice(1)) {
   const poster = block.match(/poster:\s*'([^']+)'/)?.[1];
   const draft = /draft:\s*true/.test(block);
   if (slug && mediaKind && file) {
-    const vPath = `/media/${mediaKind}/${file}`;
+    const candidates = mediaKind === 'templates'
+      ? [`/media/templates/${file}`, `/media/Templates/${file}`]
+      : [`/media/${mediaKind}/${file}`];
+    const vPath = candidates.find(exactCaseExists) ?? candidates[0];
     const isDraft = draft || !exactCaseExists(vPath);
     entries.push({ slug, field: 'video', path: vPath, draft: isDraft });
-    if (poster) {
+    const cardPoster = `/media/cards/${slug}.webp`;
+    if (existsSync(join(publicDir, cardPoster.replace(/^\//, '')))) {
+      entries.push({ slug, field: 'poster', path: cardPoster, hasVideo: true, draft: isDraft });
+    } else if (poster) {
       entries.push({ slug, field: 'poster', path: `/media/posters/${poster}`, hasVideo: true, draft: isDraft });
     } else {
       entries.push({ slug, field: 'poster', path: '(missing poster)', hasVideo: true, draft: isDraft });
     }
+  }
+}
+
+for (const [slug, media] of Object.entries(cardMedia)) {
+  const posterPath = media.poster;
+  if (!posterPath || !media.posterV) {
+    entries.push({ slug, field: 'posterV', path: posterPath ?? '(missing poster)', draft: false });
+  } else {
+    const file = join(publicDir, posterPath.replace(/^\//, ''));
+    const hash = existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16) : '';
+    entries.push({ slug, field: 'posterV', path: posterPath, expectedHash: media.posterV, actualHash: hash, draft: false });
+  }
+  if (media.video && media.videoV) {
+    const file = join(publicDir, media.video.replace(/^\//, ''));
+    const hash = existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16) : '';
+    entries.push({ slug, field: 'videoV', path: media.video, expectedHash: media.videoV, actualHash: hash, draft: false });
   }
 }
 
@@ -107,6 +134,8 @@ for (const entry of entries) {
     suggestion = lowerMap.get(entry.path.toLowerCase()) ?? '';
   } else if (statSync(diskPath).size === 0) {
     status = 'ZERO-BYTES';
+  } else if (entry.expectedHash && entry.expectedHash !== entry.actualHash) {
+    status = 'HASH-MISMATCH';
   }
 
   if (status !== 'OK') {

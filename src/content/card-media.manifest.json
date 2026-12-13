@@ -1,0 +1,525 @@
+{
+  "blue-ember-lines": {
+    "poster": "/media/cards/blue-ember-lines.webp",
+    "posterV": "2c24df869f16a248",
+    "videoV": "4d295194eae19c81"
+  },
+  "spectrum-peak": {
+    "poster": "/media/cards/spectrum-peak.webp",
+    "posterV": "ed8db90ba254ed0c",
+    "videoV": "cd2b8c9339e05988"
+  },
+  "ember-flow": {
+    "poster": "/media/cards/ember-flow.webp",
+    "posterV": "65e89ba1faaa53b5",
+    "videoV": "80f92a1f42bdd2e8"
+  },
+  "sunset-haze": {
+    "poster": "/media/cards/sunset-haze.webp",
+    "posterV": "7fb512974ba4ba32",
+    "videoV": "78e51330f2a64fae"
+  },
+  "aurora": {
+    "poster": "/media/cards/aurora.webp",
+    "posterV": "1e299addef3fb4cd"
+  },
+  "constellation": {
+    "poster": "/media/cards/constellation.webp",
+    "posterV": "791c884aa40449cb"
+  },
+  "contours": {
+    "poster": "/media/cards/contours.webp",
+    "posterV": "e4225fa61f0bacaa"
+  },
+  "dappled-light": {
+    "poster": "/media/cards/dappled-light.webp",
+    "posterV": "b36147561a1287bf"
+  },
+  "dither-field": {
+    "poster": "/media/cards/dither-field.webp",
+    "posterV": "ca7d096101ad47ba"
+  },
+  "dither-wave": {
+    "poster": "/media/cards/dither-wave.webp",
+    "posterV": "0a1d7a2135982e4b"
+  },
+  "dot-ripple": {
+    "poster": "/media/cards/dot-ripple.webp",
+    "posterV": "bd17a125a2cd79fd"
+  },
+  "eclipse": {
+    "poster": "/media/cards/eclipse.webp",
+    "posterV": "74f0abbc0565a3ad"
+  },
+  "embers": {
+    "poster": "/media/cards/embers.webp",
+    "posterV": "4c18b53e3512e708"
+  },
+  "grain-glow": {
+    "poster": "/media/cards/grain-glow.webp",
+    "posterV": "bc5dcfef9f4cbb54"
+  },
+  "grid-beams": {
+    "poster": "/media/cards/grid-beams.webp",
+    "posterV": "8ba4b893bc668e10"
+  },
+  "halftone-drift": {
+    "poster": "/media/cards/halftone-drift.webp",
+    "posterV": "7690fe8766b141d3"
+  },
+  "horizon-grid": {
+    "poster": "/media/cards/horizon-grid.webp",
+    "posterV": "1b53d790d79964fd"
+  },
+  "night-sky": {
+    "poster": "/media/cards/night-sky.webp",
+    "posterV": "dfc686889485c30a"
+  },
+  "ridgelines": {
+    "poster": "/media/cards/ridgelines.webp",
+    "posterV": "a154c0e30738ba16"
+  },
+  "silk": {
+    "poster": "/media/cards/silk.webp",
+    "posterV": "798940959b6b2480"
+  },
+  "wind": {
+    "poster": "/media/cards/wind.webp",
+    "posterV": "31e7568a4e687384"
+  },
+  "template-heliora-solar": {
+    "poster": "/media/cards/template-heliora-solar.webp",
+    "posterV": "1e1cb4fe7ba024e7",
+    "videoV": "806d514698c94140"
+  },
+  "template-duely-invoicing": {
+    "poster": "/media/cards/template-duely-invoicing.webp",
+    "posterV": "7da0de799d905e4b",
+    "videoV": "04d2541341daed86"
+  },
+  "template-sorrel-health": {
+    "poster": "/media/cards/template-sorrel-health.webp",
+    "posterV": "13a0e4046a1fde6a",
+    "videoV": "82d5a14d36f23338"
+  },
+  "template-auth-ai": {
+    "poster": "/media/cards/template-auth-ai.webp",
+    "posterV": "2011220272f679f3",
+    "videoV": "bcd335f390da99a0"
+  },
+  "template-ai-search": {
+    "poster": "/media/cards/template-ai-search.webp",
+    "posterV": "0c2bae9e06d105a6",
+    "videoV": "80b3d46612513096"
+  },
+  "arc-wave": {
+    "poster": "/media/cards/arc-wave.webp",
+    "posterV": "bae0dc67e507861c",
+    "videoV": "c2c931345bf06fb8"
+  },
+  "cairn": {
+    "poster": "/media/cards/cairn.webp",
+    "posterV": "e950d17bdb308d5d",
+    "videoV": "634747124f40e762",
+    "video": "/media/cairn-v1.mp4"
+  },
+  "clutch": {
+    "poster": "/media/cards/clutch.webp",
+    "posterV": "edcb05a48f6b1b0d",
+    "videoV": "31a60712066f5acb",
+    "video": "/media/clutch-v1.mp4"
+  },
+  "depth-carousel": {
+    "poster": "/media/cards/depth-carousel.webp",
+    "posterV": "434252ea618576f6",
+    "videoV": "ffae3cf600be862d"
+  },
+  "morph-pill-card": {
+    "poster": "/media/cards/morph-pill-card.webp",
+    "posterV": "8fe29cbe95773cf1",
+    "videoV": "eaa35d30e3e8fbc6"
+  },
+  "myriad": {
+    "poster": "/media/cards/myriad.webp",
+    "posterV": "bea825f023f25263",
+    "videoV": "8e3184923d85566e",
+    "video": "/media/myriad-v1.mp4"
+  },
+  "petal-dissolve": {
+    "poster": "/media/cards/petal-dissolve.webp",
+    "posterV": "b33cbfa3f3863c18",
+    "videoV": "f29146dc6198557c"
+  },
+  "portfolio-pavement": {
+    "poster": "/media/cards/portfolio-pavement.webp",
+    "posterV": "61658ecd41004907",
+    "videoV": "f612bba750a2a11a"
+  },
+  "signal": {
+    "poster": "/media/cards/signal.webp",
+    "posterV": "4dc248421cfb9c45",
+    "videoV": "635dd73a580c697a",
+    "video": "/media/signal-v2.mp4"
+  },
+  "slide-to-confirm": {
+    "poster": "/media/cards/slide-to-confirm.webp",
+    "posterV": "bdf7d5f81c27d21d",
+    "videoV": "2bd72e8470ace7e5"
+  },
+  "tilted-wall": {
+    "poster": "/media/cards/tilted-wall.webp",
+    "posterV": "a4236226832d5a0b",
+    "videoV": "40551b347cc32c03"
+  },
+  "time-stack": {
+    "poster": "/media/cards/time-stack.webp",
+    "posterV": "dd76f5afcfb92e26",
+    "videoV": "38e8c56a6f5f0635"
+  },
+  "template-cortex": {
+    "poster": "/media/cards/template-cortex.webp",
+    "posterV": "81b9dab9dc74227c",
+    "videoV": "7e09d57dd7988f97",
+    "video": "/media/templates/cortex.webm"
+  },
+  "template-either": {
+    "poster": "/media/cards/template-either.webp",
+    "posterV": "caecfd4874abd2d8",
+    "videoV": "91c5e6671b5a2cc9",
+    "video": "/media/templates/either.mp4"
+  },
+  "template-fabrica": {
+    "poster": "/media/cards/template-fabrica.webp",
+    "posterV": "da30cc88d739f5ad",
+    "videoV": "8b92ddeb17669128",
+    "video": "/media/templates/fabrica.mp4"
+  },
+  "template-heliotrope": {
+    "poster": "/media/cards/template-heliotrope.webp",
+    "posterV": "60db9a583b3385b3",
+    "videoV": "b314c9190b316cf9",
+    "video": "/media/templates/heliotrope.mp4"
+  },
+  "template-hushfall": {
+    "poster": "/media/cards/template-hushfall.webp",
+    "posterV": "21387c3a987389a8",
+    "videoV": "772b3c1731d373a4",
+    "video": "/media/templates/hushfall.mp4"
+  },
+  "template-mire": {
+    "poster": "/media/cards/template-mire.webp",
+    "posterV": "2c1ccd736c4817fb",
+    "videoV": "7ecfc4bcd7d76b92",
+    "video": "/media/templates/mire-v2.mp4"
+  },
+  "template-otis": {
+    "poster": "/media/cards/template-otis.webp",
+    "posterV": "fdd813d4d64a339f",
+    "videoV": "41af9ed8b37aa5c0",
+    "video": "/media/templates/otis.mp4"
+  },
+  "template-pouterby": {
+    "poster": "/media/cards/template-pouterby.webp",
+    "posterV": "7caf1ccc7d871343",
+    "videoV": "5f1344dc52c16ad0",
+    "video": "/media/templates/pouterby.mp4"
+  },
+  "template-rhea": {
+    "poster": "/media/cards/template-rhea.webp",
+    "posterV": "6487494fbdfecbfb",
+    "videoV": "e118c7690c55c659",
+    "video": "/media/templates/rhea.mp4"
+  },
+  "template-saanjh": {
+    "poster": "/media/cards/template-saanjh.webp",
+    "posterV": "0ad57df98776d55b",
+    "videoV": "6ce1d2bdd935a791",
+    "video": "/media/templates/saanjh.mp4"
+  },
+  "template-sable": {
+    "poster": "/media/cards/template-sable.webp",
+    "posterV": "c6852beeca3610aa",
+    "videoV": "9f2d89408a1a94a3",
+    "video": "/media/templates/sable.mp4"
+  },
+  "template-solano": {
+    "poster": "/media/cards/template-solano.webp",
+    "posterV": "76bd4f00715e3958",
+    "videoV": "bfa38fd07c2312ff",
+    "video": "/media/templates/solano.mp4"
+  },
+  "template-sprig": {
+    "poster": "/media/cards/template-sprig.webp",
+    "posterV": "b34476a720e2d52f",
+    "videoV": "46435949b6ca4730",
+    "video": "/media/templates/sprig.mp4"
+  },
+  "template-swayline": {
+    "poster": "/media/cards/template-swayline.webp",
+    "posterV": "05725c312ba04507",
+    "videoV": "d5029c2e649852c3",
+    "video": "/media/templates/swayline.mp4"
+  },
+  "template-whisker-ops": {
+    "poster": "/media/cards/template-whisker-ops.webp",
+    "posterV": "4f6e4718eea7f902",
+    "videoV": "4e1bc421813d4448"
+  },
+  "button": {
+    "poster": "/media/cards/button.webp",
+    "posterV": "258475030a344fff"
+  },
+  "chrome-border-button": {
+    "poster": "/media/cards/chrome-border-button.webp",
+    "posterV": "2afe80f4c77ae7f1"
+  },
+  "gloss-button": {
+    "poster": "/media/cards/gloss-button.webp",
+    "posterV": "215be9a7789c8287"
+  },
+  "googly-eyes-button": {
+    "poster": "/media/cards/googly-eyes-button.webp",
+    "posterV": "1ab4a2e42d117da9"
+  },
+  "key-chip": {
+    "poster": "/media/cards/key-chip.webp",
+    "posterV": "697657ddb744bd46"
+  },
+  "neumorphic-download-button": {
+    "poster": "/media/cards/neumorphic-download-button.webp",
+    "posterV": "c5833742474f9524"
+  },
+  "notch-toolbar": {
+    "poster": "/media/cards/notch-toolbar.webp",
+    "posterV": "111fc04df89038f6"
+  },
+  "rim-button": {
+    "poster": "/media/cards/rim-button.webp",
+    "posterV": "c5893c3d00946d60"
+  },
+  "shimmer-button": {
+    "poster": "/media/cards/shimmer-button.webp",
+    "posterV": "ef026b718ab475aa"
+  },
+  "after-dark": {
+    "poster": "/media/cards/after-dark.webp",
+    "posterV": "058cc01d779cda85"
+  },
+  "dock": {
+    "poster": "/media/cards/dock.webp",
+    "posterV": "950d22ff7fac2af5"
+  },
+  "ember-tide": {
+    "poster": "/media/cards/ember-tide.webp",
+    "posterV": "52307e34f45b9be0",
+    "videoV": "355fe2be8170961e"
+  },
+  "filters": {
+    "poster": "/media/cards/filters.webp",
+    "posterV": "825ec2046085a590"
+  },
+  "glass-tabs": {
+    "poster": "/media/cards/glass-tabs.webp",
+    "posterV": "7e4b4eec755bce52",
+    "videoV": "33b9d41e965d573b"
+  },
+  "glowcap": {
+    "poster": "/media/cards/glowcap.webp",
+    "posterV": "d26552600d3b9ee8",
+    "videoV": "34c9d2039bb4b804",
+    "video": "/media/glowcap-v2.mp4"
+  },
+  "segmented-control": {
+    "poster": "/media/cards/segmented-control.webp",
+    "posterV": "844dd316842c4df0"
+  },
+  "selvedge": {
+    "poster": "/media/cards/selvedge.webp",
+    "posterV": "54bfc791f9c7f203",
+    "videoV": "d3621273beb737fc",
+    "video": "/media/selvedge-v1.mp4"
+  },
+  "side-nav": {
+    "poster": "/media/cards/side-nav.webp",
+    "posterV": "1f08becdf43fa4f1"
+  },
+  "slider": {
+    "poster": "/media/cards/slider.webp",
+    "posterV": "a19668630deb220f"
+  },
+  "toggle": {
+    "poster": "/media/cards/toggle.webp",
+    "posterV": "0b1b6ef72cd3905b"
+  },
+  "tuner": {
+    "poster": "/media/cards/tuner.webp",
+    "posterV": "8bbeb20d40d10bba"
+  },
+  "checkbox": {
+    "poster": "/media/cards/checkbox.webp",
+    "posterV": "05b408081a76ed3a"
+  },
+  "sign-in-card": {
+    "poster": "/media/cards/sign-in-card.webp",
+    "posterV": "0163688934ce8b8c"
+  },
+  "skein": {
+    "poster": "/media/cards/skein.webp",
+    "posterV": "1d911336d6402f7f"
+  },
+  "swish": {
+    "poster": "/media/cards/swish.webp",
+    "posterV": "890dad6b39b95f77",
+    "videoV": "3eebb1dab70be61c",
+    "video": "/media/swish-v1.mp4"
+  },
+  "taffy": {
+    "poster": "/media/cards/taffy.webp",
+    "posterV": "56500b5f93f6b791",
+    "videoV": "93e952caab24d5ac",
+    "video": "/media/taffy-v1.mp4"
+  },
+  "text-field": {
+    "poster": "/media/cards/text-field.webp",
+    "posterV": "8d85bdbbc6b09bfb"
+  },
+  "badge": {
+    "poster": "/media/cards/badge.webp",
+    "posterV": "f78633079e9b06f4"
+  },
+  "boat-loader": {
+    "poster": "/media/cards/boat-loader.webp",
+    "posterV": "e47941e470eb5d8f"
+  },
+  "boat-loaders": {
+    "poster": "/media/cards/boat-loaders.webp",
+    "posterV": "512ba46a180fedb2"
+  },
+  "dot-matrix": {
+    "poster": "/media/cards/dot-matrix.webp",
+    "posterV": "1166be9d9d91215b"
+  },
+  "notice": {
+    "poster": "/media/cards/notice.webp",
+    "posterV": "dcf520bbdb1a911d"
+  },
+  "progress-bar": {
+    "poster": "/media/cards/progress-bar.webp",
+    "posterV": "78e0a5a9c1f9a433"
+  },
+  "skeleton": {
+    "poster": "/media/cards/skeleton.webp",
+    "posterV": "b690ec7433bc5c05"
+  },
+  "spinner": {
+    "poster": "/media/cards/spinner.webp",
+    "posterV": "70255157b20142f9"
+  },
+  "status-dot": {
+    "poster": "/media/cards/status-dot.webp",
+    "posterV": "cb40fc29e8553a41"
+  },
+  "volta": {
+    "poster": "/media/cards/volta.webp",
+    "posterV": "71a0064be43521dc",
+    "videoV": "ca0569a1df6719dd",
+    "video": "/media/volta-v1.mp4"
+  },
+  "app-hub": {
+    "poster": "/media/cards/app-hub.webp",
+    "posterV": "705e3331a0e52f9e"
+  },
+  "card-ring": {
+    "poster": "/media/cards/card-ring.webp",
+    "posterV": "09af2d874f3878e3"
+  },
+  "cedro": {
+    "poster": "/media/cards/cedro.webp",
+    "posterV": "50ff0bfbbedd7d67",
+    "videoV": "21f06964d9bf9b24",
+    "video": "/media/cedro-v2.mp4"
+  },
+  "feature-grid": {
+    "poster": "/media/cards/feature-grid.webp",
+    "posterV": "dc7bb0f6b580ba09"
+  },
+  "footer-glow": {
+    "poster": "/media/cards/footer-glow.webp",
+    "posterV": "346930faaa3a3beb"
+  },
+  "hero-grid": {
+    "poster": "/media/cards/hero-grid.webp",
+    "posterV": "5e4b6eb768a5c7b1"
+  },
+  "hero": {
+    "poster": "/media/cards/hero.webp",
+    "posterV": "9abeff5ec7ff40ab"
+  },
+  "logo-sheet": {
+    "poster": "/media/cards/logo-sheet.webp",
+    "posterV": "db306c4192636bb1"
+  },
+  "midwater": {
+    "poster": "/media/cards/midwater.webp",
+    "posterV": "733cf05a3128935d",
+    "videoV": "be1d7bb3be052857",
+    "video": "/media/midwater-v2.mp4"
+  },
+  "pricing": {
+    "poster": "/media/cards/pricing.webp",
+    "posterV": "8d5e48b4989f6405"
+  },
+  "receipt": {
+    "poster": "/media/cards/receipt.webp",
+    "posterV": "09291545598f3db6"
+  },
+  "sign-in": {
+    "poster": "/media/cards/sign-in.webp",
+    "posterV": "357e323ce2d2ca09"
+  },
+  "signals": {
+    "poster": "/media/cards/signals.webp",
+    "posterV": "8ff243bef133131e"
+  },
+  "trail": {
+    "poster": "/media/cards/trail.webp",
+    "posterV": "0cc979461acfd57c"
+  },
+  "kinetic-reel": {
+    "poster": "/media/cards/kinetic-reel.webp",
+    "posterV": "9ae941e480c229e3"
+  },
+  "scramble": {
+    "poster": "/media/cards/scramble.webp",
+    "posterV": "7b727b65d0be882c"
+  },
+  "split-reveal": {
+    "poster": "/media/cards/split-reveal.webp",
+    "posterV": "7fa16722db0bf931"
+  },
+  "velocity-marquee": {
+    "poster": "/media/cards/velocity-marquee.webp",
+    "posterV": "941036a586013fab"
+  },
+  "word-by-word": {
+    "poster": "/media/cards/word-by-word.webp",
+    "posterV": "5ca32ed38ddcc5e9"
+  },
+  "halftone-dot": {
+    "poster": "/media/cards/halftone-dot.webp",
+    "posterV": "eceee9aa2c24e33c"
+  },
+  "pill-trail": {
+    "poster": "/media/cards/pill-trail.webp",
+    "posterV": "bd45e60522515127"
+  },
+  "tear-ticket": {
+    "poster": "/media/cards/tear-ticket.webp",
+    "posterV": "b03287b36605b74a",
+    "videoV": "f3133933f688331c"
+  },
+  "email-dither": {
+    "poster": "/media/cards/email-dither.webp",
+    "posterV": "e2638e8b027df4ba"
+  }
+}

@@ -1,0 +1,90 @@
+---
+import { pricing, pricingFeatures } from '../../../content/pricing';
+import { paymentsEnabled } from '../../../lib/payments';
+
+const paused = !paymentsEnabled();
+type PlanId = 'monthly' | 'yearly' | 'lifetime';
+
+const included = (id: PlanId) => pricingFeatures.filter((feature) => {
+  const state = feature[id];
+  if (state === 'hide' || state === 'no') return false;
+  if (id === 'yearly') return feature.monthly !== 'yes';
+  return true;
+});
+
+const unitFor = (id: PlanId, billed: string) => {
+  if (id === 'monthly') return 'per month';
+  if (id === 'lifetime') return 'pay once';
+  const amount = billed.replace(/^Billed\s+/i, '').replace(/\s+yearly$/i, '');
+  return `per month, billed ${amount} a year`;
+};
+---
+
+<section class="prices" data-landing-pricing data-paused={paused ? '1' : '0'} aria-labelledby="pricing-heading">
+  <div class="prices-copy">
+    <h2 id="pricing-heading">Simple pricing based on your needs</h2>
+    <p>Pick a plan, unlock the full library, and ship faster with a commercial license on everything.</p>
+  </div>
+  <div class="price-grid">
+    {pricing.plans.map((plan, index) => (
+      <article class:list={['price-card', { 'is-dark': plan.id === 'yearly' }]} style={`--i:${index}`}>
+        {plan.id === 'yearly' && <span class="price-flag">Best value</span>}
+        {plan.id === 'monthly' && <p class="price-kicker">Starts at</p>}
+        <p class="price-amount">
+          <strong>${plan.price}</strong>
+          <span>{unitFor(plan.id as PlanId, plan.billed)}</span>
+        </p>
+        <p class="price-sub">{plan.sub}</p>
+        <button type="button" data-landing-plan={plan.id}>Get started &gt;</button>
+        <p class="price-error" data-landing-error={plan.id} hidden></p>
+        <hr />
+        <p class="price-includes">{plan.id === 'yearly' ? 'Everything in Monthly, plus:' : 'Includes:'}</p>
+        <ul>
+          {included(plan.id as PlanId).map((feature) => (
+            <li>
+              <span aria-hidden="true"></span>
+              {feature.label}
+            </li>
+          ))}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { startCheckout } from '../../../lib/start-checkout';
+
+  const root = document.querySelector('[data-landing-pricing]');
+  if (root) {
+    const paused = root.getAttribute('data-paused') === '1';
+    const setError = (plan: string, text: string) => {
+      const node = root.querySelector(`[data-landing-error="${plan}"]`);
+      if (!(node instanceof HTMLElement)) return;
+      node.hidden = !text;
+      node.textContent = text;
+    };
+    root.querySelectorAll('[data-landing-plan]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!(button instanceof HTMLButtonElement)) return;
+        const plan = button.getAttribute('data-landing-plan') || '';
+        const previous = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Starting checkout…';
+        setError(plan, '');
+        const result = await startCheckout(plan, { paused });
+        if ('redirect' in result && result.redirect) {
+          location.href = result.redirect;
+          return;
+        }
+        if ('url' in result) {
+          location.href = result.url;
+          return;
+        }
+        setError(plan, result.error);
+        button.disabled = false;
+        button.textContent = previous;
+      });
+    });
+  }
+</script>

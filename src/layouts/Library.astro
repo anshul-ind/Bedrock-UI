@@ -33,8 +33,13 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta name="color-scheme" content="dark light" />
     <script is:inline>
       try {
-        const saved = localStorage.getItem('theme');
-        const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        const legacy = localStorage.getItem('theme');
+        let saved = localStorage.getItem('bedrock-theme');
+        if (saved !== 'light' && saved !== 'dark' && (legacy === 'light' || legacy === 'dark')) {
+          saved = legacy;
+          localStorage.setItem('bedrock-theme', legacy);
+        }
+        const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       } catch {

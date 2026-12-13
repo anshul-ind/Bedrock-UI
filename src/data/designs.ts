@@ -19,8 +19,9 @@
 //     --dh-well / --dh-raised / --dh-edge   sunk fill, raised fill, hairline
 
 import { backgrounds } from './backgrounds';
+import { standaloneDesigns } from './standalone';
 
-export type Group = 'Actions' | 'Controls' | 'Forms' | 'Status' | 'Blocks' | 'Backgrounds' | 'Emails';
+export type Group = 'Actions' | 'Controls' | 'Forms' | 'Status' | 'Blocks' | 'Backgrounds' | 'Emails' | 'Text' | 'Cursors';
 
 export interface Design {
   slug: string;
@@ -49,7 +50,7 @@ export interface Design {
   react: string;
 }
 
-export const groups: Group[] = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Backgrounds', 'Emails'];
+export const groups: Group[] = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Text', 'Cursors', 'Backgrounds', 'Emails'];
 
 const freeDesigns: Design[] = [
   {
@@ -6868,7 +6869,7 @@ export function ShimmerButton({ children = "Shimmer label", ...props }) {
 // Pro designs are kept in src/private, which the public repository leaves out.
 // The animated backgrounds have a file of their own (backgrounds.ts).
 const proFiles = import.meta.glob('../private/pro-designs.ts', { eager: true }) as Record<string, { proDesigns: Design[] }>;
-export const designs: Design[] = [...freeDesigns, ...backgrounds, ...(Object.values(proFiles)[0]?.proDesigns ?? [])];
+export const designs: Design[] = [...freeDesigns, ...standaloneDesigns, ...backgrounds, ...(Object.values(proFiles)[0]?.proDesigns ?? [])];
 
 
 /** The free designs, split into small pieces and full-width blocks. Pro designs are in neither. */
@@ -6879,6 +6880,18 @@ export const getDesign = (slug: string) => designs.find((design) => design.slug 
 
 /** All design CSS in one string, for pages that preview several designs. */
 export const allDesignCss = designs.map((design) => design.css).join('\n');
+
+/** The CSS and behaviour of just the designs named, and of the designs they are built with.
+ *  For pages that preview only a few, so they do not carry every design's code. */
+/** Each design's behaviour runs in its own block, so a top-level let/const/class in one
+ *  design can never clash with another's ("Identifier ... has already been declared"),
+ *  and an error in one design cannot stop the others from running. */
+const wrapJs = (design: Design) =>
+  `try {
+${design.js}
+} catch (error) {
+  console.error("[design ${design.slug}]", error);
+}`;
 
 /** The CSS and behaviour of just the designs named, and of the designs they are built with.
  *  For pages that preview only a few, so they do not carry every design's code. */
@@ -6896,7 +6909,7 @@ export function codeFor(slugs: string[]) {
     css: chosen.map((design) => design.css).join('\n'),
     js: chosen
       .filter((design) => design.js)
-      .map((design) => design.js)
+      .map(wrapJs)
       .join('\n'),
   };
 }
@@ -6904,5 +6917,5 @@ export function codeFor(slugs: string[]) {
 /** All design behaviour in one string. Each snippet is safe to run when its design is absent. */
 export const allDesignJs = designs
   .filter((design) => design.js)
-  .map((design) => design.js)
+  .map(wrapJs)
   .join('\n');

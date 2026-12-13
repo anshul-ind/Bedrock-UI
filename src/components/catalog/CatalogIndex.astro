@@ -12,6 +12,7 @@ const { title, lede, items, mode } = Astro.props;
 const groups = categoriesOf(items);
 const noun = mode === 'backgrounds' ? 'backgrounds' : 'components';
 const allCount = items.length;
+const trendingSlugs = new Set(trendingCatalog.map((item) => item.slug));
 ---
 
 <main class="catalog">
@@ -44,20 +45,11 @@ const allCount = items.length;
         </div>
       </header>
       {mode === 'components' && trendingCatalog.length > 0 && (
-        <section class="trending" id="trending-section" aria-label="Trending">
-          <h2 class="trending-title">Trending</h2>
-          <ul class="trending-grid">
-            {trendingCatalog.map((item) => (
-              <li data-trending-slug={item.slug}>
-                <CatalogCard item={item} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <button type="button" class="trending-filter" id="trending-filter">Trending</button>
       )}
       <ul id="catalog-grid">
         {items.map((item) => (
-          <li id={item.slug} data-group={item.category} data-tier={item.tier} data-name={`${item.name} ${item.category}`.toLowerCase()}>
+          <li id={item.slug} data-group={item.category} data-tier={item.tier} data-trending={trendingSlugs.has(item.slug) ? 'true' : 'false'} data-name={`${item.name} ${item.category}`.toLowerCase()}>
             <CatalogCard item={item} />
           </li>
         ))}
@@ -72,7 +64,8 @@ const allCount = items.length;
   const cards = [...document.querySelectorAll<HTMLElement>('#catalog-grid li')];
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('aside button')];
   const empty = document.querySelector<HTMLElement>('#catalog-empty');
-  const trendingSection = document.querySelector<HTMLElement>('#trending-section');
+  const trendingFilter = document.querySelector<HTMLButtonElement>('#trending-filter');
+  let trendingOnly = false;
   let group = new URL(location.href).searchParams.get('category') ?? '';
   const syncUrl = (category: string) => {
     const url = new URL(location.href);
@@ -82,19 +75,27 @@ const allCount = items.length;
   };
   const apply = () => {
     const words = search?.value.trim().toLowerCase() ?? '';
-    if (trendingSection) trendingSection.hidden = Boolean(group || words);
+    if (trendingFilter) trendingFilter.setAttribute('aria-pressed', String(trendingOnly));
     let shown = 0;
     cards.forEach((card) => {
       const matchesGroup = !group || card.dataset.group === group;
       const matchesWords = !words || (card.dataset.name ?? '').includes(words);
-      card.hidden = !(matchesGroup && matchesWords);
+      const matchesTrending = !trendingOnly || card.dataset.trending === 'true';
+      card.hidden = !(matchesGroup && matchesWords && matchesTrending);
       if (!card.hidden) shown += 1;
     });
     if (empty) empty.hidden = shown > 0;
   };
+  trendingFilter?.addEventListener('click', () => {
+    trendingOnly = !trendingOnly;
+    if (trendingOnly) group = '';
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(!trendingOnly && (button.dataset.group ?? '') === group)));
+    apply();
+  });
   buttons.forEach((button) => {
     button.addEventListener('click', () => {
       group = button.dataset.group ?? '';
+      trendingOnly = false;
       buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       syncUrl(group);
       apply();
@@ -125,18 +126,25 @@ const allCount = items.length;
 </script>
 
 <style>
-  .catalog { padding: 0 0 120px; }
-  .frame {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 28px;
-    width: min(1180px, calc(100% - 40px));
-    margin: 0 auto;
+  /* Same container and same grid on /components and /backgrounds, so cards match.
+     The width is based on the viewport (vw), not on a parent's percentage: a percentage
+     of a shrink-wrapped parent is what made /components narrower than /backgrounds. */
+  .catalog {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: calc(100vh + 1px);
+    padding: 0 0 120px;
   }
-  .frame > * { min-width: 0; }
+  .catalog > .frame {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    width: min(1560px, calc(100vw - 64px));
+    margin-inline: auto;
+  }
+  .catalog > .frame > * { min-width: 0; }
   aside { position: sticky; top: calc(var(--nav-offset) + 24px); align-self: start; }
   .eyebrow { margin: 0 0 8px; color: var(--dim); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-  header { margin-bottom: 40px; }
   nav { display: grid; gap: 4px; }
   nav button, nav a {
     display: flex;
@@ -164,12 +172,6 @@ const allCount = items.length;
   h1 { margin: 0; font-size: 32px; letter-spacing: -0.03em; }
   header p { margin: 6px 0 0; color: var(--mute); }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .tier-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: #0f0f0f; }
-  .tier-seg button {
-    padding: 6px 12px; border: 0; border-radius: 999px; background: transparent;
-    color: var(--mute); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
-  }
-  .tier-seg button[aria-pressed='true'] { background: #fff; color: #07080b; font-weight: 600; }
   label input {
     width: min(240px, 46vw);
     padding: 10px 12px;
@@ -179,45 +181,30 @@ const allCount = items.length;
     color: var(--ink);
     font: inherit;
   }
-  .trending { margin-bottom: 36px; }
-  .trending-title { margin: 0 0 14px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-  .trending-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+  .trending-filter { margin: 0 0 16px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--mute); font: inherit; cursor: pointer; }
+  .trending-filter[aria-pressed='true'] { background: #fff; color: #07080b; }
   ul#catalog-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   #catalog-empty { color: var(--mute); }
-  @media (max-width: 1099px) {
-    .frame { grid-template-columns: 1fr; gap: 16px; width: min(1180px, calc(100% - 32px)); }
-    aside {
-      position: sticky;
-      top: var(--nav-offset);
-      z-index: 20;
-      padding: 8px 0;
-      background: var(--bg);
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-      mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-    }
-    aside nav {
-      display: flex;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      gap: 8px;
-      padding-right: 24px;
-      scrollbar-width: none;
-    }
-    aside nav::-webkit-scrollbar { display: none; }
+
+  @media (max-width: 1279px) {
+    ul#catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1023px) {
+    header { flex-direction: column; align-items: stretch; }
+    .tools, .tools label, label input { width: 100%; }
+  }
+  @media (max-width: 899px) {
+    .catalog > .frame { grid-template-columns: 1fr; gap: 16px; width: min(1560px, calc(100vw - 32px)); }
+    aside { position: static; }
+    aside nav { display: flex; flex-wrap: wrap; gap: 8px; }
     aside nav button, aside nav a {
       flex: 0 0 auto;
       align-items: center;
@@ -226,21 +213,7 @@ const allCount = items.length;
       white-space: nowrap;
     }
   }
-  @media (max-width: 999px) {
-    ul#catalog-grid, .trending-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    header { flex-direction: column; align-items: stretch; }
-    .tools, .tools label, label input { width: 100%; }
-  }
-  @media (max-width: 479px) {
+  @media (max-width: 639px) {
     ul#catalog-grid { grid-template-columns: 1fr; }
-    .trending-grid {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: 78%;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 6px;
-    }
-    .trending-grid > li { scroll-snap-align: start; }
   }
 </style>

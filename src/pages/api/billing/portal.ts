@@ -29,3 +29,7 @@ export const POST: APIRoute = async ({ request }) => {
     return Response.json({ mailto, label: 'Email us to cancel' });
   }
 };
+
+
+
+

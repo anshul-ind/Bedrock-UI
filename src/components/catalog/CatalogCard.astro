@@ -6,12 +6,28 @@ interface Props {
   item: CatalogItem;
 }
 const { item } = Astro.props;
-const live = !item.video && !item.poster && item.design;
+const cardPoster = item.poster;
+const cardVideo = item.video;
+const live = !cardPoster && !cardVideo && item.design;
 const mode = item.previewMode ?? (item.kind === 'background' ? 'fill' : 'fit');
 const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '')
   .replace(/<[^>]+>/g, '')
   .replace(/\s+/g, ' ')
   .trim();
+// Fill cards: strip the demo's own text from the markup so only .card-headline shows
+const stripText = (html: string) =>
+  html
+    .split(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>)/i)
+    .map((part, i) =>
+      i % 2 === 1
+        ? part
+        : part
+            .replace(/<(h[1-6]|p|a|button|li|small|label)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+            .replace(/>([^<>]+)</g, (m, t) => (t.trim() ? '><' : m)),
+    )
+    .join('');
+const cardDesign =
+  item.design && mode === 'fill' ? { ...item.design, html: stripText(item.design.html) } : item.design;
 ---
 
 <a class="catalog-card" href={itemHref(item)} data-slug={item.slug} data-name={item.name} data-astro-prefetch="hover">
@@ -23,39 +39,23 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     data-card-text={CARD_TEXT}
     style={mode === 'fill' && item.bg ? `background:${item.bg}` : undefined}
   >
-    {(item.video || item.poster) && (
+    {(cardPoster || cardVideo) && (
       <div class="media-skeleton" aria-hidden="true"></div>
     )}
-    {item.video ? (
-      <video
-        src={item.poster ? `${item.video}#t=0.1` : `${item.video}#t=0.5`}
-        poster={item.poster || undefined}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        decoding="async"
-        disablePictureInPicture
-        disableRemotePlayback
-        data-clip
-        data-slug={item.slug}
-      ></video>
-    ) : item.poster ? (
-      <img src={item.poster} alt="" loading="lazy" decoding="async" data-slug={item.slug} />
+    {cardVideo ? (
+      <video data-card-video data-src={cardVideo} data-poster={cardPoster} data-slug={item.slug} muted loop playsinline preload="none"></video>
+    ) : cardPoster ? (
+      <img src={cardPoster} alt="" loading="lazy" decoding="async" data-card-image data-slug={item.slug} />
     ) : live && mode === 'fill' ? (
-      <div class="fill-visual">
-        <Stage design={item.design!} lazy />
-      </div>
+      <div class="fill-visual"><Stage design={cardDesign!} lazy /></div>
     ) : live ? (
-      <div class="fit-scale" data-fit-card>
-        <Stage design={item.design!} lazy />
-      </div>
+      <div class="fit-scale" data-fit-card><Stage design={item.design!} lazy /></div>
     ) : (
       <div class="media-fallback" data-slug={item.slug} aria-hidden="true">
         <span>{item.name}</span>
       </div>
     )}
-    {mode === 'fill' && CARD_TEXT === 'headline' && headline && (
+    {live && mode === 'fill' && CARD_TEXT === 'headline' && headline && (
       <span class="card-headline">{headline}</span>
     )}
   </div>
@@ -66,229 +66,269 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
 </a>
 
 <script>
-  const minReadableTextPx = (root: Element): number => {
-    let min = Infinity;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue?.trim()) continue;
-      const el = node.parentElement;
-      if (!el) continue;
-      const fs = parseFloat(getComputedStyle(el).fontSize);
-      if (Number.isFinite(fs) && fs >= 8 && fs < min) min = fs;
+  const mountImages = (root: ParentNode = document) => {
+    root.querySelectorAll<HTMLImageElement>('.catalog-card img[data-card-image]').forEach((img) => {
+      if (!img.dataset.baseSrc) img.dataset.baseSrc = img.dataset.src ?? '';
+      if (!img.dataset.mounted) {
+        img.dataset.mounted = '1';
+        img.addEventListener('load', () => {
+          img.closest('.stage-wrap')?.querySelector('.media-skeleton')?.remove();
+        });
+        img.addEventListener('error', () => {
+          const attempts = Number(img.dataset.attempt ?? '0');
+          if (attempts < 3) {
+            const delays = [400, 1000, 2500];
+            img.dataset.attempt = String(attempts + 1);
+            window.setTimeout(() => {
+              if (!img.isConnected) return;
+              const source = img.dataset.baseSrc ?? '';
+              img.src = `${source}${source.includes('?') ? '&' : '?'}retry=${attempts + 1}`;
+            }, delays[attempts]);
+          } else {
+            img.closest('.stage-wrap')?.classList.add('media-failed');
+            img.closest('.stage-wrap')?.querySelector('.media-skeleton')?.remove();
+            if (import.meta.env.DEV) console.warn('[catalog] poster failed after retries:', img.dataset.slug, img.dataset.baseSrc);
+          }
+        });
+      }
+      if (!img.hasAttribute('src')) img.src = img.dataset.src ?? '';
+    });
+    root.querySelectorAll<HTMLVideoElement>('.catalog-card video[data-card-video]').forEach((video) => {
+      if (video.dataset.mounted) return;
+      video.dataset.mounted = '1';
+      video.poster = video.dataset.poster ?? '';
+      video.addEventListener('loadeddata', () => video.closest('.stage-wrap')?.querySelector('.media-skeleton')?.remove(), { once: true });
+      video.addEventListener('error', () => {
+        const attempts = Number(video.dataset.attempt ?? '0');
+        if (attempts < 3) {
+          const delays = [400, 1000, 2500];
+          video.dataset.attempt = String(attempts + 1);
+          window.setTimeout(() => {
+            if (!video.isConnected) return;
+            video.src = `${video.dataset.src}?retry=${Date.now()}`;
+            video.load();
+          }, delays[attempts]);
+        } else if (import.meta.env.DEV) console.warn('[catalog] video failed after retries:', video.dataset.slug, video.currentSrc);
+      });
+    });
+  };
+  const fitLiveCards = () => {
+    document.querySelectorAll<HTMLElement>('[data-fit-card]').forEach((fitCard) => {
+      const frame = fitCard.parentElement;
+      const stage = fitCard.querySelector<HTMLElement>('.stage');
+      const fitBox = stage?.querySelector<HTMLElement>('.stage-fit') ?? stage;
+      if (!frame || !fitBox) return;
+      const width = fitBox.scrollWidth || fitBox.offsetWidth;
+      const height = fitBox.scrollHeight || fitBox.offsetHeight;
+      if (!width || !height || !frame.clientWidth || !frame.clientHeight) return;
+      const scale = Math.min((frame.clientWidth * 0.9) / width, (frame.clientHeight * 0.86) / height, 1.2);
+      fitCard.style.transform = `scale(${scale})`;
+      fitCard.dataset.fitted = '1';
+    });
+  };
+  const fitObserver = new ResizeObserver(fitLiveCards);
+  document.querySelectorAll<HTMLElement>('.stage-wrap[data-preview="fit"]').forEach((frame) => fitObserver.observe(frame));
+  document.fonts?.ready.then(fitLiveCards);
+  window.addEventListener('resize', fitLiveCards, { passive: true });
+  // ---- Card videos: play everything on screen or within ~1.5 screens of it ----
+  // Far-away videos are paused (this is what removes the lag with 50+ cards); they start
+  // again before they scroll into view, so the user never sees a frozen card.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const NEAR_MARGIN = '1200px 0px'; // how far outside the screen videos keep playing
+  const LOAD_BATCH = 4;              // how many files may download at the same time
+  const startedVideos = new Set<HTMLVideoElement>();
+  const waiting: HTMLVideoElement[] = [];
+  let loadingNow = 0;
+
+  const startVideo = (video: HTMLVideoElement) =>
+    new Promise<void>((resolve) => {
+      let finished = false;
+      const done = () => { if (!finished) { finished = true; resolve(); } };
+      video.addEventListener('loadeddata', done, { once: true });
+      video.addEventListener('error', done, { once: true });
+      window.setTimeout(done, 8000); // never block the queue on a slow file
+      video.muted = true;
+      video.loop = true;
+      video.autoplay = true; // so retries after an error also start playing
+      video.preload = 'auto';
+      if (!video.src) { video.src = video.dataset.src ?? ''; video.load(); }
+      video.play().catch(() => {});
+    });
+
+  const pumpVideos = () => {
+    while (loadingNow < LOAD_BATCH && waiting.length) {
+      const video = waiting.shift()!;
+      delete video.dataset.waiting;
+      if (!video.isConnected || video.dataset.near !== '1') continue; // scrolled far away meanwhile
+      loadingNow++;
+      startedVideos.add(video);
+      startVideo(video).finally(() => { loadingNow--; pumpVideos(); });
     }
-    return min === Infinity ? 0 : min;
   };
 
-  const fitCards = () => {
-    const nodes = [...document.querySelectorAll<HTMLElement>('[data-fit-card]')];
-    // Batch DOM reads first (after clearing previous transforms)
-    nodes.forEach((node) => { node.style.transform = 'none'; });
-    const measurements = nodes.map((node) => {
-      const frame = node.parentElement;
-      const stage = node.querySelector<HTMLElement>('.stage');
-      const fitBox = stage?.querySelector<HTMLElement>('.stage-fit');
-      if (stage?.dataset.fit && fitBox) {
-        fitBox.style.width = `${stage.dataset.fit}px`;
-      }
-      const box = fitBox || stage || node;
-      if (!frame || !box) return null;
-      const frameW = frame.clientWidth;
-      const frameH = frame.clientHeight;
-      const contentW = box.scrollWidth || box.offsetWidth;
-      const contentH = box.scrollHeight || box.offsetHeight;
-      if (!frameW || !frameH || !contentW || !contentH) return null;
-      const minTextPx = minReadableTextPx(box);
-      const k0 = (0.36 * frameW) / contentW;
-      let k = Math.min(1.35, Math.max(0.5, k0));
-      if (minTextPx > 0 && minTextPx * k < 10) {
-        k = Math.min(10 / minTextPx, (0.70 * frameW) / contentW, 2.0);
-      }
-      if (contentW * k > 0.90 * frameW) {
-        k = (0.90 * frameW) / contentW;
-      }
-      if (contentH * k > 0.90 * frameH) {
-        k = Math.min(k, (0.90 * frameH) / contentH);
-      }
-      return { node, k };
-    });
-    // Batch DOM writes
-    measurements.forEach((entry) => {
-      if (!entry) return;
-      entry.node.style.transform = `scale(${entry.k})`;
-      entry.node.dataset.fitted = '1';
-    });
-  };
-
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const playing = new Set<HTMLVideoElement>();
-  const maxPlaying = () => (window.innerWidth < 640 ? 4 : 6);
-
-  const showFallback = (wrap: Element | null, title: string, slug: string) => {
-    if (!wrap || wrap.querySelector('.media-fallback')) return;
-    wrap.querySelector('.media-skeleton')?.remove();
-    const fb = document.createElement('div');
-    fb.className = 'media-fallback';
-    fb.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.textContent = title || slug;
-    fb.append(label);
-    wrap.append(fb);
-  };
-
-  const stopClip = (video: HTMLVideoElement) => {
-    video.pause();
-    playing.delete(video);
-  };
-  const startClip = (video: HTMLVideoElement) => {
-    if (motion.matches || playing.has(video) || playing.size >= maxPlaying() || document.hidden) return;
-    video.muted = true;
-    video.controls = false;
-    playing.add(video);
-    video.play().catch(() => playing.delete(video));
-  };
-
-  const isClipVisible = (el: Element) => {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) return false;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const visH = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-    const visW = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
-    return (visH * visW) / (r.width * r.height) >= 0.25;
-  };
-
-  const fitWatcher = new ResizeObserver(fitCards);
-  const watcherClips = new IntersectionObserver((entries) => {
+  const nearObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const video = entry.target as HTMLVideoElement;
-      if (motion.matches) return;
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.25) startClip(video);
-      else stopClip(video);
-    });
-  }, { threshold: [0, 0.25, 0.6, 1] });
-
-  const initCatalog = (root: ParentNode = document) => {
-    root.querySelectorAll<HTMLElement>('.catalog-card').forEach((cardEl) => {
-      const slug = cardEl.dataset.slug ?? 'unknown';
-      const title = cardEl.dataset.name ?? slug;
-      const wrap = cardEl.querySelector<HTMLElement>('.stage-wrap');
-      try {
-        const fitNode = cardEl.querySelector<HTMLElement>('[data-fit-card]');
-        if (fitNode && !fitNode.dataset.mounted) {
-          fitNode.dataset.mounted = '1';
-          if (fitNode.parentElement) fitWatcher.observe(fitNode.parentElement);
+      if (entry.isIntersecting && !reducedMotion.matches) {
+        video.dataset.near = '1';
+        if (startedVideos.has(video)) {
+          if (!document.hidden) video.play().catch(() => {});
+        } else if (!video.dataset.waiting) {
+          video.dataset.waiting = '1';
+          waiting.push(video);
         }
-
-        const video = cardEl.querySelector<HTMLVideoElement>('video[data-clip]');
-        if (video && !video.dataset.mounted) {
-          video.dataset.mounted = '1';
-          video.muted = true;
-          video.controls = false;
-          if (wrap && !wrap.querySelector('.clip-toggle')) {
-            const toggle = document.createElement('button');
-            toggle.type = 'button';
-            toggle.className = 'clip-toggle';
-            toggle.textContent = 'Play';
-            toggle.setAttribute('aria-label', 'Play preview');
-            toggle.hidden = !motion.matches;
-            toggle.addEventListener('click', (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              if (video.paused) {
-                video.muted = true;
-                video.play().then(() => { toggle.textContent = 'Pause'; }).catch(() => {});
-              } else {
-                video.pause();
-                toggle.textContent = 'Play';
-              }
-            });
-            wrap.append(toggle);
-          }
-          const ready = () => {
-            wrap?.querySelector('.media-skeleton')?.remove();
-          };
-          if (video.readyState >= 2) ready();
-          else {
-            video.addEventListener('loadeddata', ready, { once: true });
-            video.addEventListener('canplay', ready, { once: true });
-          }
-          video.addEventListener('error', () => {
-            console.warn('[catalog] video failed:', slug, video.src);
-            stopClip(video);
-            video.remove();
-            showFallback(wrap, title, slug);
-          });
-          if (!motion.matches) {
-            watcherClips.observe(video);
-            if (isClipVisible(video)) startClip(video);
-          }
-        }
-
-        const img = cardEl.querySelector<HTMLImageElement>('img');
-        if (img && !img.dataset.mounted) {
-          img.dataset.mounted = '1';
-          const ready = () => {
-            wrap?.querySelector('.media-skeleton')?.remove();
-          };
-          if (img.complete && img.naturalWidth > 0) ready();
-          else img.addEventListener('load', ready, { once: true });
-          img.addEventListener('error', () => {
-            console.warn('[catalog] image failed:', slug, img.src);
-            img.remove();
-            showFallback(wrap, title, slug);
-          });
-        }
-      } catch (err) {
-        console.warn('[catalog] card init failed:', slug, err);
-        showFallback(wrap, title, slug);
+      } else {
+        video.dataset.near = '0';
+        if (startedVideos.has(video)) video.pause();
       }
     });
-    fitCards();
+    pumpVideos();
+  }, { rootMargin: NEAR_MARGIN });
+
+  const mountVideos = (root: ParentNode = document) => {
+    root.querySelectorAll<HTMLVideoElement>('.catalog-card video[data-card-video]').forEach((video) => {
+      if (video.dataset.observed) return;
+      video.dataset.observed = '1';
+      nearObserver.observe(video);
+    });
   };
 
-  initCatalog();
-  document.fonts?.ready.then(() => fitCards());
-  document.addEventListener('astro:page-load', () => initCatalog());
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-      initCatalog();
-      document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach((v) => {
-        if (!motion.matches && isClipVisible(v)) startClip(v);
-      });
-    }
-  });
-  window.addEventListener('pagehide', () => {
-    document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach(stopClip);
-  });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach(stopClip);
-    } else if (!motion.matches) {
-      document.querySelectorAll<HTMLVideoElement>('video[data-clip]').forEach((v) => {
-        if (isClipVisible(v)) startClip(v);
-      });
-    }
+    startedVideos.forEach((video) => {
+      if (!video.isConnected) { startedVideos.delete(video); return; }
+      if (document.hidden) video.pause();
+      else if (video.dataset.near === '1') video.play().catch(() => {});
+    });
   });
+  reducedMotion.addEventListener?.('change', () => {
+    if (reducedMotion.matches) startedVideos.forEach((video) => video.pause());
+    else startedVideos.forEach((video) => { if (video.dataset.near === '1') video.play().catch(() => {}); });
+  });
+  // Cards added later (filter/search/pagination): observe their videos too.
+  let videoScan = 0;
+  new MutationObserver(() => {
+    window.clearTimeout(videoScan);
+    videoScan = window.setTimeout(() => mountVideos(), 200);
+  }).observe(document.body, { childList: true, subtree: true });
+
+  // ---- Ambient demo driver ----
+  // Many previews (toggle, tabs, dock, googly eyes, download button...) only move when someone
+  // hovers or clicks. In the grid nobody does, so this plays those interactions by itself,
+  // only for previews that are awake (near the screen).
+  const glide = (from: number, to: number, ms: number, step: (v: number) => void, done?: () => void) => {
+    const t0 = performance.now();
+    const frame = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms);
+      step(from + (to - from) * p);
+      if (p < 1) requestAnimationFrame(frame);
+      else done?.();
+    };
+    requestAnimationFrame(frame);
+  };
+  const playStage = (stage: HTMLElement, n: number) => {
+    const pick = (sel: string) => {
+      const list = stage.querySelectorAll<HTMLElement>(sel);
+      return list.length ? list[n % list.length] : null;
+    };
+    // Things that change when clicked: switches, tabs, nav rows, billing switch, the card ring.
+    pick('.dh-toggle, .dh-check, .dh-seg button, .dh-sidenav a, .dh-pricing-switch button, .dh-ring-steps [data-ring-step="1"]')?.click();
+    // The download button runs its progress ring.
+    const download = stage.querySelector<HTMLElement>('.sx-nm');
+    if (download && n % 3 === 0) download.click();
+    // The googly eyes follow a pointer that circles the button, and blink now and then.
+    const eyes = stage.querySelector<HTMLElement>('.sx-eyes-btn');
+    if (eyes) {
+      const r = eyes.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      glide(0, Math.PI * 2, 1800, (a) =>
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: cx + Math.cos(a) * 220, clientY: cy + Math.sin(a) * 120 })),
+      );
+      if (n % 2 === 0) eyes.click();
+    }
+    // The dock swells as a pointer sweeps across it.
+    const dock = stage.querySelector<HTMLElement>('.dh-dock');
+    if (dock) {
+      const r = dock.getBoundingClientRect();
+      const y = r.top + r.height / 2;
+      glide(r.left, r.right, 1600, (x) =>
+        dock.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true })),
+        () => dock.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' })),
+      );
+    }
+    // Sliders move.
+    const slider = stage.querySelector<HTMLInputElement>('.dh-slider');
+    if (slider) {
+      slider.value = String(20 + ((n * 37) % 70));
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+  // Clicks made by this driver must never open the card's link.
+  document.addEventListener('click', (event) => {
+    if (!event.isTrusted && (event.target as Element | null)?.closest?.('.catalog-card')) event.preventDefault();
+  });
+  let ambientTick = 0;
+  window.setInterval(() => {
+    if (document.hidden || reducedMotion.matches) return;
+    ambientTick += 1;
+    document.querySelectorAll<HTMLElement>('.catalog-card .stage:not([data-asleep])').forEach((stage, i) => playStage(stage, ambientTick + i));
+  }, 2400);
+
+  // Live demos are put to sleep / woken by the page layout (data-asleep, 1200px margin).
+  // Safety net: hide any leftover demo text inside fill cards (keeps only .card-headline)
+  const stripDemoText = () => {
+    document.querySelectorAll<HTMLElement>('.fill-visual').forEach((box) => {
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const el = node.parentElement;
+        if (!el || !node.textContent?.trim()) continue;
+        if (['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(el.tagName)) continue;
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  };
+  const textObserver = new MutationObserver(() => stripDemoText());
+  const mountCards = (root: ParentNode = document) => {
+    mountVideos(root);
+    root.querySelectorAll<HTMLElement>('.stage-wrap[data-preview="fit"]').forEach((frame) => fitObserver.observe(frame));
+    root.querySelectorAll<HTMLElement>('.fill-visual').forEach((box) => {
+      if (box.dataset.textObserved) return;
+      box.dataset.textObserved = '1';
+      textObserver.observe(box, { childList: true, subtree: true });
+    });
+    stripDemoText();
+    fitLiveCards();
+  };
+  document.addEventListener('astro:page-load', () => mountCards());
+  mountImages();
+  mountCards();
+  document.addEventListener('astro:page-load', () => mountImages());
+  document.addEventListener('astro:before-preparation', () => {
+  });
+  window.addEventListener('pageshow', () => mountImages());
 </script>
 
 <style>
-  .catalog-card { display: block; color: inherit; text-decoration: none; }
+  .catalog-card { display: block; min-width: 0; color: inherit; text-decoration: none; }
   .stage-wrap {
     container-type: inline-size;
     position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 16 / 10;
+    width: 100%;
+    min-width: 0;
     overflow: hidden;
     isolation: isolate;
     contain: paint;
     border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: 18px;
     background: #07080b;
-    transition: transform 200ms ease, border-color 200ms ease;
+    transition: border-color 200ms ease;
   }
-  .catalog-card:hover .stage-wrap { border-color: var(--line-strong); transform: translateY(-2px); }
+  .catalog-card:hover .stage-wrap { border-color: var(--line-strong); }
+  #catalog-grid > li { min-width: 0; }
   .catalog-card .stage-wrap :global(.stage),
   .catalog-card .stage-wrap :global(.stage[data-theme]) {
     background: transparent;
@@ -301,8 +341,11 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
   .stage-wrap img, .stage-wrap video {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
   }
-  .stage-wrap[data-media-fit='contain'] img,
+  .stage-wrap[data-media-fit='contain'] img { object-fit: contain; }
+  .stage-wrap video { object-fit: cover; background: #07080b; }
   .stage-wrap[data-media-fit='contain'] video { object-fit: contain; }
+  .fit-scale { width: max-content; transform-origin: center; opacity: 0; }
+  .fit-scale[data-fitted='1'] { opacity: 1; }
   .fill-visual,
   .fill-visual :global(.stage),
   .fill-visual :global(.stage-fit),
@@ -312,8 +355,8 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
     width: 100%;
     height: 100%;
   }
-  .fill-visual :global(h1),
-  .fill-visual :global(p) { display: none !important; }
+  .fill-visual :global(:is(h1, h2, h3, h4, p, small, a, button, li)) { display: none !important; }
+  .stage-wrap[data-preview='fit'] .fit-scale { display: grid; place-items: center; width: 100%; height: 100%; }
   .card-headline {
     position: absolute;
     z-index: 1;
@@ -349,6 +392,7 @@ const headline = (item.design?.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? 
   .stage-wrap[data-preview='fit'] .fit-scale :global(.stage) {
     width: max-content;
   }
+  /* Far-away previews sleep (set by the layout); nearby ones keep running */
   .stage-wrap :global(.stage[data-asleep] *) {
     animation-play-state: paused !important;
   }

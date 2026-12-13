@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Split reveal</title><style>
+:root{--stage:#eaeaea;--ink:#121212;--accent:#6f4cff;--ghost:#a3a3a8;--hint:#8f8f8f;--font:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font-family:var(--font);display:grid;place-content:center;justify-items:center;gap:26px;overflow:hidden}
+.hint{font:12px/1 var(--mono);color:var(--hint);margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.h{margin:0;font:800 clamp(40px,10vw,110px)/1 var(--font);letter-spacing:-.045em;cursor:pointer;text-align:center}
+.ch{display:inline-block;opacity:0;transform:translateY(var(--y)) rotate(var(--r));filter:blur(14px)}
+.go .ch{animation:in .9s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i)*40ms)}
+@keyframes in{to{opacity:1;transform:none;filter:blur(0)}}
+.ch.a{color:var(--accent)}
+</style></head><body>
+<h1 class="h" id="h" aria-label="Make it move">Make it move</h1><p class="hint">Click to replay.</p>
+<script>
+
+const h=document.getElementById('h'),txt='Make it move';
+h.innerHTML=[...txt].map((c,i)=>c===' '?'<span aria-hidden="true">&nbsp;</span>':`<span class="ch${i>=8?' a':''}" aria-hidden="true" style="--i:${i};--y:${i%2?'-0.7em':'0.7em'};--r:${i%2?'-9deg':'9deg'}">${c}</span>`).join('');
+function play(){h.classList.remove('go');void h.offsetWidth;h.classList.add('go')}
+h.addEventListener('click',play);play();
+</script>
+</body></html>

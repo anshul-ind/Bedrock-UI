@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scramble</title><style>
+:root{--stage:#eaeaea;--ink:#121212;--accent:#6f4cff;--ghost:#a3a3a8;--hint:#8f8f8f;--font:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font-family:var(--font);display:grid;place-content:center;justify-items:center;gap:26px;overflow:hidden}
+.hint{font:12px/1 var(--mono);color:var(--hint);margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.s{margin:0;font:700 clamp(24px,5vw,52px)/1.1 var(--mono);letter-spacing:-.03em;cursor:pointer;text-align:center;min-height:1.2em}
+.u{color:var(--accent);opacity:.55}
+</style></head><body>
+<h1 class="s" id="s" aria-label="Ship the idea, not the boilerplate">&nbsp;</h1><p class="hint">Hover or click to scramble again.</p>
+<script>
+
+const el=document.getElementById('s'),final='Ship the idea, not the boilerplate',G='!<>-_/[]{}=+*^?#%&',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf;
+function run(){cancelAnimationFrame(raf);if(reduce){el.textContent=final;return}
+const q=[...final].map((c,i)=>({c,at:Math.floor(i*1.6+Math.random()*14)}));let f=0;
+(function tick(){let done=0,out='';for(const o of q){if(f>=o.at){out+=o.c;done++}else out+=o.c===' '?' ':`<span class="u" aria-hidden="true">${G[Math.floor(Math.random()*G.length)]}</span>`}
+el.innerHTML=out;f++;if(done<q.length)raf=requestAnimationFrame(tick)})()}
+el.addEventListener('pointerenter',run);el.addEventListener('click',run);run();
+</script>
+</body></html>

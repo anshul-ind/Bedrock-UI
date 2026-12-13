@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
 import Nav from '../components/landing/Nav.astro';
-import Footer from '../components/site/Footer.astro';
+import Footer from '../components/site/footer.astro';
 
 interface Props {
   title: string;
@@ -35,10 +35,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta name="color-scheme" content="dark light" />
     <script is:inline>
       try {
-        const saved = localStorage.getItem('theme');
+        const legacy = localStorage.getItem('theme');
+        let saved = localStorage.getItem('bedrock-theme');
+        if (saved !== 'light' && saved !== 'dark' && (legacy === 'light' || legacy === 'dark')) {
+          saved = legacy;
+          localStorage.setItem('bedrock-theme', legacy);
+        }
         const theme = saved === 'light' || saved === 'dark'
           ? saved
-          : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       } catch {
@@ -53,7 +58,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <div class={bleed ? 'bleed' : 'under-nav'}>
       <slot />
     </div>
-    <Footer />
+    <Footer/>
+
+ 
   </body>
 </html>
 

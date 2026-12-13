@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Velocity marquee</title><style>
+:root{--stage:#eaeaea;--ink:#121212;--accent:#6f4cff;--ghost:#a3a3a8;--hint:#8f8f8f;--font:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font-family:var(--font);display:grid;place-content:center;justify-items:center;gap:26px;overflow:hidden}
+.hint{font:12px/1 var(--mono);color:var(--hint);margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+body{display:block;overflow:hidden}
+.wrap{position:absolute;inset:0;display:grid;place-content:center;gap:2vh;overflow:hidden}
+.row{display:flex;width:max-content;white-space:nowrap;will-change:transform;font:800 clamp(56px,13vw,170px)/1 var(--font);letter-spacing:-.05em;text-transform:uppercase}
+.row span{padding-right:.5em}.row.o span{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.row.a span{color:var(--accent)}
+.hint{position:absolute;left:0;right:0;bottom:22px}
+</style></head><body>
+<div class="wrap" id="w"><div class="row" data-dir="-1"><span>Keep moving</span><span>Keep moving</span></div><div class="row o" data-dir="1"><span>Scroll faster</span><span>Scroll faster</span></div><div class="row a" data-dir="-1"><span>Feel the speed</span><span>Feel the speed</span></div></div>
+<p class="hint">Scroll the wheel or move the pointer fast: rows speed up and lean.</p>
+<script>
+
+const rows=[...document.querySelectorAll('.row')].map(el=>({el,dir:+el.dataset.dir,x:0,w:0}));
+function measure(){rows.forEach(r=>{r.w=r.el.children[0].offsetWidth})}measure();addEventListener('resize',measure);document.fonts&&document.fonts.ready.then(measure);
+let vel=0,sk=0,lx=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('wheel',e=>{vel+=e.deltaY*.04},{passive:true});
+addEventListener('pointermove',e=>{if(lx!==null)vel+=(e.clientX-lx)*.06;lx=e.clientX});
+let last=performance.now();
+(function tick(n){const dt=Math.min(40,n-last)/16.67;last=n;vel*=Math.pow(.94,dt);sk+=(Math.max(-14,Math.min(14,vel*.9))-sk)*.12;
+rows.forEach((r,i)=>{if(!reduce)r.x+=r.dir*(1.1+i*.35)*dt+vel*r.dir*-.3*dt;if(r.w){r.x=((r.x%r.w)-r.w)%r.w}
+r.el.style.transform=`translate3d(${r.x}px,0,0) skewX(${-sk*r.dir*-1}deg)`});requestAnimationFrame(tick)})(last);
+</script>
+</body></html>

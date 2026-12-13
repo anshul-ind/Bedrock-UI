@@ -3,9 +3,26 @@
   color: var(--ink);
 }
 
-.motion {
-  padding-bottom: var(--section-gap);
+/* ---------- Pinned scroll area ---------- */
+
+.pin { height: 300vh; }
+.sticky { position: sticky; top: 0; display: flex; align-items: center; height: 100vh; min-height: 0; }
+.pinContent { width: 100%; }
+.pinContent .layout { grid-template-columns: 350px minmax(0, 1fr); gap: 72px; }
+.visuals {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: min(932px, calc((100dvh - 160px) * 932 / 640));
+  min-width: 0;
 }
+.visuals > .stage { position: absolute; inset: 0 auto auto 0; opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+.visuals > .activeVisual { position: relative; opacity: 1; pointer-events: auto; }
+.mobileList { display: none; }
+
+.motion { display: none; }
+
+/* ---------- Heading ---------- */
 
 .intro {
   width: min(1240px, calc(100% - 48px));
@@ -55,26 +72,19 @@
   line-height: 1.5;
 }
 
-.pin {
-  height: 340vh;
-}
-
-.sticky {
-  position: sticky;
-  top: 84px;
-  display: flex;
-  align-items: center;
-  height: calc(100vh - 108px);
-  height: calc(100dvh - 108px);
-}
-
 .layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 56px;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 72px;
   align-items: center;
-  width: min(1240px, calc(100% - 48px));
+  width: min(1352px, calc(100% - 48px));
   margin: 0 auto;
+}
+
+/* ---------- Timeline ---------- */
+
+.timeline {
+  position: relative;
 }
 
 .timeline ol,
@@ -87,100 +97,101 @@
 
 .step {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 19px;
   align-items: start;
-  margin: 0 0 40px;
+  margin: 0;
+  transition: opacity 300ms ease;
 }
 
-.step:last-child {
-  margin-bottom: 0;
+.timeline .step {
+  min-height: 156px;
+}
+
+.timeline .step:last-child {
+  min-height: 0;
 }
 
 .node {
+  position: relative;
+  z-index: 1;
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   place-items: center;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg);
   color: var(--mute);
-  font-size: 14px;
-  letter-spacing: 0.04em;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
 }
 
 .step h3 {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.25;
   white-space: nowrap;
 }
 
 .step p {
-  max-width: 280px;
-  margin: 6px 0 0;
+  max-width: 292px;
+  margin: 12px 0 0;
   color: var(--mute);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.65;
 }
 
 .step[data-state='idle'],
 .step[data-state='passed'] {
-  opacity: 0.36;
+  opacity: 0.38;
 }
+.story[data-step='1'] .step:nth-child(1),
+.story[data-step='2'] .step:nth-child(2),
+.story[data-step='3'] .step:nth-child(3) { opacity: 1; }
 
 .step[data-state='active'] .node {
-  border: 1px solid var(--neon);
-  background: transparent;
-  color: var(--neon);
-  box-shadow: 0 0 12px var(--neon);
-}
-
-.step[data-state='passed'] .node {
+  border-color: var(--ink);
   background: var(--ink);
   color: #141414;
-  font-family: 'Inter Tight', system-ui, sans-serif;
-  font-size: 11px;
 }
 
 .track {
   position: absolute;
-  top: 16px;
-  bottom: 16px;
-  left: 15px;
-  width: 2px;
+  top: 20px;
+  bottom: 8px;
+  left: 20px;
+  width: 1px;
   background: var(--line);
-}
-
-.timeline {
-  position: relative;
 }
 
 .trackFill {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--neon);
-  box-shadow: 0 0 12px var(--neon);
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
   transform-origin: top;
+  transform: scaleY(0);
 }
 
 .stepper {
   display: none;
 }
 
+/* ---------- Visual panel ---------- */
+
 .stage {
   position: relative;
-  width: min(100%, 912px, calc((100dvh - 72px) * 880 / 540));
-  aspect-ratio: 880 / 540;
-  max-height: min(560px, calc(100dvh - 72px));
+  width: min(100%, 932px);
+  aspect-ratio: 932 / 640;
+  max-height: min(640px, calc(100dvh - 120px));
   justify-self: center;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 24px;
-  background: #0f0f0f;
+  border-radius: 28px;
+  background: #141414;
 }
 
 .canvas {
@@ -205,22 +216,29 @@
   place-items: center;
 }
 
+/* ---------- Step 1: library ---------- */
+
 .libraryFrame {
   position: relative;
-  width: 800px;
-  height: 440px;
+  width: 816px;
+  height: 510px;
+  overflow: hidden;
   perspective: 1200px;
 }
 
 .libraryGrid {
   display: grid;
-  grid-template-columns: repeat(4, 191px);
-  grid-template-rows: repeat(3, 119px);
-  gap: 12px;
-  width: 800px;
-  height: 381px;
-  margin: 8px auto 0;
+  grid-template-columns: repeat(4, 206px);
+  grid-template-rows: repeat(3, 148px);
+  gap: 14px;
+  width: 866px;
+  height: 472px;
+  margin: 19px 0 0 -25px;
   transform-style: preserve-3d;
+  /* rotate / scale / translate stack on top of any transform set in LibraryCard */
+  rotate: 0.84 -0.24 -0.48 17deg;
+  scale: 1.12;
+  translate: calc(min(var(--p, 0) * 3, 1) * -40px) 0;
 }
 
 .tile,
@@ -268,28 +286,29 @@
 .libraryBlur {
   position: absolute;
   inset: auto 0 0;
-  height: 42%;
+  height: 45%;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(15, 15, 15, 0.2), transparent);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 35%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 35%, transparent 100%);
+  background: linear-gradient(to top, rgba(20, 20, 20, 0.92), transparent);
 }
 
 .gridPill {
   position: absolute;
-  bottom: 14px;
+  bottom: 18px;
   left: 50%;
   z-index: 2;
   margin: 0;
-  padding: 8px 14px;
+  padding: 10px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(15, 15, 15, 0.95);
-  color: var(--mute);
+  color: var(--ink);
   font-size: 12px;
+  font-weight: 600;
   transform: translateX(-50%);
   white-space: nowrap;
 }
+
+/* ---------- Step 2: prompt ---------- */
 
 .promptPanel {
   display: flex;
@@ -409,6 +428,8 @@
   font-size: 11px;
 }
 
+/* ---------- Step 3: agent ---------- */
+
 .agentScene {
   display: flex;
   gap: 24px;
@@ -503,8 +524,10 @@
   border-radius: 12px;
 }
 
+/* ---------- Static list ---------- */
+
 .still {
-  display: none;
+  display: block;
 }
 
 .stillList {
@@ -520,72 +543,29 @@
   margin-top: 16px;
 }
 
-@media (max-width: 1279px) {
-  .layout {
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: 40px;
-  }
+/* ---------- Responsive ---------- */
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .pinContent .layout { grid-template-columns: 290px minmax(0, 1fr); gap: 36px; }
 }
 
-@media (max-width: 1023px) {
-  .pin {
-    height: 260vh;
-  }
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .pin { display: none; height: auto; }
+  .mobileList { display: grid; gap: 36px; width: min(880px, calc(100% - 32px)); margin: 0 auto; padding: 0 0 80px; list-style: none; }
+  .mobileList li { min-width: 0; }
+  .mobileList .stage { width: 100%; margin-top: 16px; }
+  .visuals > .stage { position: relative; inset: auto; opacity: 1; }
+  .libraryGrid { translate: none; }
+}
 
-  .layout {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pinContent .layout { grid-template-columns: 1fr; }
+  .timeline { display: none; }
+}
 
-  .timeline {
-    display: none;
-  }
-
-  .stepper {
-    display: block;
-  }
-
-  .stepper ol {
-    display: flex;
-    gap: 18px;
-  }
-
-  .stepper li {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    color: color-mix(in srgb, var(--ink) 45%, transparent);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .stepper li[data-state='active'] {
-    color: var(--ink);
-  }
-
-  .stepper li span {
-    display: grid;
-    width: 22px;
-    height: 22px;
-    place-items: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    font-family: ui-monospace, monospace;
-    font-size: 10px;
-  }
-
-  .stepper li[data-state='active'] span {
-    background: #fff;
-    color: #141414;
-  }
-
-  .stepper p {
-    min-height: 3.2em;
-    margin: 10px 0 0;
-    color: var(--mute);
-    font-size: 13px;
-    line-height: 1.55;
-  }
+@media (min-width: 768px) {
+  .stillList { display: none; }
+  .visuals { aspect-ratio: 932 / 640; }
 }
 
 @media (max-width: 767px) {
@@ -595,7 +575,8 @@
     max-height: calc(100dvh - 180px);
   }
 
-  .canvas {
+  .canvas,
+  .mobileList .canvas {
     width: 360px;
     height: 440px;
   }
@@ -608,8 +589,13 @@
   .libraryGrid {
     grid-template-columns: repeat(2, 156px);
     grid-template-rows: repeat(3, 98px);
+    gap: 12px;
     width: 324px;
     height: 318px;
+    margin: 8px auto 0;
+    rotate: none;
+    scale: none;
+    translate: none;
   }
 
   .libraryGrid > :nth-child(n + 7) {
@@ -644,14 +630,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .motion {
-    display: none;
-  }
-
-  .still {
-    display: block;
-  }
-
   .libraryBlur {
     display: none;
   }

@@ -50,7 +50,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
 
   <div class="layout">
     <CatalogSidebar activeSlug={item.slug} activeCategory={item.category} activeName={item.name} />
-    <section class="stage-card" id="preview" data-preview={previewMode} data-stage-theme="dark">
+    <section class="stage-card" id="preview" data-preview={previewMode} data-stage-theme="dark" data-video-preview={item.video ? 'true' : 'false'}>
       <div class="stage-bar">
         <div class="seg" role="tablist" aria-label="View">
           <button type="button" data-tab="preview" aria-selected="true">Preview</button>
@@ -58,7 +58,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
           <button type="button" data-tab="prompt" aria-selected="false">Prompt</button>
         </div>
         <div class="bar-right">
-          {item.supportsDevices && (
+          {item.supportsDevices && item.controls?.device !== false && (
             <div class="seg device-seg" role="group" aria-label="Device width">
               <button type="button" data-device="1280" aria-pressed="true" aria-label="Desktop width" title="Desktop (1280px)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -84,13 +84,16 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       </div>
 
       <div class="preview-body" data-panel="preview" id="preview-body">
+        {item.video ? <video class="detail-video" data-src={item.video} poster={item.poster} muted loop playsinline preload="none" autoplay /> : null}
         <div class="device-frame" id="device-frame">
-          <iframe
-            id="preview-iframe"
-            src={`/preview/${item.slug}?theme=dark`}
-            title={`${item.name} live preview`}
-            loading="eager"
-          ></iframe>
+          {!item.video && (
+            <iframe
+              id="preview-iframe"
+              src={`/preview/${item.slug}?theme=dark`}
+              title={`${item.name} live preview`}
+              loading="eager"
+            ></iframe>
+          )}
         </div>
         <button type="button" class="reload-btn" id="stage-reload" aria-label="Reload preview" title="Reload preview">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -124,7 +127,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       </div>
     </section>
 
-    <aside class="side-panel">
+    <aside class="side-panel" data-has-controls={item.design && (item.controls?.size !== false || item.controls?.color !== false) ? 'true' : 'false'}>
       <div class="panel-top">
         <span class="cat-label">{item.category}</span>
         <div class="panel-nav">
@@ -143,8 +146,9 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       <h1>{item.name}</h1>
       <p class="desc">{item.description}</p>
 
-      {item.design && (
+      {item.design && (item.controls?.size !== false || item.controls?.color !== false) && (
         <div class="controls">
+          {item.controls?.size !== false && (
           <div class="ctrl-row">
             <span>Size</span>
             <div class="seg" role="group" aria-label="Size">
@@ -153,6 +157,8 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
               <button type="button" data-size="22">L</button>
             </div>
           </div>
+          )}
+          {item.controls?.color !== false && (
           <div class="ctrl-row">
             <span>Colour</span>
             <div class="swatches" role="group" aria-label="Colour">
@@ -163,6 +169,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
               <button type="button" data-color="linear-gradient(90deg,#7dffb2,#3b6dff)" aria-label="Rainbow"></button>
             </div>
           </div>
+          )}
         </div>
       )}
 
@@ -228,12 +235,33 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   </div>
 </main>
 
+<!-- NOTE: this script uses define:vars, so Astro inlines it as plain JavaScript.
+     Do NOT use TypeScript syntax here (no generics like querySelector<HTMLVideoElement>). -->
 <script define:vars={{ slug: item.slug, hasPrompt: item.hasPrompt, hasCode: item.hasCode, promptLocked }}>
   const previewCard = document.querySelector('#preview');
   const previewBody = document.querySelector('#preview-body');
   const deviceFrame = document.querySelector('#device-frame');
   const iframe = document.querySelector('#preview-iframe');
   const promptViewer = document.querySelector('#prompt-viewer');
+
+  const detailVideo = document.querySelector('.detail-video');
+  if (detailVideo) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let near = false;
+    const play = () => {
+      if (!near || document.hidden || reduced.matches) return;
+      if (!detailVideo.src) { detailVideo.src = detailVideo.dataset.src ?? ''; detailVideo.load(); }
+      detailVideo.play().catch(() => {});
+    };
+    // rootMargin only accepts px or %. 'vh' throws a SyntaxError.
+    const observer = new IntersectionObserver(([entry]) => {
+      near = Boolean(entry?.isIntersecting);
+      if (near) play(); else detailVideo.pause();
+    }, { rootMargin: '600px 0px' });
+    observer.observe(detailVideo);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) detailVideo.pause(); else play(); });
+    reduced.addEventListener('change', () => { if (reduced.matches) detailVideo.pause(); else play(); });
+  }
 
   const postToIframe = (msg) => {
     iframe?.contentWindow?.postMessage(msg, '*');
@@ -335,6 +363,21 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   document.querySelectorAll('button[data-theme]').forEach((btn) => {
     btn.addEventListener('click', () => applyStageTheme(btn.getAttribute('data-theme')));
   });
+
+  // Remove the bordered inner "sub card" of the live preview, in dark and in light.
+  // The preview is a same-origin iframe, so we inject one style rule into it.
+  const stripStageChrome = () => {
+    try {
+      const doc = iframe && iframe.contentDocument;
+      if (!doc || !doc.head || doc.getElementById('dh-no-chrome')) return;
+      const st = doc.createElement('style');
+      st.id = 'dh-no-chrome';
+      st.textContent = '.stage, .stage[data-theme] { border: 0 !important; box-shadow: none !important; outline: 0 !important; }';
+      doc.head.appendChild(st);
+    } catch (e) {}
+  };
+  iframe?.addEventListener('load', stripStageChrome);
+  stripStageChrome();
 
   // Device width toggle
   document.querySelectorAll('button[data-device]').forEach((btn) => {
@@ -518,21 +561,21 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   .detail * {
     box-sizing: border-box;
   }
-  .detail {
-    width: min(1360px, calc(100% - 40px));
+  :global(.detail) {
+    width: min(1600px, calc(100vw - 80px));
     margin: 0 auto;
     padding: 0 0 96px;
   }
   .crumb { margin: 0 0 16px; color: var(--mute); font-size: 13px; }
   .crumb a { color: var(--mute); text-decoration: none; }
   .crumb span { color: var(--ink); }
-  .layout {
+  :global(.detail .layout) {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 280px;
+    grid-template-columns: 240px minmax(0, 1fr) minmax(320px, 340px);
     gap: 24px;
     align-items: start;
   }
-  .layout > * {
+  :global(.detail .layout > *) {
     min-width: 0;
   }
 
@@ -572,13 +615,13 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     padding: 12px 14px;
     border-bottom: 1px solid var(--line);
     background: #0b0c10;
   }
-  .bar-right { display: flex; align-items: center; gap: 8px; }
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .bar-right { display: flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 0; }
+  .seg { display: inline-flex; flex-wrap: nowrap; gap: 4px; }
   .seg button {
     height: 36px;
     padding: 0 14px;
@@ -615,6 +658,9 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     transition: background-color 250ms ease;
     overflow: hidden;
   }
+  .detail-video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; }
+  .stage-card[data-video-preview='true'] .device-frame { display: none; }
+  @media (prefers-reduced-motion: reduce) { .detail-video { display: none; } }
   .device-frame {
     position: absolute;
     margin: 0;
@@ -680,7 +726,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
     cursor: pointer;
   }
 
-  .tab-body { padding: 20px; min-height: 420px; max-height: 760px; overflow: auto; }
+  .tab-body { height: clamp(420px, 62vh, 640px); padding: 20px; overflow: auto; }
   .locked-state {
     min-height: 380px;
     display: grid;
@@ -710,7 +756,7 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   #code-unlocked pre { margin: 0 0 12px; padding: 14px; border-radius: 12px; background: #0d0d0d; overflow: auto; font: 13px/1.5 ui-monospace, monospace; }
 
   /* Side Panel */
-  .side-panel {
+  .side-panel { 
     position: sticky;
     top: calc(var(--nav-offset) + 16px);
     padding: 20px;
@@ -783,13 +829,14 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   .mobile-bar { display: none; }
 
   @media (max-width: 1179px) {
-    .layout { grid-template-columns: 1fr; }
-    .side-panel { position: static; grid-column: auto; }
+    .side-panel { position: static; }
     .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 1099px) {
-    .stage-bar { flex-wrap: wrap; gap: 8px; }
-    .seg { max-width: 100%; overflow-x: auto; }
+    .stage-bar { flex-wrap: nowrap; gap: 4px; padding-inline: 8px; }
+  .seg { max-width: 100%; overflow: visible; }
+    .seg button { padding-inline: 8px; font-size: 12px; }
+    .bar-right { flex-wrap: nowrap; gap: 2px; }
     .seg button,
     .icon-btn,
     .pill-primary,
@@ -811,7 +858,12 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
       justify-content: center;
     }
   }
+  @media (min-width: 768px) and (max-width: 1179px) {
+    .layout { grid-template-columns: 240px minmax(0, 1fr) minmax(320px, 340px); gap: 16px; }
+    .detail { width: calc(100vw - 48px); }
+  }
   @media (max-width: 767px) {
+    :global(.detail) { width: calc(100vw - 32px); }
     .detail { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
     .mobile-bar {
       position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; z-index: 35;
@@ -826,13 +878,17 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   }
   @media (max-width: 639px) {
     .device-seg { display: none; }
-    .stage-card .preview-body { aspect-ratio: 4 / 3; height: auto; min-height: 280px; }
+    .stage-card .preview-body { height: clamp(420px, 62vh, 640px); }
   }
-  @media (min-width: 1280px) {
-    .layout {
-      grid-template-columns: 240px minmax(0, 1fr) minmax(320px, 340px);
-    }
-  }
+  :global(.detail .layout) { grid-template-columns: 240px minmax(0, 1fr) minmax(320px, 340px); gap: 24px; }
+  :global(.detail .preview-body) { height: clamp(420px, 62vh, 640px); }
+  :global(.detail .layout > *), :global(.detail .layout > * > *), :global(.detail .layout > * > * > *) { min-width: 0; }
+  :global(.detail .layout > #catalog-sidebar) { width: 240px; }
+  :global(.detail .layout > .stage-card) { min-width: 0; }
+  :global(.detail .stage-card:not([data-preview='bleed']) .device-frame) { max-width: none; max-height: none; border-radius: 0; }
+  @media (min-width: 768px) and (max-width: 1179px) { :global(.detail .layout) { gap: 16px; } }
+  :global(.detail .side-panel [hidden]) { display: none !important; }
+  :global(.detail .side-panel:not([data-has-controls='true']) .controls) { display: none; }
 
   .side-panel h1,
   .side-panel .cat-label,
@@ -862,7 +918,8 @@ const homeLabel = item.kind === 'background' ? 'Backgrounds' : 'Components';
   .more-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    align-items: start;
+    gap: 20px 16px;
   }
 
   @media (max-width: 991px) {

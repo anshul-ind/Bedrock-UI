@@ -1,0 +1,56 @@
+---
+import { site } from '../../../content/site';
+
+const items = [
+  {
+    question: 'What do I get after paying?',
+    answer: 'Pro unlocks verbatim source code, component downloads, and updates. Each piece still includes its rebuild prompt. Prompts stay free for everyone.',
+  },
+  {
+    question: 'Which AI coding agents does it work with?',
+    answer: 'The prompts are written for Claude Code, Cursor, Codex, and v0.',
+  },
+  {
+    question: 'Can I change colours and sizes before copying?',
+    answer: 'Yes, when that component’s preview has colour or size controls. Set them, then copy the prompt. Pieces without those controls copy as published.',
+  },
+  {
+    question: 'Is there a commercial license?',
+    answer: 'Yes, on your own sites and on sites you are paid to build. You may not resell or redistribute the source templates or the marketing assets as a library of your own.',
+  },
+  {
+    question: 'Can I cancel anytime?',
+    answer: 'Monthly and Yearly renew until you cancel. Lifetime is a single payment and does not renew.',
+  },
+  {
+    question: 'Do you offer refunds?',
+    answer: `The refund page is still a draft. Write to ${site.supportEmail} and we will say what applies to your plan before you are charged.`,
+  },
+];
+---
+
+<section class="faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">Frequently asked questions</h2>
+  <div class="faq-list">
+    {items.map((item) => (
+      <div class="faq-item">
+        <button type="button" aria-expanded="false">
+          <span>{item.question}</span>
+          <i aria-hidden="true"></i>
+        </button>
+        <div class="faq-answer">
+          <p>{item.answer}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.faq-item button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+  });
+</script>

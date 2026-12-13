@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pill trail cursor</title><style>
+:root{--stage:#eaeaea;--ink:#121212;--accent:#6f4cff;--ghost:#a3a3a8;--hint:#8f8f8f;--font:ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font-family:var(--font);display:grid;place-content:center;justify-items:center;gap:26px;overflow:hidden}
+.hint{font:12px/1 var(--mono);color:var(--hint);margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+body{display:block;overflow:hidden}
+.area{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:18px;place-content:center;cursor:none}
+.card{height:150px;border-radius:20px;background:#f7f7f5;border:1px solid rgba(0,0,0,.06);display:grid;place-items:center;font:600 15px var(--font);box-shadow:0 18px 30px -22px rgba(0,0,0,.35)}
+.dot,.pill{position:fixed;left:0;top:0;pointer-events:none;z-index:9;will-change:transform}
+.dot{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);transition:opacity .2s}
+.pill{height:30px;min-width:30px;margin:-15px 0 0 -15px;padding:0;border-radius:999px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:600 13px var(--font);opacity:.9;transition:padding .35s cubic-bezier(.2,.8,.2,1),background .3s}
+.pill span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.pill.on{padding:0 16px;background:var(--ink)}.pill.on span{max-width:120px;opacity:1}
+.pill.on+.dot{opacity:0}
+.hint{position:absolute;left:0;right:0;bottom:22px}
+@media (pointer:coarse){.dot,.pill{display:none}.area{cursor:auto}}
+@media (max-width:720px){.area{grid-template-columns:1fr;padding:0 24px}}
+</style></head><body>
+<div class="area"><div class="card" data-cursor="View">Project one</div><div class="card" data-cursor="Drag">Project two</div><div class="card" data-cursor="Play">Project three</div></div>
+<div class="pill" id="p"><span id="lb"></span></div><div class="dot" id="d"></div>
+<p class="hint">Move over the cards. The pill trails the pointer and picks up a label.</p>
+<script>
+
+const p=document.getElementById('p'),d=document.getElementById('d'),lb=document.getElementById('lb'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mx=innerWidth/2,my=innerHeight/2,px=mx,py=my,dx=mx,dy=my,on=false;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const t=e.target.closest&&e.target.closest('[data-cursor]');on=!!t;p.classList.toggle('on',on);if(t)lb.textContent=t.dataset.cursor});
+addEventListener('pointerleave',()=>{p.style.opacity=0});addEventListener('pointerenter',()=>{p.style.opacity=.9});
+(function tick(){dx+=(mx-dx)*(reduce?1:.55);dy+=(my-dy)*(reduce?1:.55);px+=(mx-px)*(reduce?1:.14);py+=(my-py)*(reduce?1:.14);
+const vx=mx-px,vy=my-py,v=Math.min(Math.hypot(vx,vy),90),a=Math.atan2(vy,vx)*180/Math.PI;
+d.style.transform=`translate(${dx}px,${dy}px)`;
+p.style.transform=on||reduce?`translate(${px}px,${py}px)`:`translate(${px}px,${py}px) rotate(${a}deg) scale(${1+v/140},${1-v/300})`;
+requestAnimationFrame(tick)})();
+</script>
+</body></html>

@@ -5,6 +5,10 @@ import { mediaPath } from '../lib/media';
 import { components } from './components.manifest';
 import { glowcapPrompt } from './story';
 import { pricing } from './pricing';
+import { standaloneMeta } from '../data/standalone';
+import cardMediaManifest from './card-media.manifest.json';
+
+const generatedCardMedia = cardMediaManifest as Record<string, { poster?: string; posterV?: string; video?: string; videoV?: string }>;
 
 const publicExists = (webPath?: string) => Boolean(webPath && existsSync(join(process.cwd(), 'public', webPath.replace(/^\//, ''))));
 
@@ -30,6 +34,7 @@ export type CatalogItem = {
   hasCode: boolean;
   supportsTheme: boolean;
   supportsDevices: boolean;
+  controls?: { size: boolean; color: boolean; device: boolean };
   previewMode?: 'fit' | 'fill';
   mediaFit?: 'cover' | 'contain';
   bg?: string;
@@ -37,6 +42,7 @@ export type CatalogItem = {
   tags: string[];
   license: string;
   poster?: string;
+  posterV?: string;
   video?: string;
   design?: Design;
   keywords: string[];
@@ -74,7 +80,7 @@ export function tierForSlug(slug: string, explicitPro?: boolean): CatalogTier {
   return explicitPro || proSlugs.has(slug) ? 'pro' : 'free';
 }
 
-export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Cards & Tickets', 'Emails', 'Templates', 'Backgrounds'];
+export const categoryOrder = ['Actions', 'Controls', 'Forms', 'Status', 'Blocks', 'Text', 'Cursors', 'Cards & Tickets', 'Emails', 'Templates', 'Backgrounds'];
 
 /** Sutrix stills and videos, filed by what the picture actually is. tier free is CONFIRM. */
 const sutrixCategory: Record<string, string> = {
@@ -129,10 +135,11 @@ const templateItems: CatalogItem[] = designs.map((design) => {
     hasCode: true,
     supportsTheme: true,
     supportsDevices: kind !== 'background',
+    controls: standaloneMeta.has(design.slug) ? { size: false, color: true, device: false } : { size: true, color: true, device: kind !== 'background' },
     previewMode: kind === 'background' ? 'fill' : 'fit',
     bg: '#07080b',
     madeFor,
-    tags: [design.group, kind, ...madeFor, 'CSS'].map((t) => t.toUpperCase()),
+    tags: [...(standaloneMeta.get(design.slug)?.tags ?? [design.group, kind, ...madeFor, 'CSS'])].map((t) => t.toUpperCase()),
     license: 'Personal & client use',
     poster,
     design,
@@ -325,10 +332,17 @@ const newMediaSpecs: Array<{
 const newMediaItems: CatalogItem[] = newMediaSpecs
   .map((spec) => {
     const tier = tierForSlug(spec.slug);
-    const video = spec.mediaKind === 'root' ? `/media/${spec.file}` : mediaPath(spec.mediaKind, spec.file);
+    // The maintained template clips live in public/media/Templates (capital T),
+    // while new template clips can live in the canonical lowercase folder.
+    // Prefer the canonical path and fall back to the existing legacy folder.
+    const videoCandidates = spec.mediaKind === 'root'
+      ? [`/media/${spec.file}`]
+      : [mediaPath(spec.mediaKind, spec.file), ...(spec.mediaKind === 'templates' ? [`/media/Templates/${spec.file}`] : [])];
+    const video = videoCandidates.find(publicExists);
     const posterCandidate = mediaPath('posters', spec.poster);
     const hasVideo = publicExists(video);
     const hasPoster = publicExists(posterCandidate);
+    if (!hasVideo && import.meta.env.DEV) console.warn(`[catalog] missing media for ${spec.slug}: ${videoCandidates.join(', ')}`);
     return {
       id: `sutrix:${spec.slug}`,
       slug: spec.slug,
@@ -366,10 +380,27 @@ const existingItems: CatalogItem[] = [...templateItems, ...sutrixItems].sort((a,
   return a.name.localeCompare(b.name);
 });
 
-export const catalog: CatalogItem[] = [
+const rawCatalog: CatalogItem[] = [
   ...newMediaItems.sort((a, b) => (b.addedAt ?? '').localeCompare(a.addedAt ?? '')),
   ...existingItems,
 ];
+
+const seenSlugs = new Set<string>();
+export const catalog: CatalogItem[] = rawCatalog.filter((item) => {
+  if (seenSlugs.has(item.slug)) {
+    if (import.meta.env.DEV) console.warn(`[catalog] duplicate slug ignored: ${item.slug}`);
+    return false;
+  }
+  seenSlugs.add(item.slug);
+  const generatedMedia = generatedCardMedia[item.slug];
+  const poster = generatedMedia?.poster ?? `/media/cards/${item.slug}.webp`;
+  if (publicExists(poster)) {
+    item.posterV = generatedMedia?.posterV;
+    item.poster = item.posterV ? `${poster}?v=${item.posterV}` : poster;
+  }
+  if (generatedMedia?.video && generatedMedia.videoV) item.video = `${generatedMedia.video}?v=${generatedMedia.videoV}`;
+  return true;
+});
 
 export const trendingCatalog = catalog.filter((item) => item.trending);
 export const componentCatalog = catalog.filter((item) => item.kind !== 'background');
@@ -386,17 +417,20 @@ export function itemHref(item: CatalogItem) {
 }
 
 export function relatedFor(item: CatalogItem, pool: CatalogItem[], limit = 9): CatalogItem[] {
+  const hasUsablePreview = (entry: CatalogItem) => Boolean(entry.design || entry.video || entry.poster);
   const itemTags = new Set(item.tags.map((tag) => tag.toLowerCase()));
   const seen = new Set([item.slug]);
-  const sameCategory = pool.filter((entry) => entry.slug !== item.slug && entry.category === item.category);
+  const sameCategory = pool.filter((entry) => entry.slug !== item.slug && entry.category === item.category && hasUsablePreview(entry));
   const sharedTags = pool.filter((entry) =>
     !seen.has(entry.slug)
     && entry.category !== item.category
+    && hasUsablePreview(entry)
     && entry.tags.some((tag) => itemTags.has(tag.toLowerCase()))
   );
   const others = pool.filter((entry) =>
     !seen.has(entry.slug)
     && entry.category !== item.category
+    && hasUsablePreview(entry)
     && !sharedTags.includes(entry)
   );
   return [...sameCategory, ...sharedTags, ...others]
@@ -405,6 +439,8 @@ export function relatedFor(item: CatalogItem, pool: CatalogItem[], limit = 9): C
 }
 
 export function agentText(item: CatalogItem) {
+  const standalone = standaloneMeta.get(item.slug);
+  if (standalone) return standalone.prompt;
   if (item.slug === 'glowcap') {
     const files = glowcapPrompt.rows.map((row) => `${row.path} (${row.lines} lines)`).join('\n');
     return `${glowcapPrompt.heading}\n\n${files}\n\n${glowcapPrompt.footerLeft}. ${glowcapPrompt.footerRight}.`;

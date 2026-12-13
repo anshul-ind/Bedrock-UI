@@ -1,9 +1,8 @@
 /**
  * Payment feature gate. Defaults to false (`PAYMENTS_ENABLED=false`).
- * Note: on prerendered routes (like /pricing when prerendered), Astro bakes
- * `import.meta.env.PAYMENTS_ENABLED` at build time; on SSR routes it reads runtime env.
+ * SSR routes prefer runtime env so an operator can configure payments at deploy time.
  */
 export function paymentsEnabled(): boolean {
-  const raw = import.meta.env.PAYMENTS_ENABLED ?? process.env.PAYMENTS_ENABLED ?? 'false';
+  const raw = process.env.PAYMENTS_ENABLED ?? import.meta.env.PAYMENTS_ENABLED ?? 'false';
   return String(raw).trim().toLowerCase() === 'true';
 }

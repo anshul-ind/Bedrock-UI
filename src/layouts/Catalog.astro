@@ -15,15 +15,21 @@ const designCode = previewSlugs.length ? codeFor(previewSlugs) : { css: '', js: 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const fonts =
   'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap';
+// Previews far from the screen sleep (their animations pause); everything within about
+// one and a half screens keeps running, so a card is already moving before it scrolls in.
 const sleep = `(function () {
   if (!('IntersectionObserver' in window)) return;
-  var stages = document.querySelectorAll('.stage');
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      entry.target.toggleAttribute('data-asleep', !entry.isIntersecting);
+  function set(stage, asleep) {
+    stage.toggleAttribute('data-asleep', asleep);
+    stage.querySelectorAll('svg').forEach(function (svg) {
+      if (!svg.pauseAnimations || !svg.querySelector('animate, animateMotion, animateTransform')) return;
+      if (asleep) svg.pauseAnimations(); else svg.unpauseAnimations();
     });
-  }, { rootMargin: '200px' });
-  stages.forEach(function (stage) { observer.observe(stage); });
+  }
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { set(entry.target, !entry.isIntersecting); });
+  }, { rootMargin: '1200px 0px' });
+  document.querySelectorAll('.stage').forEach(function (stage) { observer.observe(stage); });
 })();`;
 ---
 
@@ -42,8 +48,13 @@ const sleep = `(function () {
     <style is:inline set:html={designCode.css} />
     <script is:inline>
       try {
-        const saved = localStorage.getItem('theme');
-        const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        const legacy = localStorage.getItem('theme');
+        let saved = localStorage.getItem('bedrock-theme');
+        if (saved !== 'light' && saved !== 'dark' && (legacy === 'light' || legacy === 'dark')) {
+          saved = legacy;
+          localStorage.setItem('bedrock-theme', legacy);
+        }
+        const theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       } catch {
@@ -68,7 +79,7 @@ const sleep = `(function () {
 
 <style>
   .top { height: 0; }
-  .under-nav { padding-top: calc(var(--nav-offset) + clamp(20px, 3.5vh, 36px)); }
-  .catalog-footer { padding-bottom: 72px; }
+  .under-nav { width: 100%; padding-top: calc(var(--nav-offset) + clamp(20px, 3.5vh, 36px)); }
+  .catalog-footer { width: 100%; padding-bottom: 72px; }
   body { background: var(--bg); color: var(--ink); }
 </style>

@@ -15,7 +15,24 @@ interface Props {
   lazy?: boolean;
 }
 const { design, id, full = false, lazy = false } = Astro.props;
-const html = lazy ? design.html.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"') : design.html;
+
+// Many designs on one page (catalog grid, "More like this") each ship their own inline
+// <script>. Classic scripts share one global scope, so a top-level `let i` / `const words`
+// in the second design throws "Identifier ... has already been declared" and that demo
+// never runs. Wrapping each script body in a block gives every design its own scope.
+// (Function declarations still reach the page, so inline onclick="..." keeps working.)
+const wrapScripts = (src: string) =>
+  src.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (match, attrs: string, body: string) => {
+    if (/\bsrc\s*=/i.test(attrs)) return match;
+    const type = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i);
+    if (type && !/javascript|ecmascript/i.test(type[1]) ) return match; // json, importmap, module...
+    if (type && /module/i.test(type[1])) return match;
+    if (!body.trim()) return match;
+    return `<script${attrs}>{\n${body}\n}</script>`;
+  });
+
+const withImages = lazy ? design.html.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"') : design.html;
+const html = wrapScripts(withImages);
 ---
 
 {

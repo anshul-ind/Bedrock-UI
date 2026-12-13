@@ -14,6 +14,8 @@ export const categories: Category[] = [
   { id: 'forms', label: 'Forms', kinds: ['component'], description: 'Fields and the pieces around them.' },
   { id: 'status', label: 'Status', kinds: ['component'], description: 'Badges, progress, and other state.' },
   { id: 'blocks', label: 'Blocks', kinds: ['component'], description: 'Larger sections such as heroes and footers.' },
+  { id: 'text', label: 'Text', kinds: ['component'], description: 'Animated text treatments.' },
+  { id: 'cursors', label: 'Cursors', kinds: ['component'], description: 'Pointer effects and cursor treatments.' },
   { id: 'cards', label: 'Cards & Tickets', kinds: ['component'], description: 'Cards, tickets, and similar objects.' },
   { id: 'emails', label: 'Emails', kinds: ['email'], description: 'Email layouts.' },
   { id: 'templates', label: 'Templates', kinds: ['template'], description: 'Full-page website templates.' },

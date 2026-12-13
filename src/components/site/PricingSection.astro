@@ -10,7 +10,7 @@ const paused = !paymentsEnabled();
 const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' ? '✕' : '–');
 ---
 
-<section class="pricing" aria-labelledby="pricing-title">
+<section class="pricing" data-pricing-root data-from={from} data-paused={paused ? '1' : '0'} aria-labelledby="pricing-title">
   <header class="head">
     <p class="eyebrow"><span></span> {pricing.eyebrow} <span></span></p>
     <h2 id="pricing-title">{pricing.titleLead} <span class="text-gradient">{pricing.titleAccent}</span></h2>
@@ -67,17 +67,16 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
 </section>
 <p class="checkout-note" id="checkout-cancelled" hidden>Checkout was cancelled. You can choose a plan again.</p>
 
-<script define:vars={{ from, paused }}>
+<script>
+  import { signInHref, startCheckout } from '../../lib/start-checkout';
+
+  const root = document.querySelector('[data-pricing-root]');
+  const from = root?.getAttribute('data-from') || '';
+  const paused = root?.getAttribute('data-paused') === '1';
   const buttons = [...document.querySelectorAll('[data-plan]')];
   const cancelled = document.querySelector('#checkout-cancelled');
   const params = new URLSearchParams(location.search);
   if (params.get('checkout') === 'cancelled' && cancelled) cancelled.hidden = false;
-
-  const signInHref = (plan) => {
-    const next = new URLSearchParams({ next: '/pricing', plan });
-    if (from) next.set('from', from);
-    return `/sign-in?${next.toString()}`;
-  };
 
   const setError = (plan, text) => {
     const node = document.querySelector(`[data-error-for="${plan}"]`);
@@ -86,39 +85,28 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
     node.textContent = text || '';
   };
 
-  const startCheckout = async (plan, button) => {
+  const beginCheckout = async (plan, button) => {
     if (paused) {
-      setError(plan, "Checkout isn't configured.");
+      const result = await startCheckout(plan, { paused: true });
+      if ('error' in result) setError(plan, result.error);
       return;
     }
     button.disabled = true;
     const previous = button.textContent;
     button.textContent = 'Starting checkout…';
     setError(plan, '');
-    try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan, from: from || undefined }),
-      });
-      const body = await response.json().catch(() => ({}));
-      if (response.status === 401) {
-        location.href = signInHref(plan);
-        return;
-      }
-      if (!response.ok || !body.url) {
-        setError(plan, body.error || 'Could not start checkout.');
-        button.disabled = false;
-        button.textContent = previous;
-        return;
-      }
-      location.href = body.url;
-    } catch {
-      setError(plan, 'Could not start checkout.');
+    const result = await startCheckout(plan, { from: from || undefined });
+    if ('redirect' in result && result.redirect) {
+      location.href = result.redirect;
+      return;
+    }
+    if ('error' in result || !('url' in result)) {
+      setError(plan, 'error' in result ? result.error : 'Could not start checkout.');
       button.disabled = false;
       button.textContent = previous;
+      return;
     }
+    location.href = result.url;
   };
 
   fetch('/api/auth/get-session', { credentials: 'same-origin' })
@@ -143,10 +131,10 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
         button.textContent = signedIn ? 'Get Pro' : 'Sign in to get Pro';
         button.addEventListener('click', () => {
           if (!signedIn) {
-            location.href = signInHref(plan);
+            location.href = signInHref(plan, from || undefined);
             return;
           }
-          startCheckout(plan, button);
+          beginCheckout(plan, button);
         });
       });
       const requested = params.get('plan');
@@ -155,7 +143,7 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
         const button = buttons.find((item) => item.getAttribute('data-plan') === requested);
         if (button) {
           sessionStorage.setItem(key, '1');
-          startCheckout(requested, button);
+          beginCheckout(requested, button);
         }
       }
     })
