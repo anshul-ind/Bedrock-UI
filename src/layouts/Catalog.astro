@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
 import '../styles/site.css';
-import Nav from '../components/landing/Nav.astro';
-import Footer from '../components/site/Footer.astro';
+import '../styles/chrome.css';
+import SiteNav from '../components/chrome/SiteNav.astro';
+import SiteFooter from '../components/chrome/SiteFooter.astro';
 import { codeFor } from '../data/designs';
 
 interface Props {
@@ -63,14 +64,12 @@ const sleep = `(function () {
     </script>
   </head>
   <body>
-    <div class="top">
-      <Nav active={path} />
-    </div>
+    <SiteNav />
     <div class="under-nav">
       <slot />
     </div>
     <div class="catalog-footer">
-      <Footer />
+      <SiteFooter />
     </div>
     <script is:inline set:html={sleep} />
     {designCode.js && <script is:inline set:html={designCode.js} />}
@@ -78,8 +77,7 @@ const sleep = `(function () {
 </html>
 
 <style>
-  .top { height: 0; }
-  .under-nav { width: 100%; padding-top: calc(var(--nav-offset) + clamp(20px, 3.5vh, 36px)); }
+  .under-nav { width: 100%; padding-top: calc(var(--nav-h) + clamp(20px, 3.5vh, 36px)); }
   .catalog-footer { width: 100%; padding-bottom: 72px; }
   body { background: var(--bg); color: var(--ink); }
 </style>

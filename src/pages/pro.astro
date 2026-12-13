@@ -2,8 +2,6 @@
 // The Pro page. Served at /pro/ here; later it can be the home of pro.designs.here.
 // The button goes to the API, which opens a Dodo Payments checkout page.
 import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
 import { designs } from '../data/designs';
 import { site } from '../data/site';
 
@@ -83,8 +81,6 @@ const faqData = {
 
 <Base title="Pro" description="Pro access to designs.here: more designs and blocks, an MCP, and agent skills for better design.">
   <div class="wrap">
-    <Nav />
-
     <header class="pro-head">
       <span class="mono faint">pro.designs.here</span>
       <h1>More designs, plus the tools{' '}<br />to make your agent design well.</h1>
@@ -178,8 +174,6 @@ const faqData = {
       </div>
     </section>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqData)} />
-
-    <Footer />
   </div>
 </Base>
 

@@ -143,7 +143,7 @@ const trendingSlugs = new Set(trendingCatalog.map((item) => item.slug));
     margin-inline: auto;
   }
   .catalog > .frame > * { min-width: 0; }
-  aside { position: sticky; top: calc(var(--nav-offset) + 24px); align-self: start; }
+  aside { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; }
   .eyebrow { margin: 0 0 8px; color: var(--dim); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
   nav { display: grid; gap: 4px; }
   nav button, nav a {
@@ -160,7 +160,7 @@ const trendingSlugs = new Set(trendingCatalog.map((item) => item.slug));
     text-decoration: none;
     cursor: pointer;
   }
-  nav button[aria-pressed='true'] { background: #fff; color: #07080b; font-weight: 600; }
+  nav button[aria-pressed='true'] { background: var(--primary-btn); color: var(--on-primary-btn); font-weight: 600; }
   nav button:hover, nav a:hover { color: var(--ink); }
   header {
     display: flex;
@@ -175,14 +175,16 @@ const trendingSlugs = new Set(trendingCatalog.map((item) => item.slug));
   label input {
     width: min(240px, 46vw);
     padding: 10px 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
     border-radius: 12px;
-    background: #0f0f0f;
-    color: var(--ink);
+    background: var(--field);
+    color: var(--on-field);
+    caret-color: var(--on-field);
     font: inherit;
   }
-  .trending-filter { margin: 0 0 16px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--mute); font: inherit; cursor: pointer; }
-  .trending-filter[aria-pressed='true'] { background: #fff; color: #07080b; }
+  label input::placeholder { color: var(--placeholder); opacity: 1; }
+  .trending-filter { margin: 0 0 16px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--mute); font: inherit; cursor: pointer; }
+  .trending-filter[aria-pressed='true'] { background: var(--primary-btn); color: var(--on-primary-btn); }
   ul#catalog-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

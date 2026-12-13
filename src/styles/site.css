@@ -4,11 +4,11 @@
   --bg: #07080b;
   --ink: #f4f5f7;
   --mute: #9aa0ab;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.18);
   --neon: #7dffb2;
   --blue: #3b6dff;
-  --dim: #6b7078;
+  --dim: #8d939e;
   --paper: #ffffff;
   --paper-ink: #0b0b0e;
   --paper-mute: #55585f;
@@ -17,6 +17,16 @@
   --ok-fg: #7be3a4;
   --ok-ring: rgba(60, 207, 122, 0.4);
   --surface: #0f0f0f;
+  --panel: #0f1014;
+  --on-panel: #f4f5f7;
+  --on-panel-muted: #9aa0ab;
+  --field: #14161c;
+  --on-field: #f4f5f7;
+  --placeholder: #8a909b;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --primary-btn: #ffffff;
+  --on-primary-btn: #07080b;
   --grad-accent: linear-gradient(90deg, #6ee7d8, #3b82f6);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nav-offset: 72px;
@@ -29,12 +39,12 @@
   color-scheme: light;
   --bg: #f7f7f8;
   --ink: #16171a;
-  --mute: #62656d;
-  --line: rgba(10, 12, 16, 0.10);
-  --line-strong: rgba(10, 12, 16, 0.18);
+  --mute: #52565f;
+  --line: rgba(10, 12, 16, 0.12);
+  --line-strong: rgba(10, 12, 16, 0.22);
   --neon: #16895c;
   --blue: #315fd7;
-  --dim: #777b84;
+  --dim: #55585f;
   --paper: #ffffff;
   --paper-ink: #0b0b0e;
   --paper-mute: #55585f;
@@ -43,6 +53,16 @@
   --ok-fg: #16764a;
   --ok-ring: rgba(22, 135, 89, 0.28);
   --surface: #ffffff;
+  --panel: #ffffff;
+  --on-panel: #111215;
+  --on-panel-muted: #52565f;
+  --field: #f3f4f6;
+  --on-field: #111215;
+  --placeholder: #5f646d;
+  --border: rgba(10, 12, 16, 0.12);
+  --border-strong: rgba(10, 12, 16, 0.22);
+  --primary-btn: #0a0a0c;
+  --on-primary-btn: #ffffff;
 }
 
 .text-gradient {
@@ -117,6 +137,20 @@ body {
   color: var(--ink);
   font: 400 16px/1.5 'Inter Tight', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  color: var(--on-field);
+  caret-color: var(--on-field);
+  background-color: var(--field);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 :focus-visible {

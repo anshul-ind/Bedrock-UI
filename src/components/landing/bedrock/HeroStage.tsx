@@ -104,8 +104,8 @@ function heroScale(narrow: boolean) {
 
 function layoutCards(offset: number, half: number, widths: number[], scale: number, narrow: boolean): (Placed | null)[] {
   const count = widths.length;
-  const gap = clamp(8 * scale + 2, 8, 11);
-  const pitches = widths.map((width) => width * 0.97 + gap);
+  const gap = clamp(10 * scale, 6, 12);
+  const pitches = widths.map((width) => width * 0.94 + gap);
   const total = pitches.reduce((sum, pitch) => sum + pitch, 0) || 1;
   let local = ((offset % total) + total) % total;
   let cursor = 0;
@@ -123,21 +123,26 @@ function layoutCards(offset: number, half: number, widths: number[], scale: numb
   const metrics = (x: number, width: number) => {
     const t = clamp(x / half, -1.2, 1.2);
     const abs = Math.abs(t);
-    const sized = 0.8 + 0.34 * smoothstep(0, 1, abs);
+    const sized = 0.8 + (1.14 - 0.8) * smoothstep(0, 1, abs);
     let degrees = 14 * abs + 54 * smoothstep(0.55, 1.1, abs) ** 1.2;
     if (narrow) degrees = Math.min(degrees, 40);
     const rot = -Math.sign(t) * degrees;
+    const z = -(1 - Math.min(abs, 1)) * 90;
+    const persp = 1100 / (1100 - z);
+    const rad = (degrees * Math.PI) / 180;
+    const wScaled = width * sized;
     const stretch = abs > 0.78 ? 1.06 : 1;
-    const projected = width * sized * stretch * Math.max(Math.cos((rot * Math.PI) / 180), 0.55);
-    return { t, abs, sized, rot, stretch, projected };
+    const projected = wScaled * Math.max(Math.cos(rad), 0.55);
+    return { t, abs, sized, rot, z, persp, stretch, projected };
   };
 
   const stepTo = (fromX: number, direction: number, fromWidth: number, toWidth: number) => {
     let next = fromX + direction * (fromWidth * 0.9 + gap + toWidth * 0.9);
     for (let pass = 0; pass < 14; pass += 1) {
-      const from = metrics(fromX, fromWidth).projected;
-      const to = metrics(next, toWidth).projected;
-      const placed = fromX + direction * (from / 2 + gap + to / 2);
+      const mFrom = metrics(fromX, fromWidth);
+      const mTo = metrics(next, toWidth);
+      const avgPersp = (mFrom.persp + mTo.persp) / 2;
+      const placed = fromX + direction * (mFrom.projected / 2 + gap / avgPersp + mTo.projected / 2);
       if (Math.abs(placed - next) < 0.02) return placed;
       next = placed;
     }
@@ -153,12 +158,12 @@ function layoutCards(offset: number, half: number, widths: number[], scale: numb
 
   const placed: (Placed | null)[] = Array(count * 2).fill(null);
   const paint = (logical: number, x: number, copy: number) => {
-    const { t, abs, sized, rot, stretch } = metrics(x, widths[logical]);
+    const { t, abs, sized, rot, z, stretch } = metrics(x, widths[logical]);
     const fade = smoothstep(0.78, 1.15, abs);
     placed[logical + copy * count] = {
       x,
       y: -(abs ** 2) * 26 * scale,
-      z: -(1 - Math.min(abs, 1)) * 90,
+      z,
       rot,
       s: sized,
       t,
@@ -242,10 +247,11 @@ export default function HeroStage({ cards, price }: { cards: Card[]; price: numb
         node.style.filter = card.blur > 0.2
           ? `blur(${card.blur.toFixed(2)}px) saturate(1.25) brightness(1.04)`
           : 'none';
-        node.style.transform = `translate3d(calc(-50% + ${card.x.toFixed(2)}px), calc(-50% + ${card.y.toFixed(2)}px), ${card.z.toFixed(2)}px) rotateY(${card.rot.toFixed(2)}deg) scale(${card.s.toFixed(3)}) scaleX(${card.stretch})`;
+        node.style.transform = `translate3d(calc(-50% + ${card.x.toFixed(2)}px), calc(-50% + ${card.y.toFixed(2)}px), ${card.z.toFixed(2)}px) rotateY(${card.rot.toFixed(2)}deg) scale(${card.s.toFixed(3)})`;
         const streak = node.querySelector<HTMLElement>('[data-streak]');
         if (streak) {
           streak.style.opacity = String(card.streak);
+          streak.style.transform = card.streak > 0 ? `scaleX(${card.stretch})` : 'none';
           streak.style.background = card.t >= 0
             ? 'linear-gradient(90deg, rgba(90, 150, 255, 0.9), rgba(255, 150, 70, 0.95))'
             : 'linear-gradient(90deg, rgba(255, 150, 70, 0.95), rgba(90, 150, 255, 0.9))';

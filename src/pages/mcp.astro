@@ -2,8 +2,6 @@
 // The MCP page: what the designs.here MCP is, how to add it to an AI coding agent,
 // and what it can do. A short reel shows it at work, using the real designs.
 import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
 import Stage from '../components/Stage.astro';
 import { designs, getDesign } from '../data/designs';
 import { site } from '../data/site';
@@ -75,8 +73,6 @@ const asks = [
 
 <Base title="MCP" description="The designs.here MCP lets your AI coding agent find a design and put it straight into your project." withDesigns>
   <div class="wrap">
-    <Nav />
-
     <header class="mcp-head">
       <span class="badge mcp-soon">New</span>
       <h1>Your agent, with our designs.</h1>
@@ -192,8 +188,6 @@ const asks = [
         <a class="btn" href="/account/#licence" data-mcp-key hidden>Your licence key</a>
       </div>
     </section>
-
-    <Footer />
   </div>
 </Base>
 

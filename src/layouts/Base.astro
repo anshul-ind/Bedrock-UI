@@ -5,6 +5,9 @@ import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/inter/opsz.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
+import '../styles/chrome.css';
+import SiteNav from '../components/chrome/SiteNav.astro';
+import SiteFooter from '../components/chrome/SiteFooter.astro';
 import Notch from '../components/Notch.astro';
 // Parts kept out of the public repository (src/private). The site builds without them.
 const privateParts = import.meta.glob('../private/*.astro', { eager: true }) as Record<string, { default: any }>;
@@ -167,7 +170,11 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
     {withDesigns && <style is:inline set:html={designCode.css} />}
   </head>
   <body>
-    <slot />
+    {!bare && <SiteNav />}
+    <div class={!bare ? 'under-nav' : undefined} style={!bare ? 'padding-top: var(--nav-h);' : undefined}>
+      <slot />
+    </div>
+    {!bare && <SiteFooter />}
     {
       !bare && (
         <>

@@ -1,6 +1,8 @@
 ---
 import '../styles/site.css';
-import Nav from '../components/landing/Nav.astro';
+import '../styles/chrome.css';
+import SiteNav from '../components/chrome/SiteNav.astro';
+import SiteFooter from '../components/chrome/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -48,15 +50,16 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </script>
   </head>
   <body>
-    <div class="top">
-        <Nav active={path} />
+    <SiteNav />
+    <div class="under-nav">
+      <slot />
     </div>
-    <slot />
+    <SiteFooter />
   </body>
 </html>
 
 <style>
-  .top {
-    padding: 20px 16px 0;
+  .under-nav {
+    padding-top: var(--nav-h);
   }
 </style>

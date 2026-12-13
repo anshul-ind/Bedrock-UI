@@ -101,16 +101,18 @@ const open = site.sponsors.spotsTotal - site.sponsors.spotsTaken;
     height: 48px;
     padding: 0 18px;
     border-radius: 999px;
-    background: #fff;
-    color: #141414;
+    background: var(--primary-btn);
+    color: var(--on-primary-btn);
     font-weight: 650;
     text-decoration: none;
   }
   .mock {
     margin: 48px 0;
     padding: 28px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
     border-radius: 28px;
+    background: var(--panel);
+    color: var(--on-panel);
   }
   .bar, .cards {
     display: flex;
@@ -121,7 +123,7 @@ const open = site.sponsors.spotsTotal - site.sponsors.spotsTaken;
   .bar b, .bar span, .bar em, .bar u {
     height: 18px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--field);
   }
   .bar b { width: 18px; border-radius: 6px; }
   .bar span { width: 48px; }
@@ -132,21 +134,23 @@ const open = site.sponsors.spotsTotal - site.sponsors.spotsTaken;
     height: 48px;
     place-items: center;
     border-radius: 50%;
-    background: #151515;
-    color: var(--dim);
+    background: var(--field);
+    color: var(--on-panel-muted);
     font-size: 11px;
   }
   .hot { outline: 2px solid #e2b340; }
-  .bar s { border: 1px dashed rgba(255, 255, 255, 0.3); }
-  .bar u { width: 64px; background: #fff; }
+  .bar s { border: 1px dashed var(--border-strong); }
+  .bar u { width: 64px; background: var(--primary-btn); }
   .cards { margin-top: 18px; }
   .cards span {
     flex: 1;
     min-height: 180px;
     aspect-ratio: 4 / 3;
     padding: 22px;
+    border: 1px solid var(--border);
     border-radius: 16px;
-    background: #111;
+    background: var(--field);
+    color: var(--on-panel);
   }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 767px) {
@@ -161,12 +165,13 @@ const open = site.sponsors.spotsTotal - site.sponsors.spotsTaken;
   }
   .benefits article, details {
     padding: 18px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--border);
     border-radius: 22px;
-    background: rgba(15, 15, 15, 0.95);
+    background: var(--panel);
+    color: var(--on-panel);
   }
-  h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
-  article p, details p { margin: 0; color: var(--mute); font-size: 16px; }
+  h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; color: var(--on-panel); }
+  article p, details p { margin: 0; color: var(--on-panel-muted); font-size: 16px; }
   .faq { display: grid; gap: 12px; margin-top: 48px; }
   .faq h2 { text-align: center; font-size: 32px; }
   summary { font-weight: 600; cursor: pointer; }

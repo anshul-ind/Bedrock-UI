@@ -1,6 +1,6 @@
 ---
 import Landing from '../layouts/Landing.astro';
-import LandingNav from '../components/landing/bedrock/LandingNav.astro';
+import SiteNav from '../components/chrome/SiteNav.astro';
 import HeroStage from '../components/landing/bedrock/HeroStage';
 import LibrarySection from '../components/landing/bedrock/LibrarySection.astro';
 import ComponentStage from '../components/landing/bedrock/ComponentStage';
@@ -8,21 +8,29 @@ import StoryStage from '../components/landing/bedrock/StoryStage';
 import GalleryStage from '../components/landing/bedrock/GalleryStage';
 import PricingBand from '../components/landing/bedrock/PricingBand.astro';
 import LandingFaq from '../components/landing/bedrock/LandingFaq.astro';
-import LandingFooter from '../components/landing/bedrock/LandingFooter.astro';
+import SiteFooter from '../components/chrome/SiteFooter.astro';
 import { catalog, itemHref } from '../content/catalog';
 import { pricing } from '../content/pricing';
 
 const title = 'Bedrock UI';
 const description = 'Browse a library of UI kits, components and backgrounds. Preview them live, copy one prompt, and let your agent build it.';
 const posters = catalog.filter((item) => item.poster);
-const cards = [
-  ...posters.filter((item) => item.kind === 'template').slice(0, 10),
-  ...posters.filter((item) => item.kind === 'background').slice(0, 8),
-].slice(0, 18).map((item) => ({
+const heroArt = [
+  { href: '/components', image: '/media/hero/hero-01.png', title: 'Pane of glass' },
+  { href: '/components', image: '/media/hero/hero-03.jpg', title: 'ASCII portrait' },
+  { href: '/components', image: '/media/hero/hero-04.jpg', title: 'Character bloom' },
+  { href: '/backgrounds', image: '/media/hero/hero-05.png', title: 'Chromatic strata' },
+  { href: '/backgrounds', image: '/media/hero/hero-06.jpg', title: 'Ember gaze' },
+  { href: '/components', image: '/media/hero/hero-07.png', title: 'Pixel flora' },
+  { href: '/components', image: '/media/hero/hero-08.png', title: 'Chrome orb' },
+  { href: '/components', image: '/media/hero/hero-09.jpg', title: 'Sakura Ronin' },
+];
+const templateCards = posters.filter((item) => item.kind === 'template').slice(0, 8).map((item) => ({
   href: itemHref(item),
   image: item.poster as string,
   title: item.name,
 }));
+const cards = heroArt.flatMap((art, i) => (templateCards[i] ? [art, templateCards[i]] : [art])).slice(0, 16);
 const monthly = pricing.plans.find((plan) => plan.id === 'monthly')?.price ?? 29;
 const chipFor = (category: string) => (category === 'Templates' ? 'Template' : category === 'Backgrounds' ? 'Background' : category);
 const library = catalog
@@ -70,7 +78,7 @@ const gallery = [
 ---
 
 <Landing title={title} description={description}>
-  <LandingNav />
+  <SiteNav />
   <main class="landing">
     <HeroStage client:load cards={cards} price={monthly} />
     <LibrarySection items={library} />
@@ -80,5 +88,5 @@ const gallery = [
     <PricingBand />
     <LandingFaq />
   </main>
-  <LandingFooter />
+  <SiteFooter />
 </Landing>

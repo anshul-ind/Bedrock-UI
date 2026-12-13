@@ -66,6 +66,8 @@ const cardDesign =
 </a>
 
 <script>
+  import { mountLiveCards } from '../../lib/live-cards';
+
   const mountImages = (root: ParentNode = document) => {
     root.querySelectorAll<HTMLImageElement>('.catalog-card img[data-card-image]').forEach((img) => {
       if (!img.dataset.baseSrc) img.dataset.baseSrc = img.dataset.src ?? '';
@@ -93,25 +95,8 @@ const cardDesign =
       }
       if (!img.hasAttribute('src')) img.src = img.dataset.src ?? '';
     });
-    root.querySelectorAll<HTMLVideoElement>('.catalog-card video[data-card-video]').forEach((video) => {
-      if (video.dataset.mounted) return;
-      video.dataset.mounted = '1';
-      video.poster = video.dataset.poster ?? '';
-      video.addEventListener('loadeddata', () => video.closest('.stage-wrap')?.querySelector('.media-skeleton')?.remove(), { once: true });
-      video.addEventListener('error', () => {
-        const attempts = Number(video.dataset.attempt ?? '0');
-        if (attempts < 3) {
-          const delays = [400, 1000, 2500];
-          video.dataset.attempt = String(attempts + 1);
-          window.setTimeout(() => {
-            if (!video.isConnected) return;
-            video.src = `${video.dataset.src}?retry=${Date.now()}`;
-            video.load();
-          }, delays[attempts]);
-        } else if (import.meta.env.DEV) console.warn('[catalog] video failed after retries:', video.dataset.slug, video.currentSrc);
-      });
-    });
   };
+
   const fitLiveCards = () => {
     document.querySelectorAll<HTMLElement>('[data-fit-card]').forEach((fitCard) => {
       const frame = fitCard.parentElement;
@@ -130,152 +115,7 @@ const cardDesign =
   document.querySelectorAll<HTMLElement>('.stage-wrap[data-preview="fit"]').forEach((frame) => fitObserver.observe(frame));
   document.fonts?.ready.then(fitLiveCards);
   window.addEventListener('resize', fitLiveCards, { passive: true });
-  // ---- Card videos: play everything on screen or within ~1.5 screens of it ----
-  // Far-away videos are paused (this is what removes the lag with 50+ cards); they start
-  // again before they scroll into view, so the user never sees a frozen card.
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const NEAR_MARGIN = '1200px 0px'; // how far outside the screen videos keep playing
-  const LOAD_BATCH = 4;              // how many files may download at the same time
-  const startedVideos = new Set<HTMLVideoElement>();
-  const waiting: HTMLVideoElement[] = [];
-  let loadingNow = 0;
 
-  const startVideo = (video: HTMLVideoElement) =>
-    new Promise<void>((resolve) => {
-      let finished = false;
-      const done = () => { if (!finished) { finished = true; resolve(); } };
-      video.addEventListener('loadeddata', done, { once: true });
-      video.addEventListener('error', done, { once: true });
-      window.setTimeout(done, 8000); // never block the queue on a slow file
-      video.muted = true;
-      video.loop = true;
-      video.autoplay = true; // so retries after an error also start playing
-      video.preload = 'auto';
-      if (!video.src) { video.src = video.dataset.src ?? ''; video.load(); }
-      video.play().catch(() => {});
-    });
-
-  const pumpVideos = () => {
-    while (loadingNow < LOAD_BATCH && waiting.length) {
-      const video = waiting.shift()!;
-      delete video.dataset.waiting;
-      if (!video.isConnected || video.dataset.near !== '1') continue; // scrolled far away meanwhile
-      loadingNow++;
-      startedVideos.add(video);
-      startVideo(video).finally(() => { loadingNow--; pumpVideos(); });
-    }
-  };
-
-  const nearObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      const video = entry.target as HTMLVideoElement;
-      if (entry.isIntersecting && !reducedMotion.matches) {
-        video.dataset.near = '1';
-        if (startedVideos.has(video)) {
-          if (!document.hidden) video.play().catch(() => {});
-        } else if (!video.dataset.waiting) {
-          video.dataset.waiting = '1';
-          waiting.push(video);
-        }
-      } else {
-        video.dataset.near = '0';
-        if (startedVideos.has(video)) video.pause();
-      }
-    });
-    pumpVideos();
-  }, { rootMargin: NEAR_MARGIN });
-
-  const mountVideos = (root: ParentNode = document) => {
-    root.querySelectorAll<HTMLVideoElement>('.catalog-card video[data-card-video]').forEach((video) => {
-      if (video.dataset.observed) return;
-      video.dataset.observed = '1';
-      nearObserver.observe(video);
-    });
-  };
-
-  document.addEventListener('visibilitychange', () => {
-    startedVideos.forEach((video) => {
-      if (!video.isConnected) { startedVideos.delete(video); return; }
-      if (document.hidden) video.pause();
-      else if (video.dataset.near === '1') video.play().catch(() => {});
-    });
-  });
-  reducedMotion.addEventListener?.('change', () => {
-    if (reducedMotion.matches) startedVideos.forEach((video) => video.pause());
-    else startedVideos.forEach((video) => { if (video.dataset.near === '1') video.play().catch(() => {}); });
-  });
-  // Cards added later (filter/search/pagination): observe their videos too.
-  let videoScan = 0;
-  new MutationObserver(() => {
-    window.clearTimeout(videoScan);
-    videoScan = window.setTimeout(() => mountVideos(), 200);
-  }).observe(document.body, { childList: true, subtree: true });
-
-  // ---- Ambient demo driver ----
-  // Many previews (toggle, tabs, dock, googly eyes, download button...) only move when someone
-  // hovers or clicks. In the grid nobody does, so this plays those interactions by itself,
-  // only for previews that are awake (near the screen).
-  const glide = (from: number, to: number, ms: number, step: (v: number) => void, done?: () => void) => {
-    const t0 = performance.now();
-    const frame = (now: number) => {
-      const p = Math.min(1, (now - t0) / ms);
-      step(from + (to - from) * p);
-      if (p < 1) requestAnimationFrame(frame);
-      else done?.();
-    };
-    requestAnimationFrame(frame);
-  };
-  const playStage = (stage: HTMLElement, n: number) => {
-    const pick = (sel: string) => {
-      const list = stage.querySelectorAll<HTMLElement>(sel);
-      return list.length ? list[n % list.length] : null;
-    };
-    // Things that change when clicked: switches, tabs, nav rows, billing switch, the card ring.
-    pick('.dh-toggle, .dh-check, .dh-seg button, .dh-sidenav a, .dh-pricing-switch button, .dh-ring-steps [data-ring-step="1"]')?.click();
-    // The download button runs its progress ring.
-    const download = stage.querySelector<HTMLElement>('.sx-nm');
-    if (download && n % 3 === 0) download.click();
-    // The googly eyes follow a pointer that circles the button, and blink now and then.
-    const eyes = stage.querySelector<HTMLElement>('.sx-eyes-btn');
-    if (eyes) {
-      const r = eyes.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      glide(0, Math.PI * 2, 1800, (a) =>
-        window.dispatchEvent(new PointerEvent('pointermove', { clientX: cx + Math.cos(a) * 220, clientY: cy + Math.sin(a) * 120 })),
-      );
-      if (n % 2 === 0) eyes.click();
-    }
-    // The dock swells as a pointer sweeps across it.
-    const dock = stage.querySelector<HTMLElement>('.dh-dock');
-    if (dock) {
-      const r = dock.getBoundingClientRect();
-      const y = r.top + r.height / 2;
-      glide(r.left, r.right, 1600, (x) =>
-        dock.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true })),
-        () => dock.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' })),
-      );
-    }
-    // Sliders move.
-    const slider = stage.querySelector<HTMLInputElement>('.dh-slider');
-    if (slider) {
-      slider.value = String(20 + ((n * 37) % 70));
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  };
-  // Clicks made by this driver must never open the card's link.
-  document.addEventListener('click', (event) => {
-    if (!event.isTrusted && (event.target as Element | null)?.closest?.('.catalog-card')) event.preventDefault();
-  });
-  let ambientTick = 0;
-  window.setInterval(() => {
-    if (document.hidden || reducedMotion.matches) return;
-    ambientTick += 1;
-    document.querySelectorAll<HTMLElement>('.catalog-card .stage:not([data-asleep])').forEach((stage, i) => playStage(stage, ambientTick + i));
-  }, 2400);
-
-  // Live demos are put to sleep / woken by the page layout (data-asleep, 1200px margin).
-  // Safety net: hide any leftover demo text inside fill cards (keeps only .card-headline)
   const stripDemoText = () => {
     document.querySelectorAll<HTMLElement>('.fill-visual').forEach((box) => {
       const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
@@ -289,8 +129,10 @@ const cardDesign =
     });
   };
   const textObserver = new MutationObserver(() => stripDemoText());
+
   const mountCards = (root: ParentNode = document) => {
-    mountVideos(root);
+    mountImages(root);
+    mountLiveCards(root);
     root.querySelectorAll<HTMLElement>('.stage-wrap[data-preview="fit"]').forEach((frame) => fitObserver.observe(frame));
     root.querySelectorAll<HTMLElement>('.fill-visual').forEach((box) => {
       if (box.dataset.textObserved) return;
@@ -300,17 +142,28 @@ const cardDesign =
     stripDemoText();
     fitLiveCards();
   };
-  document.addEventListener('astro:page-load', () => mountCards());
-  mountImages();
+
   mountCards();
-  document.addEventListener('astro:page-load', () => mountImages());
-  document.addEventListener('astro:before-preparation', () => {
-  });
-  window.addEventListener('pageshow', () => mountImages());
+  document.addEventListener('astro:page-load', () => mountCards());
+  window.addEventListener('pageshow', () => mountCards());
 </script>
 
 <style>
-  .catalog-card { display: block; min-width: 0; color: inherit; text-decoration: none; }
+  .catalog-card {
+    display: block;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    contain: layout style;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 200px;
+  }
+  .catalog-card:not(.is-live) :global(.stage *) {
+    animation-play-state: paused !important;
+  }
+  .catalog-card.is-live :global(.stage *) {
+    animation-play-state: running;
+  }
   .stage-wrap {
     container-type: inline-size;
     position: relative;

@@ -1,7 +1,8 @@
 ---
 import '../styles/site.css';
-import Nav from '../components/landing/Nav.astro';
-import Footer from '../components/site/footer.astro';
+import '../styles/chrome.css';
+import SiteNav from '../components/chrome/SiteNav.astro';
+import SiteFooter from '../components/chrome/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -52,19 +53,14 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </script>
   </head>
   <body>
-    <div class="top">
-      <Nav active={path} />
-    </div>
+    <SiteNav />
     <div class={bleed ? 'bleed' : 'under-nav'}>
       <slot />
     </div>
-    <Footer/>
-
- 
+    <SiteFooter />
   </body>
 </html>
 
 <style>
-  .top { height: 0; }
-  .under-nav { padding-top: calc(var(--nav-offset) + clamp(20px, 3.5vh, 36px)); }
+  .under-nav { padding-top: var(--nav-h); }
 </style>
