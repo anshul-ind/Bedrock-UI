@@ -92,13 +92,23 @@ function text(value: unknown): string | null {
   return typeof value === 'string' && value ? value : null;
 }
 
+function userIdByEmail(email: string | null): string | null {
+  if (!email) return null;
+  try {
+    const row = db.prepare('SELECT id FROM user WHERE lower(email) = lower(?) LIMIT 1').get(email) as { id: string } | undefined;
+    return row?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function applyDodoEvent(type: string, data: unknown) {
   const row = asRecord(data);
   const metadata = asRecord(row.metadata);
   const customer = asRecord(row.customer);
   const checkoutId = text(row.checkout_session_id);
   const pending = checkoutOwner(checkoutId);
-  const userId = text(metadata.userId) ?? pending?.user_id ?? null;
+  const userId = text(metadata.userId) ?? pending?.user_id ?? userIdByEmail(text(customer.email));
   const customerId = text(customer.customer_id);
   const planMeta = text(metadata.plan);
   const plan = planMeta === 'monthly' || planMeta === 'yearly' || planMeta === 'lifetime' ? planMeta : pending?.plan ?? planFromProduct(text(row.product_id));
@@ -123,12 +133,20 @@ export function applyDodoEvent(type: string, data: unknown) {
     return;
   }
 
-  if (type === 'subscription.on_hold' || type === 'subscription.cancelled') {
+  if (type === 'subscription.on_hold' || type === 'subscription.cancelled' || type === 'subscription.failed') {
     db.prepare(`
       UPDATE subscriptions
       SET status = ?, period_end = COALESCE(?, period_end), updated_at = ?
       WHERE provider_subscription_id = ?
-    `).run(type === 'subscription.on_hold' ? 'on_hold' : 'cancelled', text(row.next_billing_date), now, text(row.subscription_id));
+    `).run(type === 'subscription.cancelled' ? 'cancelled' : 'on_hold', text(row.next_billing_date), now, text(row.subscription_id));
+    return;
+  }
+
+  if (type === 'payment.failed') {
+    const subscriptionId = text(row.subscription_id) ?? (Array.isArray(row.subscription_ids) ? text(row.subscription_ids[0]) : null);
+    if (subscriptionId) {
+      db.prepare(`UPDATE subscriptions SET status = 'on_hold', updated_at = ? WHERE provider_subscription_id = ?`).run(now, subscriptionId);
+    }
     return;
   }
 

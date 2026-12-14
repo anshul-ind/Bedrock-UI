@@ -53,7 +53,7 @@ const unitFor = (id: PlanId, billed: string) => {
 </section>
 
 <script>
-  import { startCheckout } from '../../../lib/start-checkout';
+  import { triggerCheckoutButton } from '../../../lib/start-checkout';
 
   const root = document.querySelector('[data-landing-pricing]');
   if (root) {
@@ -65,25 +65,13 @@ const unitFor = (id: PlanId, billed: string) => {
       node.textContent = text;
     };
     root.querySelectorAll('[data-landing-plan]').forEach((button) => {
-      button.addEventListener('click', async () => {
+      button.addEventListener('click', () => {
         if (!(button instanceof HTMLButtonElement)) return;
         const plan = button.getAttribute('data-landing-plan') || '';
-        const previous = button.textContent;
-        button.disabled = true;
-        button.textContent = 'Starting checkout…';
-        setError(plan, '');
-        const result = await startCheckout(plan, { paused });
-        if ('redirect' in result && result.redirect) {
-          location.href = result.redirect;
-          return;
-        }
-        if ('url' in result) {
-          location.href = result.url;
-          return;
-        }
-        setError(plan, result.error);
-        button.disabled = false;
-        button.textContent = previous;
+        triggerCheckoutButton(button, plan, {
+          paused,
+          onError: (msg) => setError(plan, msg),
+        });
       });
     });
   }

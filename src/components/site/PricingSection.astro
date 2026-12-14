@@ -68,7 +68,7 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
 <p class="checkout-note" id="checkout-cancelled" hidden>Checkout was cancelled. You can choose a plan again.</p>
 
 <script>
-  import { signInHref, startCheckout } from '../../lib/start-checkout';
+  import { signInHref, triggerCheckoutButton } from '../../lib/start-checkout';
 
   const root = document.querySelector('[data-pricing-root]');
   const from = root?.getAttribute('data-from') || '';
@@ -85,29 +85,12 @@ const mark = (state: FeatureState) => (state === 'yes' ? '✓' : state === 'no' 
     node.textContent = text || '';
   };
 
-  const beginCheckout = async (plan, button) => {
-    if (paused) {
-      const result = await startCheckout(plan, { paused: true });
-      if ('error' in result) setError(plan, result.error);
-      return;
-    }
-    button.disabled = true;
-    const previous = button.textContent;
-    button.textContent = 'Starting checkout…';
-    setError(plan, '');
-    const result = await startCheckout(plan, { from: from || undefined });
-    if ('redirect' in result && result.redirect) {
-      location.href = result.redirect;
-      return;
-    }
-    if ('error' in result || !('url' in result)) {
-      setError(plan, 'error' in result ? result.error : 'Could not start checkout.');
-      button.disabled = false;
-      button.textContent = previous;
-      return;
-    }
-    location.href = result.url;
-  };
+  const beginCheckout = (plan, button) =>
+    triggerCheckoutButton(button, plan, {
+      from: from || undefined,
+      paused,
+      onError: (msg) => setError(plan, msg),
+    });
 
   fetch('/api/auth/get-session', { credentials: 'same-origin' })
     .then((response) => (response.ok ? response.json() : null))
