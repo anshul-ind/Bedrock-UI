@@ -1,14 +1,16 @@
+import { legal } from '../config/legal';
+
 export const site = {
-  brand: 'Bedrock UI',
+  brand: legal.brand,
   wordmark: 'Bedrock',
   siteDomain: 'bedrock.example',
-  supportEmail: import.meta.env.PUBLIC_SUPPORT_EMAIL ?? 'support@example.com',
-  legalUpdated: '2 December 2026',
+  supportEmail: import.meta.env.PUBLIC_SUPPORT_EMAIL ?? legal.email,
+  legalUpdated: legal.legalUpdated,
   socials: [
     { name: 'Instagram', href: '' },
     { name: 'X', href: '' },
     { name: 'YouTube', href: '' },
-    { name: 'Email', href: 'mailto:support@example.com' },
+    { name: 'Email', href: `mailto:${legal.email}` },
   ],
   video: null as null | { href: string; title: string; length: string },
   cta: {

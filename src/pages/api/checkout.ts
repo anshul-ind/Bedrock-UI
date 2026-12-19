@@ -33,8 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
     return Response.json({ error: 'Choose Monthly, Yearly, or Lifetime.' }, { status: 400 });
   }
   const productId = productIdFor(plan);
-  if (!productId || !process.env.DODO_PAYMENTS_API_KEY) return notConfigured();
-
+ if (!productId) return notConfigured();
   const from = safeFrom(body?.from);
   const base = appBase();
   const success = new URL('/account', base);
@@ -57,14 +56,25 @@ export const POST: APIRoute = async ({ request }) => {
     }
     rememberCheckout(checkout.session_id, session.user.id, plan);
     return Response.json({ url: checkout.checkout_url });
-  } catch (error) {
-    // Keep the details in the server log, not in the visitor's browser.
-    console.error('[checkout] could not start checkout:', error);
-    // While developing, show the real reason under the button. Visitors never see it.
-    const reason = error instanceof Error ? error.message : String(error);
-    return Response.json(
-      { error: import.meta.env.DEV ? `Checkout failed: ${reason}` : 'Could not start checkout. Please try again.' },
-      { status: 502 },
-    );
-  }
+ } catch (error) {
+  const e = error as {
+    status?: number;
+    name?: string;
+    message?: string;
+  };
+
+  console.error('[DODO CHECKOUT ERROR]', {
+    status: e.status,
+    name: e.name,
+    message: e.message,
+  });
+
+  return Response.json(
+    {
+      error: 'Checkout failed.',
+      code: e.status ?? 500,
+    },
+    { status: 502 },
+  );
+}
 };

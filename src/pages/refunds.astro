@@ -1,17 +1,36 @@
 ---
 import Site from '../layouts/Site.astro';
 import LegalArticle from '../components/site/LegalArticle.astro';
-import { site } from '../content/site';
+import { legal } from '../config/legal';
+
+const mail = `mailto:${legal.email}`;
 ---
 
-<Site title="Refunds · Bedrock UI" description="Draft refund note for Bedrock UI.">
-  <LegalArticle title="Refunds" draft>
+<Site title="Refund Policy · Bedrock UI" description="Refund, cancellation, and upgrade rules for Bedrock UI plans.">
+  <LegalArticle title="Refund Policy" updated={legal.legalUpdated}>
+    <h2>1. All sales are final</h2>
     <p>
-      This page is a placeholder. No Bedrock UI refund policy is configured in the repository, so no refund rule is stated here.
-      Write to <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> until a reviewed policy replaces this note.
+      Because {legal.brand} provides immediate digital access to source code and templates, all sales are final. We do not offer refunds for change of mind, unused time, or the remainder of a cancelled billing period.
     </p>
+
+    <h2>2. Cancelling a subscription</h2>
     <p>
-      The existing <a href="/terms">terms</a> and <a href="/privacy">privacy</a> pages are the designs.here agreement and are left unchanged.
+      You can cancel a Monthly or Yearly subscription at any time to stop the next renewal. Your access continues until the end of the current paid billing period.
+    </p>
+
+    <h2>3. Duplicate, wrong, or undelivered access</h2>
+    <p>
+      If you were charged twice, billed an incorrect amount, or paid access never arrived due to a fault on our side, email <a href={mail}>{legal.email}</a> and we will correct or refund the erroneous charge.
+    </p>
+
+    <h2>4. Upgrades</h2>
+    <p>
+      Upgrading to a higher plan starts immediately and stops your previous subscription from renewing. No partial credit or refund is issued for unused time on the previous plan.
+    </p>
+
+    <h2>5. Exceptions</h2>
+    <p>
+      If we discontinue the service or close your account through no fault of your own, we will refund your unused prepaid time. Nothing in this policy limits any mandatory refund or cancellation rights required by applicable law.
     </p>
   </LegalArticle>
 </Site>

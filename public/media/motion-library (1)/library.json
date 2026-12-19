@@ -1,0 +1,310 @@
+[
+  {
+    "slug": "dither-drift",
+    "title": "Dither Drift",
+    "category": "Backgrounds",
+    "tags": [
+      "canvas",
+      "dither",
+      "pixel",
+      "background",
+      "loop"
+    ],
+    "summary": "Soft clouds built from square dots, drifting upward on warm paper. Ordered (Bayer) dithering of an animated wave field.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/dither-drift/index.html",
+      "video": "components/dither-drift/video.mp4",
+      "poster": "components/dither-drift/poster.jpg",
+      "prompt": "components/dither-drift/prompt.md"
+    }
+  },
+  {
+    "slug": "marker-highlight",
+    "title": "Marker Highlight",
+    "category": "Text animations",
+    "tags": [
+      "text",
+      "highlight",
+      "reveal",
+      "serif",
+      "quote"
+    ],
+    "summary": "A sentence rises in word by word, then three key words get a marker-pen highlight that sweeps in and wipes out.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/marker-highlight/index.html",
+      "video": "components/marker-highlight/video.mp4",
+      "poster": "components/marker-highlight/poster.jpg",
+      "prompt": "components/marker-highlight/prompt.md"
+    }
+  },
+  {
+    "slug": "dot-matrix-morph",
+    "title": "Dot Matrix Morph",
+    "category": "Shapes",
+    "tags": [
+      "canvas",
+      "halftone",
+      "morph",
+      "shapes",
+      "sdf"
+    ],
+    "summary": "A 64-column grid of dots that swells into a circle, morphs to a rounded square, then a ring, and back. A warm light band sweeps across.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/dot-matrix-morph/index.html",
+      "video": "components/dot-matrix-morph/video.mp4",
+      "poster": "components/dot-matrix-morph/poster.jpg",
+      "prompt": "components/dot-matrix-morph/prompt.md"
+    }
+  },
+  {
+    "slug": "bubble-orbit",
+    "title": "Bubble Orbit",
+    "category": "Community",
+    "tags": [
+      "canvas",
+      "circles",
+      "cluster",
+      "pulse",
+      "gradient"
+    ],
+    "summary": "A sunflower-packed cluster of 34 glossy gradient circles. Each bobs on a tiny orbit while a pulse ripples outward from the centre.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/bubble-orbit/index.html",
+      "video": "components/bubble-orbit/video.mp4",
+      "poster": "components/bubble-orbit/poster.jpg",
+      "prompt": "components/bubble-orbit/prompt.md"
+    }
+  },
+  {
+    "slug": "card-fan",
+    "title": "Card Fan",
+    "category": "Cards",
+    "tags": [
+      "cards",
+      "fan",
+      "deck",
+      "dom",
+      "transform"
+    ],
+    "summary": "A stack of seven abstract cards fans open from one pivot, a lift wave passes along the fan, then the deck closes again.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/card-fan/index.html",
+      "video": "components/card-fan/video.mp4",
+      "poster": "components/card-fan/poster.jpg",
+      "prompt": "components/card-fan/prompt.md"
+    }
+  },
+  {
+    "slug": "sticky-note-drop",
+    "title": "Sticky Note Drop",
+    "category": "Cards",
+    "tags": [
+      "dom",
+      "note",
+      "bounce",
+      "hero"
+    ],
+    "summary": "A yellow sticky note drops onto a hero section with a bounce, its message writes in, a paper clip snaps on, a pink note follows, then everything lifts away.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/sticky-note-drop/index.html",
+      "video": "components/sticky-note-drop/video.mp4",
+      "poster": "components/sticky-note-drop/poster.jpg",
+      "prompt": "components/sticky-note-drop/prompt.md"
+    }
+  },
+  {
+    "slug": "speed-streaks",
+    "title": "Speed Streaks",
+    "category": "Backgrounds",
+    "tags": [
+      "canvas",
+      "speed",
+      "streaks",
+      "poster"
+    ],
+    "summary": "Ink streaks rush outward from a pale sun on a red field while a small abstract pod banks and vibrates in the foreground.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/speed-streaks/index.html",
+      "video": "components/speed-streaks/video.mp4",
+      "poster": "components/speed-streaks/poster.jpg",
+      "prompt": "components/speed-streaks/prompt.md"
+    }
+  },
+  {
+    "slug": "calm-horizon",
+    "title": "Calm Horizon",
+    "category": "Backgrounds",
+    "tags": [
+      "canvas",
+      "landscape",
+      "parallax",
+      "reflection"
+    ],
+    "summary": "Layered red dunes drift under a teal sky; a lone tree sways and reflects in dark water, with tiny ripples and a small walker.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/calm-horizon/index.html",
+      "video": "components/calm-horizon/video.mp4",
+      "poster": "components/calm-horizon/poster.jpg",
+      "prompt": "components/calm-horizon/prompt.md"
+    }
+  },
+  {
+    "slug": "mist-hills",
+    "title": "Mist Hills",
+    "category": "Backgrounds",
+    "tags": [
+      "canvas",
+      "hills",
+      "parallax",
+      "footer",
+      "text"
+    ],
+    "summary": "A footer-style scene: soft clouds cross a blue sky, a huge pale word sits between rolling green hill layers that slide at different speeds.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/mist-hills/index.html",
+      "video": "components/mist-hills/video.mp4",
+      "poster": "components/mist-hills/poster.jpg",
+      "prompt": "components/mist-hills/prompt.md"
+    }
+  },
+  {
+    "slug": "floating-keys",
+    "title": "Floating Keys",
+    "category": "Shapes",
+    "tags": [
+      "dom",
+      "3d",
+      "keycaps",
+      "hero"
+    ],
+    "summary": "Four glossy 3D keycaps hover under a headline, bob and tilt, and each is pressed once in turn.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/floating-keys/index.html",
+      "video": "components/floating-keys/video.mp4",
+      "poster": "components/floating-keys/poster.jpg",
+      "prompt": "components/floating-keys/prompt.md"
+    }
+  },
+  {
+    "slug": "type-stack",
+    "title": "Type Stack",
+    "category": "Text animations",
+    "tags": [
+      "text",
+      "kinetic",
+      "typography",
+      "asterisk"
+    ],
+    "summary": "Three heavy words slide in from alternating sides, an orange asterisk spins in, a caption line draws, then everything slides out.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/type-stack/index.html",
+      "video": "components/type-stack/video.mp4",
+      "poster": "components/type-stack/poster.jpg",
+      "prompt": "components/type-stack/prompt.md"
+    }
+  },
+  {
+    "slug": "wire-reach",
+    "title": "Wire Reach",
+    "category": "Shapes",
+    "tags": [
+      "canvas",
+      "3d",
+      "wireframe",
+      "spark"
+    ],
+    "summary": "Two wireframe fingers, one orange and one pale, reach toward each other until a spark of light flares between them, then part.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/wire-reach/index.html",
+      "video": "components/wire-reach/video.mp4",
+      "poster": "components/wire-reach/poster.jpg",
+      "prompt": "components/wire-reach/prompt.md"
+    }
+  },
+  {
+    "slug": "tilted-gallery",
+    "title": "Tilted Gallery",
+    "category": "Cards",
+    "tags": [
+      "dom",
+      "marquee",
+      "gallery",
+      "tilt"
+    ],
+    "summary": "Three rows of abstract cards scroll in opposite directions on a tilted plane behind a centred title and button.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/tilted-gallery/index.html",
+      "video": "components/tilted-gallery/video.mp4",
+      "poster": "components/tilted-gallery/poster.jpg",
+      "prompt": "components/tilted-gallery/prompt.md"
+    }
+  },
+  {
+    "slug": "section-wipe",
+    "title": "Section Wipe",
+    "category": "Transitions",
+    "tags": [
+      "dom",
+      "transition",
+      "clip-path",
+      "counter",
+      "marquee"
+    ],
+    "summary": "Four full-screen sections follow each other with clip-path wipes. Each has a big word, a counting stat, progress dots and a marquee strip.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/section-wipe/index.html",
+      "video": "components/section-wipe/video.mp4",
+      "poster": "components/section-wipe/poster.jpg",
+      "prompt": "components/section-wipe/prompt.md"
+    }
+  },
+  {
+    "slug": "night-meadow",
+    "title": "Night Meadow",
+    "category": "Backgrounds",
+    "tags": [
+      "canvas",
+      "night",
+      "stars",
+      "landscape",
+      "hero"
+    ],
+    "summary": "A starry dusk over a flowered hillside: stars twinkle, a dotted trail of light rises, warm clouds glow and flowers sway around a tiny seated figure.",
+    "durationSeconds": 5.5,
+    "aspect": "4:3",
+    "files": {
+      "code": "components/night-meadow/index.html",
+      "video": "components/night-meadow/video.mp4",
+      "poster": "components/night-meadow/poster.jpg",
+      "prompt": "components/night-meadow/prompt.md"
+    }
+  }
+]

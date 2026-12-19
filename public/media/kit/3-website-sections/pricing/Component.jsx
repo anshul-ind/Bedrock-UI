@@ -1,0 +1,3 @@
+import './Component.css';
+const html="<main class=\"s\"><h2>Free to create.<br>Pro to export.</h2><label><input type=\"checkbox\" checked> Yearly, 3 months free</label><div class=\"r cards\"><div><b>Free</b><h3>$0</h3><p>✓ Full studio</p><p>✓ 720p export</p><p>✓ 9 saved designs</p><button>Open studio</button></div><div><b>Pro</b><h3><span class=\"y\">$6.75</span><span class=\"mo\">$9</span> / month</h3><p>✓ 4K export</p><p>✓ No watermark</p><p>✓ Unlimited saves</p><button>Get Pro</button></div></div></main>";
+export default function Component(){return <div dangerouslySetInnerHTML={{__html:html}}/>;}

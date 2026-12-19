@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Orbit</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #efede7; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A cluster of soft gradient circles that breathe and send a pulse outward from the centre"></canvas>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.4);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const COUNT = 34;                      // circles in the cluster
+const SPACING = 0.06;                  // cluster density, in stage heights
+const GOLDEN = 2.399963;               // golden angle (radians): the sunflower layout
+const PALETTE = [
+  ['#ff9a8b', '#ff5f7e'], ['#a18cd1', '#f3b6e8'], ['#7cf0b4', '#6fc7f0'],
+  ['#ffe0b8', '#fb9f7f'], ['#9cc3ff', '#c6ecff'], ['#f6d365', '#fd9a6a'],
+];
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const bubbles = Array.from({ length: COUNT }, (_, i) => ({
+  ang: i * GOLDEN,
+  dist: SPACING * Math.sqrt(i + 0.5),
+  size: SPACING * (0.72 + 0.2 * hash(i)),
+  pal: PALETTE[i % PALETTE.length],
+  ph: hash(i + 9) * TAU,
+}));
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+function fit() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(innerWidth * dpr);
+  cv.height = Math.round(innerHeight * dpr);
+}
+addEventListener('resize', fit);
+fit();
+
+function render(t) {
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+  const p = (TAU * t) / D;
+  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.7);
+  bg.addColorStop(0, '#f6f4ee');
+  bg.addColorStop(1, '#dedbd1');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // two faint dashed guide rings that creep around the cluster (a whole number of dash steps per loop)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(40,36,30,0.14)';
+  ctx.lineWidth = Math.max(1, H * 0.0015);
+  const dash = H * 0.012;
+  ctx.setLineDash([dash, dash * 1.6]);
+  [0.43, 0.49].forEach((r, k) => {
+    ctx.lineDashOffset = (k ? -1 : 1) * (t / D) * dash * 2.6 * 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * H, 0, TAU);
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  const breathe = 1 + 0.02 * Math.sin(p);
+  for (const b of bubbles) {
+    const wave = smooth(0.2, 1, Math.sin(p - b.dist * 14));            // pulse travelling outward
+    const bob = 0.006;
+    const x = cx + (Math.cos(b.ang) * b.dist * breathe + Math.cos(p + b.ph) * bob + Math.cos(b.ang) * wave * 0.008) * H;
+    const y = cy + (Math.sin(b.ang) * b.dist * breathe + Math.sin(p + b.ph) * bob + Math.sin(b.ang) * wave * 0.008) * H;
+    const s = b.size * H * (1 + 0.14 * wave);
+    const g = ctx.createLinearGradient(x - s, y - s, x + s, y + s);
+    g.addColorStop(0, b.pal[0]);
+    g.addColorStop(1, b.pal[1]);
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,20,0.2)';
+    ctx.shadowBlur = H * 0.02;
+    ctx.shadowOffsetY = H * 0.008;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, s, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';   // small gloss
+    ctx.beginPath();
+    ctx.ellipse(x - s * 0.3, y - s * 0.45, s * 0.38, s * 0.19, -0.5, 0, TAU);
+    ctx.fill();
+  }
+}
+start(render);
+</script>
+</body>
+</html>

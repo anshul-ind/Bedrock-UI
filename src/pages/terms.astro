@@ -1,124 +1,76 @@
 ---
-import Legal from '../components/Legal.astro';
-import { site } from '../data/site';
+import Site from '../layouts/Site.astro';
+import LegalArticle from '../components/site/LegalArticle.astro';
+import { legal } from '../config/legal';
 
-const { company } = site;
-const mail = `mailto:${site.contactEmail}`;
+const mail = `mailto:${legal.email}`;
 ---
 
-<Legal title="Terms" description="The agreement between you and us when you use designs.here or buy Pro." updated={site.legalUpdated}>
-  <h2>This agreement</h2>
-  <p>
-    These terms are between you and <strong>{company.name}</strong>, a company registered in {company.registeredIn}{' '}
-    (company number {company.number}), whose registered office is at {company.address} (“we”, “us”). designs.here is one
-    of our products. By using the site, signing in or buying Pro you agree to these terms.
-  </p>
-  <p>You must be at least 18 years old to buy Pro.</p>
-  <p>
-    A “consumer” is a person using designs.here wholly or mainly for purposes outside their trade, business, craft or
-    profession. Nothing in these terms affects rights a consumer has under the law that cannot be excluded.
-  </p>
+<Site title="Terms of Service · Bedrock UI" description="The agreement between you and Bedrock UI when you use the site or buy a plan.">
+  <LegalArticle title="Terms of Service" updated={legal.legalUpdated}>
+    <h2>1. Agreement and eligibility</h2>
+    <p>
+      These Terms govern your use of <strong>{legal.brand}</strong> ({legal.country}). By creating an account or purchasing a plan, you agree to these Terms. You must be at least 18 years old to create an account or buy a plan.
+    </p>
 
-  <h2>What designs.here is</h2>
-  <p>
-    designs.here is a library of interface designs: small pieces, whole page sections and email templates, given as
-    code you copy into your own projects. Some are free. The code for others, marked Pro, is for members.
-  </p>
+    <h2>2. Accounts</h2>
+    <p>
+      Each account is for one individual only. You are responsible for keeping your login credentials secure and must notify us at <a href={mail}>{legal.email}</a> if you suspect unauthorised access.
+    </p>
 
-  <h2 id="license">What you may do with the designs</h2>
-  <p>
-    The <a href="/licence/">licence</a> says what you can and cannot do with the designs, free and Pro. It is part of
-    these terms. In short: use them in your own work and in work for clients, including products you sell, but do not
-    resell or give away the designs themselves.
-  </p>
-  <p>
-    Some designs include work by others, such as icons, which is credited on that design's page and stays under its own
-    licence.
-  </p>
+    <h2>3. Plans, billing, and renewals</h2>
+    <ul>
+      <li><strong>Monthly ($19/month):</strong> Renews automatically every month until cancelled. Allows opening up to 10 new premium templates per week; templates you have already opened remain available. <em>(Note: weekly cap enforcement is not yet active in code.)</em></li>
+      <li><strong>Yearly ($12/month, billed $144 yearly):</strong> Renews automatically every 12 months until cancelled, with no weekly limit.</li>
+      <li><strong>Lifetime ($150 one-time):</strong> Single payment for lifetime access with no weekly limit, lasting for as long as {legal.brand} operates the library.</li>
+    </ul>
+    <p>
+      Prices are in {legal.currency} and shown on the <a href="/pricing">Pricing</a> page. Payments are processed by {legal.paymentProvider} as merchant of record. We will notify active subscribers before changing their renewal price.
+    </p>
 
-  <h2>Pro</h2>
-  <p>
-    Pro is a single payment, not a subscription. During pre-purchase the price is {site.proPrice}; it will later be
-    {site.proFullPrice}. The price shown when you pay is the price you pay.
-  </p>
-  <p>Pro gives you, for as long as designs.here runs:</p>
-  <ul>
-    <li>the code for every Pro design, including ones added later;</li>
-    <li>the agent skills we publish, to download from your account;</li>
-    <li>a licence key for our tools.</li>
-  </ul>
-  <p>
-    Pro is still growing. Anything described on the site as coming has no promised date. Please buy on the strength
-    of what is there today.
-  </p>
-  <p>
-    Pro is for one person. If a team needs it, each person who uses the Pro code or skills needs their own. Do not share
-    your sign-in or your licence key; we may replace a key or close an account that is being shared.
-  </p>
+    <h2>4. Licence and acceptable use</h2>
+    <p>
+      Our <a href="/licence">Licence</a> forms part of these Terms. You may use components and templates in personal and client projects, including products you sell. You must not:
+    </p>
+    <ul>
+      <li>Resell, redistribute, or republish the templates or source files as a competing library or kit;</li>
+      <li>Scrape or bulk-harvest the library;</li>
+      <li>Share accounts or circumvent plan limits or access controls.</li>
+    </ul>
 
-  <h2>Refunds and your right to cancel</h2>
-  <p>
-    If you are a consumer, you can cancel within 14 days of buying Pro, without giving a reason, and we will refund what
-    you paid within 14 days of hearing from you, to the payment method you used. To cancel, email
-    <a href={mail}>{site.contactEmail}</a> from the address you bought with.
-  </p>
-  <p>If you bought for a business and Pro is not what you expected, write to us and we will try to put it right.</p>
+    <h2>5. Ownership</h2>
+    <p>
+      {legal.brand} keeps all intellectual property rights in the library, templates, and site. You keep full ownership of the websites, apps, and products you build using our components.
+    </p>
 
-  <h2>Your account</h2>
-  <p>
-    You sign in with a link we email you, so whoever controls your email controls your account. Tell us straight away
-    if you think someone else has used it.
-  </p>
+    <h2>6. Changes to the service and suspension</h2>
+    <p>
+      We may update, add, or retire library items or features. We may suspend or close an account that breaches these Terms. If we discontinue the service or close your paid account through no fault of your own, we will refund your unused prepaid subscription time.
+    </p>
 
-  <h2>Acceptable use</h2>
-  <p>You must not:</p>
-  <ul>
-    <li>copy the library, or a large part of it, to republish it or to build a competing library;</li>
-    <li>get around the sign-in to take Pro code you have not paid for;</li>
-    <li>probe, overload or disrupt the site;</li>
-    <li>use the site to break the law or infringe anyone's rights.</li>
-  </ul>
+    <h2>7. Refunds</h2>
+    <p>
+      See our <a href="/refunds">Refund Policy</a> for full details on cancellations, upgrades, and exceptions.
+    </p>
 
-  <h2>Availability and changes</h2>
-  <p>
-    We work to keep the site running but do not promise it will always be available. We may add, change or remove
-    designs. Anything you have already copied into a project stays yours to use under the licence.
-  </p>
+    <h2>8. Disclaimers and limitation of liability</h2>
+    <p>
+      The library is provided "as is" without warranties of fitness for a particular purpose. To the fullest extent permitted by law, our total liability for any claim arising from these Terms or the service is capped at the total fees you paid to {legal.brand} in the 12 months before the claim arose.
+    </p>
 
-  <h2>The designs come as they are</h2>
-  <p>
-    We make the designs with care, but they are a starting point for your own work. You are responsible for checking
-    that they suit your project, including accessibility, browser and mail app support, and the placeholder text and
-    images they contain.
-  </p>
+    <h2>9. Copyright complaints</h2>
+    <p>
+      If you believe content on {legal.brand} infringes your copyright, email <a href={mail}>{legal.email}</a> with details of the work and the URL involved.
+    </p>
 
-  <h2>Liability</h2>
-  <p>
-    Nothing in these terms limits or excludes liability for death or personal injury caused by negligence, for fraud, or
-    for anything else that cannot be limited or excluded by law. If you are a consumer, nothing here limits your rights
-    under the Consumer Rights Act 2015.
-  </p>
-  <p>
-    If you use designs.here for business, we are not liable for indirect or consequential loss, or for loss of profit,
-    revenue, data or business, and our total liability in any 12 months is limited to the amount you paid us in that
-    period.
-  </p>
+    <h2>10. Changes to these Terms</h2>
+    <p>
+      We will give at least 14 days' notice for material changes to these Terms. Continued use after the effective date constitutes acceptance.
+    </p>
 
-  <h2>Ending this agreement</h2>
-  <p>
-    You can stop using designs.here at any time, and ask us to delete your account. We may close an account that breaks
-    these terms. If we ever close designs.here, we will give members at least 30 days' notice by email so they can
-    download what they have access to.
-  </p>
-
-  <h2>Law and contact</h2>
-  <p>
-    These terms are governed by the laws of England and Wales. If you are a consumer, this does not take away
-    protections you have under the law of the country where you live, and you may bring proceedings in the courts of
-    that country. If you use designs.here for business, the courts of England and Wales have exclusive jurisdiction.
-  </p>
-  <p>
-    If we change these terms we will update the date at the top and, for significant changes, email members. Questions:
-    <a href={mail}>{site.contactEmail}</a>.
-  </p>
-</Legal>
+    <h2>11. Governing law and contact</h2>
+    <p>
+      These Terms are governed by the laws of {legal.governingLaw}, and disputes are subject to the courts in {legal.country}, without removing any mandatory consumer rights that cannot be waived under applicable law. Contact: <a href={mail}>{legal.email}</a>.
+    </p>
+  </LegalArticle>
+</Site>

@@ -3,11 +3,11 @@ import { site } from '../../content/site';
 
 const socials = site.socials.filter((item) => item.href);
 const links = [
-  { label: 'Careers', href: '/contact' },
   { label: 'Contact', href: '/contact' },
   { label: 'Refunds', href: '/refunds' },
-  { label: 'Terms of Service', href: '/terms' },
-  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Licence', href: '/licence' },
 ];
 ---
 
@@ -16,7 +16,7 @@ const links = [
     <div class="foot-news">
       <div class="foot-copy">
         <h2>Subscribe to our newsletter</h2>
-        <p>Nostrud amet eu ullamco nisi aute in ad minim nostrud adipisicing velit quis. Duis tempor incididunt dolore.</p>
+        <p>New components and templates, straight to your inbox.</p>
         <form class="foot-form" aria-disabled="true" aria-describedby="foot-news-note" onsubmit="return false">
           <label class="sr" for="foot-email">Email</label>
           <span class="foot-field">
@@ -94,7 +94,7 @@ const links = [
       </div>
     </div>
 
-    <p class="foot-word" aria-hidden="true">{site.wordmark}</p>
+    <p class="foot-word" aria-hidden="true">{site.wordmark.toLowerCase()}</p>
   </div>
 </footer>
 

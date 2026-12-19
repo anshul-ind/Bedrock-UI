@@ -409,55 +409,6 @@ input {
   pointer-events: auto;
 }
 
-/* ---- Progressive blur along the bottom of the window ----
-   Five stacked layers, each blurring more than the one before and each showing
-   only a lower band, so the blur builds up smoothly towards the edge. */
-.edge-blur {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 8;
-  height: 120px;
-  pointer-events: none;
-  transition: opacity 200ms var(--ease);
-}
-.edge-blur--off {
-  opacity: 0;
-}
-.edge-blur i {
-  position: absolute;
-  inset: 0;
-}
-.edge-blur i:nth-child(1) {
-  -webkit-backdrop-filter: blur(0.5px);
-  backdrop-filter: blur(0.5px);
-  -webkit-mask-image: linear-gradient(transparent 0%, #000 25%);
-  mask-image: linear-gradient(transparent 0%, #000 25%);
-}
-.edge-blur i:nth-child(2) {
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(transparent 20%, #000 45%);
-  mask-image: linear-gradient(transparent 20%, #000 45%);
-}
-.edge-blur i:nth-child(3) {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(transparent 40%, #000 65%);
-  mask-image: linear-gradient(transparent 40%, #000 65%);
-}
-.edge-blur i:nth-child(4) {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(transparent 60%, #000 82%);
-  mask-image: linear-gradient(transparent 60%, #000 82%);
-}
-.edge-blur i:nth-child(5) {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(transparent 78%, #000 100%);
-  mask-image: linear-gradient(transparent 78%, #000 100%);
-}
-
 /* ---- The notch: a tab attached to the bottom edge of the screen ---- */
 .notch {
   --notch-fill: #1c1c1c;

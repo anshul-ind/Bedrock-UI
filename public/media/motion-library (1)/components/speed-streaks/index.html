@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speed Streaks</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e5132a}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+</head><body>
+<canvas id="c" role="img" aria-label="Radial ink streaks rushing past a small pod on red"></canvas>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeBack = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const bounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.45);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+function fit() { const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+addEventListener('resize', fit); fit();
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const S = []; for (let i = 0; i < 300; i++) S.push({ a: rnd() * TAU, p: rnd(), n: 1 + Math.floor(rnd() * 3), w: 0.5 + rnd() * 2.2, l: 0.12 + rnd() * 0.4, k: rnd() });
+const DUST = []; for (let i = 0; i < 120; i++) DUST.push({ a: rnd() * TAU, p: rnd(), n: 1 + Math.floor(rnd() * 2), r: 0.6 + rnd() * 2.2 });
+function render(t) {
+  const W = cv.width, H = cv.height, dpr = W / innerWidth, ph = t / D;
+  ctx.fillStyle = '#e5132a'; ctx.fillRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.42, R = Math.hypot(W, H) * 0.62;
+  ctx.fillStyle = '#f6ecc9'; ctx.beginPath(); ctx.arc(cx, cy, H * 0.17, 0, TAU); ctx.fill();   // pale sun
+  ctx.lineCap = 'round';
+  for (const s of S) {
+    const p = (s.p + s.n * ph) % 1, p2 = Math.min(1, p + s.l * p);
+    const r0 = R * Math.pow(p, 2.3), r1 = R * Math.pow(p2, 2.3);
+    ctx.strokeStyle = s.k < 0.7 ? '#12171a' : s.k < 0.9 ? '#3f5358' : '#7a0b18';
+    ctx.globalAlpha = smooth(0, 0.12, p);
+    ctx.lineWidth = s.w * dpr * (0.3 + 2.4 * p);
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(s.a) * r0, cy + Math.sin(s.a) * r0); ctx.lineTo(cx + Math.cos(s.a) * r1, cy + Math.sin(s.a) * r1); ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.fillStyle = '#12171a';
+  for (const d of DUST) { const p = (d.p + d.n * ph) % 1, r = R * Math.pow(p, 2.0); ctx.beginPath(); ctx.arc(cx + Math.cos(d.a) * r, cy + Math.sin(d.a) * r, d.r * dpr * (0.4 + 2 * p), 0, TAU); ctx.fill(); }
+  // foreground pod: a small abstract capsule, banking and vibrating
+  const sw = Math.sin(TAU * ph * 2), bank = -0.22 + 0.05 * Math.sin(TAU * ph);
+  ctx.save(); ctx.translate(cx + sw * W * 0.004, H * 0.7 + Math.sin(TAU * ph * 4) * H * 0.003); ctx.rotate(bank);
+  const w = W * 0.34, h = H * 0.11;
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(w * 0.04, h * 0.95, w * 0.5, h * 0.16, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#12171a'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(-w / 2, -h, -w * 0.15, -h); ctx.lineTo(w * 0.28, -h * 0.9); ctx.quadraticCurveTo(w / 2, -h * 0.5, w / 2, 0); ctx.quadraticCurveTo(w / 2, h * 0.7, w * 0.3, h * 0.7); ctx.lineTo(-w * 0.4, h * 0.7); ctx.quadraticCurveTo(-w / 2, h * 0.7, -w / 2, 0); ctx.fill();
+  ctx.fillStyle = '#f6ecc9'; ctx.fillRect(-w * 0.28, -h * 0.28, w * 0.62, h * 0.16);
+  ctx.fillStyle = '#e5132a'; ctx.fillRect(-w * 0.28, -h * 0.02, w * 0.62, h * 0.1);
+  ctx.fillStyle = '#1d262b'; ctx.beginPath(); ctx.ellipse(-w * 0.32, h * 0.62, h * 0.55, h * 0.55, 0, 0, TAU); ctx.ellipse(w * 0.3, h * 0.62, h * 0.55, h * 0.55, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f6ecc9'; ctx.beginPath(); ctx.arc(-w * 0.32, h * 0.62, h * 0.2, 0, TAU); ctx.arc(w * 0.3, h * 0.62, h * 0.2, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#f6ecc9'; ctx.font = `600 ${H * 0.022}px ui-sans-serif,system-ui,sans-serif`; ctx.textBaseline = 'top';
+  ctx.fillText('V E L O  /  0 7', W * 0.05, H * 0.05);
+}
+start(render);
+</script></body></html>

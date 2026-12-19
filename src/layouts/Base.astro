@@ -180,7 +180,6 @@ const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Good des
         <>
           {Offer && <Offer />}
           <Consent />
-          <div class="edge-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           {Astro.slots.has('notch') ? (
         <Notch>
           <slot name="notch" />

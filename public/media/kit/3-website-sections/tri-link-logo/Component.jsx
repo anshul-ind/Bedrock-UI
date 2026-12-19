@@ -1,0 +1,3 @@
+import './Component.css';
+const html="<main class=\"s\"><div class=\"r lg\"><svg viewBox=\"-50 -50 100 100\" fill=\"currentColor\"><g transform=\"rotate(0)\" fill=\"#e2297b\"><circle cx=\"-20\" cy=\"-26\" r=\"11\"/><circle cx=\"20\" cy=\"-26\" r=\"11\"/><path d=\"M-20-30h40v8h-40z\"/></g><g transform=\"rotate(120)\" fill=\"#6f9d16\"><circle cx=\"-20\" cy=\"-26\" r=\"11\"/><circle cx=\"20\" cy=\"-26\" r=\"11\"/><path d=\"M-20-30h40v8h-40z\"/></g><g transform=\"rotate(240)\" fill=\"#127a8a\"><circle cx=\"-20\" cy=\"-26\" r=\"11\"/><circle cx=\"20\" cy=\"-26\" r=\"11\"/><path d=\"M-20-30h40v8h-40z\"/></g></svg><h2></h2></div></main>";
+export default function Component(){return <div dangerouslySetInnerHTML={{__html:html}}/>;}

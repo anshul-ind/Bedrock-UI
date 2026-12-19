@@ -1,10 +1,10 @@
 ---
 import Site from '../layouts/Site.astro';
-import PricingSection from '../components/site/PricingSection.astro';
-import FaqSection from '../components/site/FaqSection';
+import PricingBlock from '../components/site/PricingBlock.astro';
+import FaqBlock from '../components/site/FaqBlock.astro';
 ---
 
 <Site title="Pricing · Bedrock UI" description="Monthly, yearly, and lifetime access to the Bedrock UI library.">
-  <PricingSection />
-  <FaqSection client:load />
+  <PricingBlock />
+  <FaqBlock />
 </Site>

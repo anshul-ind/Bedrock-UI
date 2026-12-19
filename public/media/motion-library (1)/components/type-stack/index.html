@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Type Stack</title>
+<style>
+:root { --u: min(1vw, 1.3333vh); }   /* 1u = 1% of the width of a 4:3 stage */
+html,body{margin:0;height:100%;overflow:hidden;background:#fbfbf9}
+.stage{position:fixed;inset:0;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+.stage{background:#fbfbf9}
+.lines{position:absolute;left:14%;top:21%;right:8%}
+.ln{overflow:hidden;line-height:.9;height:calc(var(--u)*13.5)}
+.ln span{display:inline-block;font:900 calc(var(--u)*16)/1 "Arial Black","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.055em;text-transform:uppercase;will-change:transform}
+.ln.o span{color:#ee4b2b}
+.star{position:absolute;left:11%;top:11%;width:calc(var(--u)*8);height:calc(var(--u)*8);will-change:transform}
+.cap{position:absolute;left:14%;bottom:12%;display:flex;align-items:center;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*1.5);color:#555;letter-spacing:.04em}
+.bar{height:2px;background:#111;width:calc(var(--u)*12);transform-origin:0 0}
+</style></head><body>
+<div class="stage" id="stage"><svg class="star" id="star" viewBox="-50 -50 100 100"><g fill="#ee4b2b"><rect x="-9" y="-46" width="18" height="92" rx="9"/><rect x="-9" y="-46" width="18" height="92" rx="9" transform="rotate(60)"/><rect x="-9" y="-46" width="18" height="92" rx="9" transform="rotate(120)"/></g></svg>
+<div class="lines"><div class="ln"><span>Move</span></div><div class="ln"><span>with</span></div><div class="ln o"><span>intent</span></div></div>
+<div class="cap"><div class="bar" id="bar"></div><span id="cap">a short note on staying in motion</span></div></div>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeBack = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const bounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.45);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const sp = [...document.querySelectorAll('.ln span')], star = document.getElementById('star'), bar = document.getElementById('bar'), cap = document.getElementById('cap');
+function render(t) {
+  const u = Math.min(innerWidth / 100, innerHeight / 75);
+  sp.forEach((e, i) => {
+    const dir = i % 2 ? 1 : -1;
+    const inn = easeBack(clamp((t - (0.3 + i * 0.22)) / 0.8)), out = easeIO(clamp((t - (4.4 + i * 0.15)) / 0.5));
+    e.style.transform = `translateX(${dir * 110 * (1 - inn) * -1 + dir * 110 * out}%)`;
+  });
+  const inS = easeBack(clamp((t - 0.9) / 0.7)), outS = smooth(4.7, 5.3, t);
+  star.style.transform = `rotate(${360 * easeIO(t / D) + 0}deg) scale(${inS * (1 - outS)})`;
+  bar.style.transform = `scaleX(${easeOut(clamp((t - 1.5) / 0.7)) * (1 - easeIO(clamp((t - 4.6) / 0.5)))})`;
+  cap.style.opacity = smooth(1.8, 2.4, t) * (1 - smooth(4.6, 5.1, t));
+}
+start(render);
+</script></body></html>

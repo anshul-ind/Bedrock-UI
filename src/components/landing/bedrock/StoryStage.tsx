@@ -205,9 +205,9 @@ export default function StoryStage({
                 onClick={() => select(stepIndex)}
               >
                 <span className="step-dot" />
-                <span className="step-icon"><Icon name={step.icon} /></span>
-                <span className="step-main">
-                  <strong>{step.title}</strong>
+                <span className="step-card">
+                  <span className="step-icon"><Icon name={step.icon} /></span>
+                  <strong className="step-title">{step.title}</strong>
                   <span className="step-body">
                     <span>
                       <span className="step-text">{step.body}</span>

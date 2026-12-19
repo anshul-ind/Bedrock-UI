@@ -6,8 +6,8 @@ import LibrarySection from '../components/landing/bedrock/LibrarySection.astro';
 import ComponentStage from '../components/landing/bedrock/ComponentStage';
 import StoryStage from '../components/landing/bedrock/StoryStage';
 import GalleryStage from '../components/landing/bedrock/GalleryStage';
-import PricingBand from '../components/landing/bedrock/PricingBand.astro';
-import LandingFaq from '../components/landing/bedrock/LandingFaq.astro';
+import PricingBlock from '../components/site/PricingBlock.astro';
+import FaqBlock from '../components/site/FaqBlock.astro';
 import SiteFooter from '../components/chrome/SiteFooter.astro';
 import { catalog, itemHref } from '../content/catalog';
 import { pricing } from '../content/pricing';
@@ -85,8 +85,8 @@ const gallery = [
     <ComponentStage client:visible clips={clips} />
     <StoryStage client:visible results={results} tiles={tiles} preview={preview} />
     <GalleryStage client:visible cards={gallery} />
-    <PricingBand />
-    <LandingFaq />
+    <PricingBlock />
+    <FaqBlock />
   </main>
   <SiteFooter />
 </Landing>

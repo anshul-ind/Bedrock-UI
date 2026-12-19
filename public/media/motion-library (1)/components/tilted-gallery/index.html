@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilted Gallery</title>
+<style>
+:root { --u: min(1vw, 1.3333vh); }   /* 1u = 1% of the width of a 4:3 stage */
+html,body{margin:0;height:100%;overflow:hidden;background:#101012}
+.stage{position:fixed;inset:0;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+.stage{background:radial-gradient(100% 80% at 50% 50%,#1b1b20,#0b0b0d)}
+.tilt{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(-12deg)}
+.row{position:absolute;left:calc(var(--u)*-80);display:flex;gap:calc(var(--u)*2);will-change:transform}
+.card{flex:none;width:calc(var(--u)*17);height:calc(var(--u)*22);border-radius:calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.5)}
+.over{position:absolute;inset:0;background:radial-gradient(40% 30% at 50% 50%,rgba(8,8,10,.86),transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);color:#f5f1e8}
+.over h1{margin:0;font-weight:500;font-size:calc(var(--u)*5);letter-spacing:-.03em;line-height:1}
+.over h1 i{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+.over b{font-weight:500;font-size:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*2.6);border:1px solid rgba(255,255,255,.35);border-radius:99px;background:rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+</style></head><body>
+<div class="stage" id="stage"><div class="tilt" id="tilt"></div><div class="over"><h1>Every frame<br><i>keeps moving</i></h1><b>View gallery</b></div></div>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeBack = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const bounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.45);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const ARTS = [
+  'linear-gradient(160deg,#ff9a6b,#b3341f)', 'linear-gradient(200deg,#2d3b58,#0f1626)', 'conic-gradient(from 40deg at 50% 60%,#e9d5a1,#9a6b3c,#e9d5a1)', 'linear-gradient(180deg,#d9d4c8 0 55%,#2a2a2e 55%)',
+  'radial-gradient(circle at 35% 35%,#ffe8a8,#d8742e 60%,#4b1d12)', 'repeating-linear-gradient(115deg,#2a3a3d 0 10px,#3b5256 10px 20px)', 'linear-gradient(135deg,#c9d6df,#52616b)', 'radial-gradient(120% 80% at 50% 100%,#f3c9a5,#7a4a5b 60%,#231a2c)',
+];
+const PITCH = 19, N = 4, tilt = document.getElementById('tilt');
+const rows = [-27, 0, 27].map((y, r) => {
+  const row = document.createElement('div'); row.className = 'row'; row.style.top = 'calc(var(--u) * ' + (y - 11) + ')';
+  for (let i = 0; i < N * 6; i++) { const c = document.createElement('div'); c.className = 'card'; c.style.background = ARTS[(i + r * 3) % N + (r % 2) * N]; row.appendChild(c); }
+  tilt.appendChild(row); return row;
+});
+function render(t) {
+  const u = Math.min(innerWidth / 100, innerHeight / 75), ph = t / D;
+  rows.forEach((row, r) => { const dir = r === 1 ? 1 : -1; row.style.transform = `translateX(${dir * -ph * N * PITCH * u - (dir > 0 ? 0 : N * PITCH * u)}px)`; });
+}
+start(render);
+</script></body></html>

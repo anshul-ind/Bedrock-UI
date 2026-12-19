@@ -405,10 +405,6 @@ export default function HeroStage({ cards, price }: { cards: Card[]; price: numb
         <div className="tunnel-glass left" aria-hidden="true" />
         <div className="tunnel-glass right" aria-hidden="true" />
       </div>
-      <div className="tunnel-meta">
-        <span>{reduced ? 'Library' : 'Drag to explore'}</span>
-        <span>{shown.length} items</span>
-      </div>
       <p className="hero-sub">Browse a library of UI kits, components and backgrounds. Preview them live, copy one prompt, and let your agent build it.</p>
       <div className="hero-cta">
         <a className="hero-primary" href="/pricing">Access Pro · ${price}/mo</a>

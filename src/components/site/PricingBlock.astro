@@ -1,0 +1,557 @@
+---
+import { pricing, pricingFeatures } from '../../content/pricing';
+import type { FeatureState, PlanId } from '../../content/pricing';
+import { paymentsEnabled } from '../../lib/payments';
+import { safeFrom } from '../../lib/return-to';
+
+interface Props {
+  title?: string;
+  sub?: string;
+  id?: string;
+}
+
+const {
+  title = 'Simple pricing based on your needs',
+  sub = 'Pick a plan, unlock the full library, and ship faster with a commercial license on everything.',
+  id = 'pricing',
+} = Astro.props;
+
+const from = safeFrom(Astro.url.searchParams.get('from')) ?? '';
+const paused = !paymentsEnabled();
+
+const cards = pricing.plans.map((plan) => {
+  const items = pricingFeatures
+    .map((f) => {
+      const state: FeatureState = f[plan.id];
+      if (state === 'hide') return null;
+      const label = plan.id === 'monthly' && f.monthlyLabel ? f.monthlyLabel : f.label;
+      return { label, state, tag: state === 'yes' ? f.tag : undefined };
+    })
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  return { plan, items };
+});
+---
+
+<section
+  class="prices"
+  id={id}
+  data-pricing-root
+  data-from={from}
+  data-paused={paused ? '1' : '0'}
+  aria-labelledby={`${id}-title`}
+>
+  <div class="prices-copy">
+    <h2 id={`${id}-title`}>{title}</h2>
+    <p>{sub}</p>
+  </div>
+
+  <p class="checkout-note" id="checkout-cancelled" role="status" hidden>
+    Checkout was cancelled. You can choose a plan again.
+  </p>
+
+  <div class="price-grid">
+    {
+      cards.map(({ plan, items }, i) => (
+        <article class:list={['price-card', { 'is-dark': plan.dark }]} style={`--i:${i}`} data-plan={plan.id}>
+          <div class="price-top">
+            <h3 class="price-name">{plan.name}</h3>
+            <div class="price-badges">
+              <span class="price-badge">{plan.badge}</span>
+              {plan.popular && <span class="price-flag">{plan.popular}</span>}
+            </div>
+          </div>
+
+          <p class="price-amount">
+            {plan.was && <s class="price-was">${plan.was}</s>}
+            <strong>${plan.price}</strong>
+            <span>{plan.per}</span>
+          </p>
+          <p class="price-sub">{plan.sub}</p>
+          <p class="price-fine">{plan.fine}</p>
+
+          <button type="button" class="price-cta" data-checkout={plan.id}>
+            <span>{pricing.cta}</span>
+          </button>
+          <p class="price-error" data-error-for={plan.id} role="alert" hidden></p>
+
+          <hr />
+          <p class="price-includes">{pricing.includesLabel}</p>
+          <ul>
+            {items.map((f) => (
+              <li class:list={[{ 'is-excluded': f.state === 'no' }]}>
+                <span class:list={['price-mark', { 'is-cross': f.state === 'no' }]} aria-hidden="true" />
+                <span class="price-label">
+                  {f.state === 'no' && <span class="sr">Not included: </span>}
+                  {f.label}
+                  {f.tag && <em class="price-tag">{f.tag}</em>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { signInHref, triggerCheckoutButton } from '../../lib/start-checkout';
+
+  const root = document.querySelector('[data-pricing-root]');
+  if (root) {
+    const from = root.getAttribute('data-from') || '';
+    const paused = root.getAttribute('data-paused') === '1';
+    const buttons = [...root.querySelectorAll('[data-checkout]')].filter(
+      (node): node is HTMLButtonElement => node instanceof HTMLButtonElement,
+    );
+    const cancelled = root.querySelector('#checkout-cancelled');
+    const params = new URLSearchParams(location.search);
+    if (params.get('checkout') === 'cancelled' && cancelled instanceof HTMLElement) {
+      cancelled.hidden = false;
+    }
+
+    const setError = (plan: string, text: string) => {
+      const node = root.querySelector(`[data-error-for="${plan}"]`);
+      if (!(node instanceof HTMLElement)) return;
+      node.hidden = !text;
+      node.textContent = text || '';
+    };
+
+    const beginCheckout = (plan: string, button: HTMLButtonElement) =>
+      triggerCheckoutButton(button, plan, {
+        from: from || undefined,
+        paused,
+        onError: (msg) => setError(plan, msg),
+      });
+
+    let signedInState: boolean | null = null;
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const plan = button.getAttribute('data-checkout') || '';
+        if (button.dataset.action === 'manage') {
+          location.href = '/account';
+          return;
+        }
+        if (signedInState === false) {
+          location.href = signInHref(plan, from || undefined);
+          return;
+        }
+        beginCheckout(plan, button);
+      });
+    });
+
+    fetch('/api/auth/get-session', { credentials: 'same-origin' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then(async (session) => {
+        const signedIn = Boolean(session?.user);
+        signedInState = signedIn;
+        const entitlement = signedIn
+          ? await fetch('/api/entitlement', { credentials: 'same-origin' })
+              .then((response) => (response.ok ? response.json() : null))
+              .catch(() => null)
+          : null;
+
+        buttons.forEach((button) => {
+          const plan = button.getAttribute('data-checkout') || '';
+          if (entitlement?.pro && entitlement.plan === plan) {
+            button.textContent = 'You have this plan';
+            button.disabled = true;
+            return;
+          }
+          if (entitlement?.pro) {
+            button.textContent = 'Manage plan';
+            button.dataset.action = 'manage';
+          }
+        });
+
+        const requested = params.get('plan');
+        const key = `sutrix-checkout:${requested}`;
+        if (signedIn && requested && !entitlement?.pro && !sessionStorage.getItem(key)) {
+          const button = buttons.find((item) => item.getAttribute('data-checkout') === requested);
+          if (button) {
+            sessionStorage.setItem(key, '1');
+            beginCheckout(requested, button);
+          }
+        }
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .prices {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 96px 24px 24px;
+    text-align: center;
+  }
+
+  .prices-copy h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(32px, 3vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .prices-copy p {
+    max-width: 38em;
+    margin: 12px auto 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .checkout-note {
+    max-width: 520px;
+    margin: 20px auto 0;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+
+  .checkout-note[hidden] {
+    display: none;
+  }
+
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+    margin-top: 36px;
+    text-align: left;
+  }
+
+  .price-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--text);
+    transition: transform 300ms var(--ease-out, ease);
+  }
+
+  .price-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .price-card.is-dark {
+    background: #1a1a1a;
+    color: #f5f5f6;
+    border-color: transparent;
+  }
+
+  :global(html[data-theme='dark']) .price-card.is-dark {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .price-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+  }
+
+  .price-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .price-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .price-badge,
+  .price-flag {
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .price-badge {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .price-card.is-dark .price-badge {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f5f5f6;
+  }
+
+  .price-flag {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .price-amount {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+    margin: 14px 0 0;
+  }
+
+  .price-was {
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .price-amount strong {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .price-amount span,
+  .price-sub,
+  .price-fine,
+  .price-includes,
+  .price-error {
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  .price-card.is-dark .price-amount span,
+  .price-card.is-dark .price-sub,
+  .price-card.is-dark .price-fine,
+  .price-card.is-dark .price-includes {
+    color: rgba(245, 245, 246, 0.74);
+  }
+
+  :global(html[data-theme='dark']) .price-card.is-dark .price-amount span,
+  :global(html[data-theme='dark']) .price-card.is-dark .price-sub,
+  :global(html[data-theme='dark']) .price-card.is-dark .price-fine,
+  :global(html[data-theme='dark']) .price-card.is-dark .price-includes {
+    color: var(--muted);
+  }
+
+  .price-sub {
+    margin: 8px 0 0;
+    min-height: 2.6em;
+    line-height: 1.4;
+  }
+
+  .price-fine {
+    margin: 4px 0 0;
+    min-height: 2.6em;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .price-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 42px;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .price-cta span {
+    color: inherit;
+  }
+
+  .price-card.is-dark .price-cta {
+    background: #ffffff;
+    color: #0a0a0a;
+  }
+
+  .price-cta:hover {
+    opacity: 0.9;
+  }
+
+  .price-cta:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  .price-card.is-dark .price-cta:focus-visible {
+    outline-color: #ffffff;
+  }
+
+  .price-cta:active {
+    transform: scale(0.98);
+  }
+
+  .price-cta:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .price-cta[aria-busy='true'] {
+    cursor: wait;
+  }
+
+  .price-error {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    color: #dc2626;
+  }
+
+  .price-card.is-dark .price-error {
+    color: #fca5a5;
+  }
+
+  .price-error[hidden] {
+    display: none;
+  }
+
+  .price-card hr {
+    width: 100%;
+    margin: 16px 0;
+    border: 0;
+    border-top: 1px dotted var(--border);
+  }
+
+  .price-includes {
+    margin: 0 0 10px;
+  }
+
+  .price-card ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .price-card li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .price-card li.is-excluded {
+    color: var(--muted);
+    opacity: 0.72;
+  }
+
+  .price-card li.is-excluded .price-label {
+    text-decoration: line-through;
+  }
+
+  .price-mark {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border-radius: 4px;
+    background: var(--primary);
+  }
+
+  .price-mark::after {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 4px;
+    margin: 5px 0 0 3px;
+    border-bottom: 1.5px solid var(--on-primary);
+    border-left: 1.5px solid var(--on-primary);
+    transform: rotate(-45deg);
+  }
+
+  .price-mark.is-cross {
+    background: var(--surface-2);
+  }
+
+  .price-mark.is-cross::before,
+  .price-mark.is-cross::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 1.5px;
+    margin: 0;
+    border: 0;
+    background: var(--muted);
+  }
+
+  .price-mark.is-cross::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .price-mark.is-cross::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  .price-card.is-dark .price-mark {
+    background: #f5f5f6;
+  }
+
+  .price-card.is-dark .price-mark::after {
+    border-color: #1a1a1a;
+  }
+
+  .price-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 10.5px;
+    font-style: normal;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  .price-card.is-dark .price-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #f5f5f6;
+  }
+
+  @media (max-width: 900px) {
+    .price-grid {
+      grid-template-columns: 1fr;
+    }
+    .price-sub,
+    .price-fine {
+      min-height: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .price-card,
+    .price-cta {
+      transition: none;
+    }
+    .price-card:hover {
+      transform: none;
+    }
+  }
+</style>

@@ -1,3 +1,4 @@
+
 import node from '@astrojs/node';
 import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
@@ -14,6 +15,14 @@ export default defineConfig({
   output: 'static',
   adapter: node({ mode: 'standalone' }),
   integrations: [react()],
+
+  // Allow your ngrok domain for local development.
+  server: {
+    allowedHosts: [
+      'roving-appraiser-rounding.ngrok-free.dev',
+    ],
+  },
+
   vite: {
     plugins: [{
       name: 'media-cache-control',
@@ -22,7 +31,10 @@ export default defineConfig({
           if (request.url?.split('?')[0].startsWith('/media/')) {
             const writeHead = response.writeHead;
             response.writeHead = function (...args) {
-              this.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+              this.setHeader(
+                'Cache-Control',
+                'public, max-age=31536000, immutable'
+              );
               return writeHead.apply(this, args);
             };
           }
@@ -31,6 +43,7 @@ export default defineConfig({
       },
     }],
   },
+
   // Astro's own dev toolbar sits bottom-centre, exactly where the site's notch is.
   devToolbar: { enabled: false },
 });

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card Fan</title>
+<style>
+  :root { --u: min(1vw, 1.3333vh); }   /* 1u = 1% of the width of a 4:3 stage */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #eef1f6; }
+  .stage {
+    position: fixed; inset: 0; overflow: hidden;
+    background: linear-gradient(#f5f7fb, #e5e9f1);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .floor {
+    position: absolute; left: 50%; top: 78%; width: calc(var(--u) * 70); height: calc(var(--u) * 8);
+    margin-left: calc(var(--u) * -35); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20, 30, 60, 0.24), transparent);
+  }
+  .fan { position: absolute; left: 50%; top: 74%; width: 0; height: 0; }
+  .card {
+    position: absolute; left: calc(var(--u) * -10.5); top: calc(var(--u) * -28.5);
+    width: calc(var(--u) * 21); height: calc(var(--u) * 28.5);
+    border-radius: calc(var(--u) * 1.5); overflow: hidden; transform-origin: 50% 100%; will-change: transform;
+    box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 3) rgba(15, 25, 60, 0.22);
+  }
+  .art { position: absolute; inset: 0; }
+  .tag {
+    position: absolute; left: calc(var(--u) * 1.4); bottom: calc(var(--u) * 1.3);
+    font-size: calc(var(--u) * 1.2); font-weight: 600; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  }
+  .chip {
+    position: absolute; padding: calc(var(--u) * 0.7) calc(var(--u) * 1.5); border-radius: calc(var(--u) * 1.4);
+    font-size: calc(var(--u) * 1.6); font-weight: 600; color: #fff; white-space: nowrap; opacity: 0;
+    box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2) rgba(20, 30, 70, 0.25);
+  }
+  .chip::after {
+    content: ''; position: absolute; bottom: calc(var(--u) * -0.7); width: 0; height: 0;
+    border: calc(var(--u) * 0.8) solid transparent; border-top-color: inherit;
+  }
+  .c1 { left: calc(50% - var(--u) * 36); top: 22%; background: #4d6bff; border-top-color: #4d6bff; }
+  .c1::after { left: calc(var(--u) * 1.6); }
+  .c2 { left: calc(50% + var(--u) * 20); top: 18%; background: #12b886; border-top-color: #12b886; }
+  .c2::after { right: calc(var(--u) * 1.6); }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Seven abstract cards fanning open and closed">
+  <div class="floor"></div>
+  <div class="fan" id="fan"></div>
+  <span class="chip c1" id="chip1">@ember</span>
+  <span class="chip c2" id="chip2">@north</span>
+</main>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.5);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const ARTS = [
+  'radial-gradient(circle at 70% 30%, #fff 0 16%, transparent 17%), linear-gradient(160deg, #ff7a59, #ffb36b)',
+  'repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 6px, transparent 6px 18px), linear-gradient(180deg, #3b5bff, #7aa2ff)',
+  'radial-gradient(circle at 30% 70%, #111 0 20%, transparent 21%), linear-gradient(200deg, #f5e663, #ffd24a)',
+  'conic-gradient(from 90deg at 50% 60%, #ff5d8f, #ffa9c6, #ff5d8f)',
+  'radial-gradient(ellipse at 50% 100%, #0b1f1b 0 45%, transparent 46%), linear-gradient(#7ee3b8, #2fb58b)',
+  'linear-gradient(135deg, #1a1a1f 0 50%, #ff4d2e 50% 100%)',
+  'radial-gradient(circle at 50% 50%, transparent 0 22%, #fff 23% 30%, transparent 31%), linear-gradient(160deg, #8b5cf6, #c4b5fd)',
+];
+const MID = 3, SPREAD = 13.5;          // centre card index, degrees between neighbouring cards when open
+const fan = document.getElementById('fan');
+const cards = ARTS.map((art, i) => {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.style.zIndex = i;
+  el.innerHTML = `<div class="art" style="background:${art}"></div><span class="tag">No. 0${i + 1}</span>`;
+  fan.appendChild(el);
+  return el;
+});
+const chip1 = document.getElementById('chip1');
+const chip2 = document.getElementById('chip2');
+
+const easeOutBack = (x) => { const c1 = 1.4, c3 = c1 + 1, k = clamp(x) - 1; return 1 + c3 * k * k * k + c1 * k * k; };
+
+function render(t) {
+  cards.forEach((el, i) => {
+    const far = Math.abs(i - MID);
+    const up = easeOutBack((t - (0.5 + far * 0.05)) / 1.0);        // opens from 0.5s
+    const down = easeIO(clamp((t - (3.75 + far * 0.04)) / 0.95));          // closes from 3.75s
+    const o = up * (1 - down);                                      // 0 = closed deck, 1 = open fan
+    const bump = Math.sin(Math.PI * clamp((t - (1.95 + i * 0.2)) / 0.45)); // lift wave passing along the fan
+    const lift = 2.4 * bump * smooth(0.6, 1, o);
+    const rot = (i - MID) * SPREAD * o + (i - MID) * 0.5 * (1 - o);
+    const dx = (i - MID) * 1.1 * o;
+    const dy = (MID - i) * 0.35 * (1 - o);
+    el.style.transform =
+      `translate(calc(var(--u) * ${dx.toFixed(3)}), calc(var(--u) * ${dy.toFixed(3)})) rotate(${rot.toFixed(3)}deg) ` +
+      `translateY(calc(var(--u) * ${(-lift).toFixed(3)})) scale(${(1 + 0.05 * bump * smooth(0.6, 1, o)).toFixed(4)})`;
+  });
+  const chip = (el, a, b, c, d) => {
+    const v = smooth(a, b, t) * (1 - smooth(c, d, t));
+    el.style.opacity = v;
+    el.style.transform = `translateY(calc(var(--u) * ${((1 - v) * 1.5).toFixed(3)})) scale(${(0.85 + 0.15 * v).toFixed(3)})`;
+  };
+  chip(chip1, 1.3, 1.8, 3.5, 3.9);
+  chip(chip2, 1.5, 2.0, 3.55, 3.95);
+}
+start(render);
+</script>
+</body>
+</html>

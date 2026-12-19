@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sticky Note Drop</title>
+<style>
+:root { --u: min(1vw, 1.3333vh); }   /* 1u = 1% of the width of a 4:3 stage */
+html,body{margin:0;height:100%;overflow:hidden;background:#f3f6fb}
+.stage{position:fixed;inset:0;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+.stage{background:linear-gradient(#f7f9fd,#eaf0f8)}
+h1{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;font-size:calc(var(--u)*6.2);font-weight:800;letter-spacing:-.03em;color:#141821;line-height:1.05}
+.sub{position:absolute;left:0;right:0;top:66%;text-align:center;font-size:calc(var(--u)*1.7);color:#6b7384}
+.pill{position:absolute;left:50%;top:73%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*1);background:#fff;border-radius:99px;padding:calc(var(--u)*.7) calc(var(--u)*.7) calc(var(--u)*.7) calc(var(--u)*2);box-shadow:0 calc(var(--u)*.8) calc(var(--u)*3) rgba(40,60,100,.14);font-size:calc(var(--u)*1.5);color:#9aa2b2}
+.pill b{background:#1d2230;color:#fff;font-weight:600;border-radius:99px;padding:calc(var(--u)*.9) calc(var(--u)*2)}
+.note{position:absolute;width:calc(var(--u)*20);height:calc(var(--u)*20);will-change:transform}
+.note .shadow{position:absolute;inset:0;background:rgba(30,40,70,.28);filter:blur(calc(var(--u)*1.4));transform-origin:0 0}
+.note .paper{position:absolute;inset:0;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 calc(var(--u)*-.6) calc(var(--u)*1.6) rgba(0,0,0,.06)}
+.note .txt{position:absolute;inset:0;padding:calc(var(--u)*3.2) calc(var(--u)*2.2);box-sizing:border-box;font:italic 600 calc(var(--u)*2.15)/1.25 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#2a2a2a;transform:rotate(-5deg)}
+.clip{position:absolute;width:calc(var(--u)*3);height:calc(var(--u)*8);left:calc(var(--u)*-3);top:calc(var(--u)*-1);will-change:transform}
+</style></head><body>
+<div class="stage" id="stage"><h1 id="h">Notes that<br>actually stick.</h1><div class="sub" id="s">Small reminders, big follow-through.</div>
+<div class="pill" id="p">Enter your email <b>Get access</b></div>
+<div class="note" id="n1" style="--a:#ffe95c;--b:#ffd83a;left:38%;top:16%"><div class="shadow"></div><div class="paper"></div><div class="txt" id="t1">Looking great!<br>Ship it today.</div></div>
+<div class="note" id="n2" style="--a:#ff9fcf;--b:#ff7fb9;left:77%;top:62%;width:calc(var(--u)*13);height:calc(var(--u)*13)"><div class="shadow"></div><div class="paper"></div><div class="txt" id="t2" style="font-size:calc(var(--u)*1.5);padding:calc(var(--u)*2.2) calc(var(--u)*1.5)">Call back<br>before 5.</div></div>
+<svg class="clip" id="clip" viewBox="0 0 30 80"><path d="M8 62V16a8 8 0 0 1 16 0v52a12 12 0 0 1-24 0V22" fill="none" stroke="#8d96a8" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeBack = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const bounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.45);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const $ = (id) => document.getElementById(id);
+const [h, s, p, n1, n2, t1, t2, clip] = ['h','s','p','n1','n2','t1','t2','clip'].map($);
+const U = () => innerWidth / 100 > innerHeight / 75 ? innerHeight / 75 : innerWidth / 100;
+function drop(n, t, t0, rot0, rot1, dy) {
+  const k = clamp((t - t0) / 0.8), y = (1 - bounce(k)) * -dy, r = lerp(rot0, rot1, easeOut(k));
+  const sh = n.firstElementChild;
+  n.style.transform = `translateY(${y}px) rotate(${r}deg)`;
+  n.style.opacity = clamp(k * 6);
+  sh.style.transform = `translate(${U() * (0.4 + 1.2 * k)}px,${U() * (0.6 + 1.8 * k)}px) scale(.98)`;
+  sh.style.opacity = 0.25 + 0.75 * k;
+}
+function render(t) {
+  const u = U(), out = smooth(4.55, 5.2, t), fadeIn = smooth(0, 0.5, t);
+  h.style.opacity = fadeIn * (1 - out); h.style.transform = `translateY(${(1 - fadeIn) * 2 * u + out * -3 * u}px)`;
+  s.style.opacity = smooth(0.4, 1, t) * (1 - out); p.style.opacity = smooth(0.5, 1.1, t) * (1 - out);
+  drop(n1, t, 0.35, 24, -7, 55 * u);
+  drop(n2, t, 2.3, -26, 6, 40 * u);
+  const fly = easeIO(out);
+  n1.style.transform += ` translateY(${-60 * u * fly}px)`; n2.style.transform += ` translateY(${-60 * u * fly}px)`;
+  n1.style.opacity = (parseFloat(n1.style.opacity)) * (1 - fly); n2.style.opacity = parseFloat(n2.style.opacity) * (1 - fly);
+  t1.style.clipPath = `inset(0 ${100 - 100 * clamp((t - 1.25) / 1.1)}% 0 0)`;
+  t2.style.clipPath = `inset(0 ${100 - 100 * clamp((t - 3.0) / 0.8)}% 0 0)`;
+  const ck = easeBack(clamp((t - 1.7) / 0.5));
+  const r1 = n1.getBoundingClientRect();
+  clip.style.opacity = clamp((t - 1.7) / 0.2) * (1 - fly);
+  clip.style.transform = `translate(${(n1.offsetLeft + u * 4.5 - clip.offsetLeft)}px,${(n1.offsetTop - u * 4 - clip.offsetTop) + (1 - ck) * -8 * u - 60 * u * fly}px) rotate(-8deg)`;
+}
+start(render);
+</script></body></html>

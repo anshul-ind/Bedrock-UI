@@ -2,8 +2,6 @@
 // The shell for the legal pages (terms, privacy): a title, the date it was last
 // changed, and a readable column of text.
 import Base from '../layouts/Base.astro';
-import Nav from './Nav.astro';
-import Footer from './Footer.astro';
 
 interface Props {
   title: string;
@@ -15,14 +13,12 @@ const { title, description, updated } = Astro.props;
 
 <Base title={title} description={description}>
   <div class="wrap">
-    <Nav />
     <main class="legal">
       <h1 class="page-title">{title}</h1>
       <p class="muted">{description}</p>
       <p class="mono faint">Last updated {updated}</p>
       <div class="legal-text"><slot /></div>
     </main>
-    <Footer />
   </div>
 </Base>
 

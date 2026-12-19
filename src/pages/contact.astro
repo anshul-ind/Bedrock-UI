@@ -1,33 +1,16 @@
 ---
 import Site from '../layouts/Site.astro';
-import { site } from '../content/site';
+import LegalArticle from '../components/site/LegalArticle.astro';
+import { legal } from '../config/legal';
+
+const mail = `mailto:${legal.email}`;
 ---
 
-<Site title="Contact · Bedrock UI" description="Write to Bedrock UI.">
-  <article class="sheet">
-    <h1>Contact</h1>
-    <p>Questions about a plan, a component, or a licence go to one address.</p>
-    <p><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></p>
-  </article>
+<Site title="Contact Us · Bedrock UI" description="Get in touch with Bedrock UI for enquiries, questions, or support.">
+  <LegalArticle title="Contact Us" updated={legal.legalUpdated}>
+    <h2>Get in Touch</h2>
+    <p>
+      Have a question, need assistance, or want to share feedback about Bedrock UI? We'd be happy to hear from you. For general enquiries, product-related questions, or support, feel free to contact us at <a href={mail}>{legal.email}</a>. We'll do our best to get back to you as soon as possible.
+    </p>
+  </LegalArticle>
 </Site>
-
-<style>
-  .sheet {
-    width: min(720px, calc(100% - 48px));
-    margin: 0 auto;
-    padding: 72px 0 40px;
-  }
-  h1 {
-    margin: 0 0 12px;
-    font-size: clamp(40px, 5vw, 56px);
-    letter-spacing: -0.04em;
-  }
-  p {
-    color: var(--mute);
-    font-size: 16px;
-    line-height: 1.65;
-  }
-  a {
-    color: var(--ink);
-  }
-</style>

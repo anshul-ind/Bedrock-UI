@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Meadow</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1230}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+</head><body>
+<canvas id="c" role="img" aria-label="A night sky with twinkling stars, a rising trail of light, warm clouds and a flowered hillside"></canvas>
+<script>
+/* ---------- runtime: identical in every component ---------- */
+const D = 5.5;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeBack = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const bounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+function start(render) {
+  window.__duration = D;
+  window.__render = (t) => render(((t % D) + D) % D);
+  if (new URLSearchParams(location.search).has('capture')) return render(0);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return render(D * 0.45);
+  const t0 = performance.now();
+  (function loop(now) { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); })(t0);
+}
+
+/* ---------- component ---------- */
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+function fit() { const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); }
+addEventListener('resize', fit); fit();
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const ST = []; for (let i = 0; i < 160; i++) ST.push({ x: rnd(), y: rnd() * 0.6, r: 0.5 + rnd() * 1.5, k: 1 + Math.floor(rnd() * 2), ph: rnd() * TAU });
+const FL = []; for (let i = 0; i < 320; i++) FL.push({ x: rnd(), d: rnd(), r: 0.8 + rnd() * 1.8, ph: rnd() * TAU, c: rnd() < 0.8 ? '#f08a2f' : rnd() < 0.5 ? '#f3d27a' : '#e9e6dc' });
+const hy = (u, W, H) => H * 0.66 + Math.sin(u * TAU * 0.8 + 1.2) * H * 0.035 + Math.sin(u * TAU * 2.1) * H * 0.01;
+function render(t) {
+  const W = cv.width, H = cv.height, dpr = W / innerWidth, ph = t / D;
+  let g = ctx.createLinearGradient(0, 0, 0, H * 0.7); g.addColorStop(0, '#0a1230'); g.addColorStop(0.6, '#1f4568'); g.addColorStop(1, '#5d7f93'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const s of ST) { ctx.fillStyle = `rgba(255,244,225,${0.2 + 0.7 * (0.5 + 0.5 * Math.sin(TAU * ph * s.k + s.ph))})`; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * dpr, 0, TAU); ctx.fill(); }
+  // warm clouds
+  for (const [x, y, r] of [[0.14, 0.55, 0.16], [0.86, 0.5, 0.14], [0.55, 0.6, 0.12], [0.35, 0.62, 0.09]]) {
+    const cx = (x + 0.012 * Math.sin(TAU * ph + x * 9)) * W, cy = y * H, rr = r * W;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1.4, 0.55); const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rr); rg.addColorStop(0, 'rgba(255,224,190,.85)'); rg.addColorStop(0.5, 'rgba(240,180,150,.35)'); rg.addColorStop(1, 'rgba(240,180,150,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  // rising dotted trail
+  for (let i = 0; i < 22; i++) { const f = (i / 22 + ph) % 1, y = H * (0.5 - f * 0.46), a = Math.sin(Math.PI * f); ctx.fillStyle = `rgba(255,200,160,${0.8 * a})`; ctx.beginPath(); ctx.arc(W * 0.52, y, (1 + 1.6 * (1 - f)) * dpr, 0, TAU); ctx.fill(); }
+  // hill
+  g = ctx.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, '#31471e'); g.addColorStop(0.4, '#16240f'); g.addColorStop(1, '#070d09'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 8) ctx.lineTo(x, hy(x / W, W, H)); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  for (const f of FL) { const x = f.x * W, y = hy(f.x, W, H) + f.d * (H - hy(f.x, W, H)) * 0.9 + 4; ctx.fillStyle = f.c; ctx.globalAlpha = 0.45 + 0.4 * f.d; ctx.beginPath(); ctx.arc(x + Math.sin(TAU * ph + f.ph) * 1.6 * dpr, y, f.r * dpr * (0.6 + f.d), 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // tiny seated figure
+  const fx = W * 0.44, fy = hy(0.44, W, H); ctx.fillStyle = '#080b0d'; ctx.beginPath(); ctx.arc(fx, fy - H * 0.027, W * 0.0042, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(fx - W * 0.006, fy + 1); ctx.quadraticCurveTo(fx - W * 0.006, fy - H * 0.02, fx, fy - H * 0.022); ctx.quadraticCurveTo(fx + W * 0.008, fy - H * 0.03, fx + W * 0.012, fy - H * 0.04); ctx.lineTo(fx + W * 0.009, fy - H * 0.038); ctx.quadraticCurveTo(fx + W * 0.007, fy - H * 0.018, fx + W * 0.006, fy + 1); ctx.fill();
+  ctx.fillStyle = '#f2ead8'; ctx.font = `400 ${H * 0.03}px Georgia,"Times New Roman",serif`; ctx.textBaseline = 'top'; ctx.fillText('Work fast. Live slow.', W * 0.05, H * 0.05);
+}
+start(render);
+</script></body></html>
